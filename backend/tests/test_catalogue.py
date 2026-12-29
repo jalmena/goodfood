@@ -180,7 +180,8 @@ def test_foods_can_be_searched_over_the_api(make_client: MakeClient) -> None:
     found = make_client().get("/api/v1/foods", params={"q": "alcach"}).json()
     assert [food["id"] for food in found] == ["artichoke"]
     assert found[0]["name"] == "alcachofas" and found[0]["article"] == "las"
-    assert make_client().get("/api/v1/foods").status_code == 422  # a search needs something to search for
+    everything = make_client().get("/api/v1/foods").json()  # without a text, the whole catalogue
+    assert len(everything) == len(load_catalogue())
 
 
 def test_in_the_catalogue_that_ships_only_fruit_and_vegetables_have_a_season() -> None:

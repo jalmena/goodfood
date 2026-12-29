@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from goodfood import __version__
-from goodfood.api import carta, foods, pantry
+from goodfood.api import carta, dishes, foods, pantry
 from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
 from goodfood.db.engine import database_answers, make_engine, make_session_factory
@@ -94,7 +94,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
         body = {"status": "ok" if database else "degraded", "version": __version__, "database": database}
         return JSONResponse(body, status_code=200 if database else 503)
 
-    for module in (carta, foods, pantry):
+    for module in (carta, dishes, foods, pantry):
         app.include_router(module.router)
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():
