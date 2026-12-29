@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchCarta, type Carta as CartaData, type Dish } from "./api";
 import { dayLine, es, listed } from "./strings";
@@ -106,6 +107,21 @@ export function Carta() {
     );
   }
 
+  if (!carta.pantry_known) {
+    return (
+      <main className="carta">
+        <h1 className="visually-hidden">{es.tabs.carta}</h1>
+        <Top day={carta.day} />
+        <div className="state">
+          <p>{t.unknown}</p>
+          <Link className="button" to="/despensa">
+            {t.tell}
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="carta">
       <h1 className="visually-hidden">{es.tabs.carta}</h1>
@@ -154,7 +170,6 @@ export function Carta() {
           <p className="note">{t.season(listed(carta.season))}</p>
         </>
       )}
-      {carta.sample && <p className="note quiet">{t.sample}</p>}
     </main>
   );
 }

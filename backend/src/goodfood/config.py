@@ -4,7 +4,15 @@ import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+#: What a kitchen may have (the same words a recipe uses for what it needs).
+EQUIPMENT = ("hob", "blender", "microwave", "forced-air", "crisp", "grill", "steamer")
+
+
+def _names(listed: str) -> set[str]:
+    return {name.strip().lower() for name in listed.split(",") if name.strip()}
 
 
 class Settings(BaseSettings):
@@ -18,12 +26,23 @@ class Settings(BaseSettings):
     static_dir: Path | None = None
     #: Comma-separated public hostnames the server answers to, besides private addresses and localhost.
     allowed_hosts: str = ""
-    #: The guest shown in the sample carta, until diners are stored in the database.
+    #: The habitual guest's name, until diners are stored in the database.
     sample_guest: str = "Ana"
     #: Bring the database up to date when the server starts.
     auto_migrate: bool = True
     #: The household's time zone, by its name (Europe/Madrid). Empty: the TZ of the system, or UTC.
     timezone: str = ""
+    #: What the kitchen has, separated by commas: hob, blender, microwave, forced-air, crisp, grill, steamer.
+    #: A dish that needs anything else stays off the carta. Empty: the kitchen has all of it.
+    kitchen: str = ""
+
+    @field_validator("kitchen")
+    @classmethod
+    def _known_equipment(cls, value: str) -> str:
+        unknown = sorted(_names(value) - set(EQUIPMENT))
+        if unknown:
+            raise ValueError(f"unknown equipment: {', '.join(unknown)}; a kitchen has {', '.join(EQUIPMENT)}")
+        return value
 
     @property
     def hostnames(self) -> frozenset[str]:
@@ -38,3 +57,8 @@ class Settings(BaseSettings):
     def zone(self) -> ZoneInfo:
         """Where the household's days begin and end."""
         return ZoneInfo(self.timezone or os.environ.get("TZ") or "UTC")
+
+    @property
+    def equipment(self) -> frozenset[str] | None:
+        """The kitchen's equipment, or nothing when it was not declared and so is taken to have everything."""
+        return frozenset(_names(self.kitchen)) or None
