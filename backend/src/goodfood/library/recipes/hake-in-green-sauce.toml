@@ -1,0 +1,91 @@
+name = "Merluza en salsa verde"
+family = "spanish"
+serves = 2
+hands_on = 15
+total = 25
+needs = ["hob"]
+technique = "Ligar una salsa moviendo la sartén. La gelatina de la piel de la merluza y la pizca de harina espesan el caldo si lo mantienes en un movimiento suave y sin que hierva fuerte."
+
+[[ingredients]]
+food = "hake"
+amount = 400
+unit = "g"
+role = "main"
+cut = "en lomos, con su piel"
+
+[[ingredients]]
+food = "garlic"
+amount = 15
+unit = "g"
+role = "seasoning"
+shown = { amount = 3, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "parsley"
+amount = 20
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "manojo pequeño de perejil", many = "manojos pequeños de perejil" }
+cut = "picado"
+
+[[ingredients]]
+food = "flour"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "cucharada rasa de harina", many = "cucharadas rasas de harina" }
+
+[[ingredients]]
+food = "vegetable-stock"
+amount = 200
+unit = "ml"
+
+[[ingredients]]
+food = "frozen-peas"
+amount = 100
+unit = "g"
+
+[[ingredients]]
+food = "olive-oil"
+text = "3 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Sala la merluza. Lamina el ajo y pica el perejil."
+
+[[steps]]
+text = "En una sartén amplia y a fuego suave, pon el aceite y el ajo. Tenlo un minuto, sin que llegue a tomar color."
+
+[[steps]]
+text = "Añade la harina, remueve medio minuto y vierte el caldo poco a poco sin dejar de mover, hasta que espese ligeramente. Echa la mitad del perejil y los guisantes."
+
+[[steps]]
+text = "Coloca la merluza con la piel hacia arriba. Cuece a fuego medio-bajo 4 minutos moviendo la sartén en círculos para que la salsa ligue. Dale la vuelta y cuece 3 minutos más."
+
+[[steps]]
+text = "Está hecha cuando la carne ha dejado de ser translúcida y se separa en lascas. Termina con el resto del perejil."
+
+[vegetarian]
+name = "Alubias blancas en salsa verde"
+hands_on = 10
+total = 15
+
+[[vegetarian.swaps]]
+out = "hake"
+into = [{ food = "white-beans", amount = 400, unit = "g", role = "main", cut = "escurridas y enjuagadas" }]
+
+[[vegetarian.steps]]
+text = "Lamina el ajo y pica el perejil. Escurre y enjuaga las alubias."
+
+[[vegetarian.steps]]
+text = "En una sartén amplia y a fuego suave, pon el aceite y el ajo. Tenlo un minuto, sin que llegue a tomar color."
+
+[[vegetarian.steps]]
+text = "Añade la harina, remueve medio minuto y vierte el caldo poco a poco sin dejar de mover, hasta que espese ligeramente. Echa la mitad del perejil y los guisantes."
+
+[[vegetarian.steps]]
+text = "Incorpora las alubias y cuece 5 minutos a fuego medio-bajo, moviendo la sartén en círculos para no romperlas. Prueba de sal y termina con el resto del perejil."

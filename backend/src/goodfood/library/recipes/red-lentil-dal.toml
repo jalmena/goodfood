@@ -1,0 +1,94 @@
+name = "Dal de lentejas rojas con espinacas"
+family = "indian"
+serves = 2
+hands_on = 10
+total = 30
+needs = ["hob"]
+technique = "Las especias en polvo se tuestan un minuto en el aceite, con la cebolla ya blanda, antes de añadir nada líquido. Es lo que separa un dal con fondo de unas lentejas con colorante."
+
+[[ingredients]]
+food = "red-lentils"
+amount = 160
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "spinach"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "crushed-tomato"
+amount = 200
+unit = "g"
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "picada"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "picado"
+
+[[ingredients]]
+food = "ginger"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "trozo de jengibre de 2 cm", many = "trozos de jengibre de 2 cm" }
+cut = "rallado"
+
+[[ingredients]]
+food = "cumin"
+text = "1 cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "turmeric"
+text = "media cucharadita de cúrcuma"
+role = "seasoning"
+
+[[ingredients]]
+food = "garam-masala"
+text = "1 cucharadita de garam masala"
+role = "seasoning"
+optional = true
+
+[[ingredients]]
+food = "lemon"
+amount = 0.5
+unit = "piece"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Enjuaga las lentejas. En una cazuela, ablanda la cebolla en el aceite a fuego medio, 4 minutos."
+
+[[steps]]
+text = "Añade el ajo, el jengibre y las especias, y remueve un minuto."
+
+[[steps]]
+text = "Echa el tomate, las lentejas y medio litro de agua. Cuando hierva, baja el fuego y cuece 18 minutos, removiendo de vez en cuando, hasta que las lentejas se deshagan."
+
+[[steps]]
+text = "Mientras, enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+
+[[steps]]
+text = "Añade las espinacas al dal y deja 2 minutos. Sala ahora, no antes, y termina con el zumo de limón. Sirve con el arroz."

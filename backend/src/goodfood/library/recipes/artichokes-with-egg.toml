@@ -1,0 +1,52 @@
+name = "Alcachofas salteadas con huevo"
+family = "spanish"
+serves = 2
+hands_on = 15
+total = 20
+needs = ["hob"]
+technique = "Limpiar una alcachofa. Quita hojas de fuera hasta que salgan claras y tiernas, corta el tercio de arriba, pela el tallo y pártela en cuartos. Al agua con limón enseguida, porque se oscurece en un minuto."
+
+[[ingredients]]
+food = "artichoke"
+amount = 6
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "egg"
+amount = 4
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "lemon"
+amount = 0.5
+unit = "piece"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "olive-oil"
+text = "3 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Prepara un cuenco con agua y el zumo del medio limón. Limpia las alcachofas, pártelas en cuartos y ve echándolas al agua."
+
+[[steps]]
+text = "Calienta el aceite en una sartén amplia a fuego medio-alto. Escurre bien las alcachofas, échalas con sal y dos cucharadas de agua, tapa y deja 3 minutos."
+
+[[steps]]
+text = "Destapa y saltea 6 o 7 minutos, moviendo de vez en cuando, hasta que estén doradas y un cuchillo entre sin esfuerzo en el corazón. Añade el ajo el último minuto."
+
+[[steps]]
+text = "Haz cuatro huecos, casca un huevo en cada uno, sala, tapa y deja 3 minutos a fuego medio. Están cuando la clara ha cuajado y la yema todavía tiembla."

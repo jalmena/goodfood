@@ -1,0 +1,66 @@
+name = "Garbanzos con espinacas"
+family = "spanish"
+serves = 2
+hands_on = 10
+total = 20
+needs = ["hob"]
+technique = "El pimentón se quema en segundos y amarga. Se añade siempre con la sartén fuera del fuego, se remueve y se moja enseguida con algo líquido, aquí el tomate."
+
+[[ingredients]]
+food = "chickpeas"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridos y enjuagados"
+
+[[ingredients]]
+food = "spinach"
+amount = 300
+unit = "g"
+
+[[ingredients]]
+food = "crushed-tomato"
+amount = 100
+unit = "g"
+
+[[ingredients]]
+food = "garlic"
+amount = 15
+unit = "g"
+role = "seasoning"
+shown = { amount = 3, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "cumin"
+text = "media cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "3 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "vinegar"
+text = "un chorrito de vinagre"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "En una cazuela baja, dora el ajo en el aceite a fuego medio, un par de minutos."
+
+[[steps]]
+text = "Aparta del fuego, añade el pimentón y el comino, remueve y echa el tomate. Vuelve al fuego y deja 2 minutos."
+
+[[steps]]
+text = "Añade las espinacas a puñados, removiendo, hasta que bajen. Unos 3 minutos."
+
+[[steps]]
+text = "Incorpora los garbanzos con medio vaso de agua y sal. Cuece 8 minutos a fuego medio, hasta que el caldo quede corto y trabado. Termina con el vinagre."

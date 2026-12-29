@@ -1,0 +1,54 @@
+name = "Tostada con huevo y aguacate"
+meal = "breakfast"
+serves = 1
+hands_on = 8
+total = 8
+needs = ["hob"]
+
+[[ingredients]]
+food = "egg"
+amount = 2
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "bread"
+amount = 80
+unit = "g"
+role = "main"
+shown = { amount = 2, one = "rebanada de pan", many = "rebanadas de pan" }
+
+[[ingredients]]
+food = "avocado"
+amount = 0.5
+unit = "piece"
+
+[[ingredients]]
+food = "lemon"
+amount = 0.25
+unit = "piece"
+optional = true
+shown = { amount = 1, one = "chorrito de limón", many = "chorritos de limón" }
+
+[[ingredients]]
+food = "chilli-flakes"
+text = "una pizca de guindilla"
+role = "seasoning"
+optional = true
+
+[[ingredients]]
+food = "olive-oil"
+text = "1 cucharada de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Tuesta el pan. Aplasta el aguacate con un tenedor, el limón y sal, y úntalo en las tostadas."
+
+[[steps]]
+text = "Calienta el aceite en una sartén a fuego medio y casca los huevos. Deja 3 minutos, hasta que la clara cuaje y la yema siga blanda. Si la prefieres hecha, tapa el último minuto."
+
+[[steps]]
+text = "Pon un huevo sobre cada tostada, con sal y la guindilla."

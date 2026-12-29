@@ -1,0 +1,95 @@
+name = "Tacos de frijoles y calabaza asada"
+family = "latin"
+serves = 2
+hands_on = 15
+total = 25
+needs = ["crisp", "hob"]
+technique = "Encurtir en un momento. Cebolla picada, zumo de lima y una pizca de sal: en diez minutos pierde el picor crudo y da el punto ácido que levanta un taco."
+
+[[ingredients]]
+food = "black-beans"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridos"
+
+[[ingredients]]
+food = "pumpkin"
+amount = 400
+unit = "g"
+role = "main"
+cut = "pelada, en dados de 1,5 cm"
+
+[[ingredients]]
+food = "corn-tortilla"
+amount = 6
+unit = "piece"
+
+[[ingredients]]
+food = "onion"
+amount = 0.5
+unit = "piece"
+cut = "picada fina"
+
+[[ingredients]]
+food = "lime"
+amount = 1
+unit = "piece"
+
+[[ingredients]]
+food = "avocado"
+amount = 1
+unit = "piece"
+optional = true
+
+[[ingredients]]
+food = "coriander"
+amount = 15
+unit = "g"
+role = "seasoning"
+optional = true
+shown = { amount = 1, one = "puñado de cilantro", many = "puñados de cilantro" }
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "cumin"
+text = "1 cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "chilli-flakes"
+text = "una pizca de guindilla"
+role = "seasoning"
+optional = true
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Mezcla la cebolla con el zumo de la lima y una pizca de sal, y déjala aparte. Mezcla la calabaza con una cucharada de aceite, el pimentón y sal."
+
+[[steps]]
+text = "Calienta el plato crisp vacío."
+program = { mode = "crisp", minutes = 3 }
+
+[[steps]]
+text = "Reparte la calabaza en el plato caliente, en una sola capa. Remuévela a mitad de tiempo."
+program = { mode = "crisp", minutes = 14 }
+
+[[steps]]
+text = "Mientras, calienta los frijoles en una sartén con el resto del aceite, el comino, la guindilla y tres cucharadas de agua, 5 minutos. Aplasta la mitad con un tenedor."
+
+[[steps]]
+text = "Pasa las tortillas por una sartén seca y bien caliente, 20 segundos por cada lado."
+
+[[steps]]
+text = "La calabaza está cuando un cuchillo entra sin esfuerzo y los bordes se ven tostados. Monta cada taco con frijoles, calabaza, cebolla, aguacate y cilantro."

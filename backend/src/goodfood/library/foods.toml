@@ -26,6 +26,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 150
+one = "tomate"
+many = "tomates"
 pack = 6
 
 [onion]
@@ -36,6 +38,8 @@ place = "pantry"
 keeps = 30
 unit = "piece"
 piece = 150
+one = "cebolla"
+many = "cebollas"
 pack = 6
 
 [garlic]
@@ -46,6 +50,8 @@ place = "pantry"
 keeps = 60
 unit = "piece"
 piece = 50
+one = "cabeza de ajo"
+many = "cabezas de ajo"
 pack = 3
 
 [potato]
@@ -74,6 +80,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 300
+one = "calabacín"
+many = "calabacines"
 pack = 2
 
 [aubergine]
@@ -84,6 +92,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 300
+one = "berenjena"
+many = "berenjenas"
 pack = 1
 
 [red-pepper]
@@ -94,6 +104,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 200
+one = "pimiento rojo"
+many = "pimientos rojos"
 pack = 2
 
 [green-pepper]
@@ -104,6 +116,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 100
+one = "pimiento verde"
+many = "pimientos verdes"
 pack = 3
 
 [broccoli]
@@ -114,6 +128,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 400
+one = "brócoli"
+many = "brócolis"
 pack = 1
 
 [cauliflower]
@@ -124,6 +140,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 900
+one = "coliflor"
+many = "coliflores"
 pack = 1
 
 [spinach]
@@ -143,6 +161,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 150
+one = "alcachofa"
+many = "alcachofas"
 pack = 6
 
 [pumpkin]
@@ -171,6 +191,8 @@ place = "fridge"
 keeps = 10
 unit = "piece"
 piece = 200
+one = "puerro"
+many = "puerros"
 pack = 3
 
 [lettuce]
@@ -181,6 +203,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 400
+one = "lechuga"
+many = "lechugas"
 pack = 1
 
 [cucumber]
@@ -191,6 +215,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 250
+one = "pepino"
+many = "pepinos"
 pack = 1
 
 [green-beans]
@@ -210,6 +236,8 @@ place = "fridge"
 keeps = 10
 unit = "piece"
 piece = 1000
+one = "repollo"
+many = "repollos"
 pack = 1
 
 [spring-onion]
@@ -220,6 +248,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 80
+one = "cebolleta"
+many = "cebolletas"
 pack = 3
 
 [ginger]
@@ -279,6 +309,8 @@ place = "pantry"
 keeps = 5
 unit = "piece"
 piece = 200
+one = "aguacate"
+many = "aguacates"
 pack = 2
 
 [lemon]
@@ -289,6 +321,8 @@ place = "fridge"
 keeps = 21
 unit = "piece"
 piece = 120
+one = "limón"
+many = "limones"
 pack = 4
 
 [lime]
@@ -299,6 +333,8 @@ place = "fridge"
 keeps = 21
 unit = "piece"
 piece = 70
+one = "lima"
+many = "limas"
 pack = 3
 
 [orange]
@@ -309,6 +345,8 @@ place = "fridge"
 keeps = 21
 unit = "piece"
 piece = 200
+one = "naranja"
+many = "naranjas"
 pack = 8
 
 [mandarin]
@@ -319,6 +357,8 @@ place = "fridge"
 keeps = 14
 unit = "piece"
 piece = 90
+one = "mandarina"
+many = "mandarinas"
 pack = 10
 
 [apple]
@@ -329,6 +369,8 @@ place = "fridge"
 keeps = 28
 unit = "piece"
 piece = 180
+one = "manzana"
+many = "manzanas"
 pack = 6
 
 [banana]
@@ -339,6 +381,8 @@ place = "pantry"
 keeps = 5
 unit = "piece"
 piece = 120
+one = "plátano"
+many = "plátanos"
 pack = 6
 
 [pear]
@@ -349,6 +393,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 170
+one = "pera"
+many = "peras"
 pack = 4
 
 [strawberry]
@@ -368,6 +414,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 90
+one = "kiwi"
+many = "kiwis"
 pack = 6
 
 # Meat and fish
@@ -473,6 +521,8 @@ place = "pantry"
 keeps = 1825
 unit = "piece"
 piece = 60
+one = "lata de atún"
+many = "latas de atún"
 pack = 3
 contains = ["fish"]
 diet = "pescatarian"
@@ -489,6 +539,8 @@ place = "fridge"
 keeps = 35
 unit = "piece"
 piece = 60
+one = "huevo"
+many = "huevos"
 pack = 12
 contains = ["eggs"]
 diet = "vegetarian"
@@ -514,6 +566,8 @@ place = "fridge"
 keeps = 14
 unit = "piece"
 piece = 125
+one = "yogur natural"
+many = "yogures naturales"
 pack = 4
 contains = ["milk"]
 diet = "vegetarian"
@@ -724,6 +778,8 @@ place = "pantry"
 keeps = 30
 unit = "piece"
 piece = 40
+one = "tortilla de trigo"
+many = "tortillas de trigo"
 pack = 8
 contains = ["gluten"]
 
@@ -735,6 +791,8 @@ place = "pantry"
 keeps = 30
 unit = "piece"
 piece = 25
+one = "tortilla de maíz"
+many = "tortillas de maíz"
 pack = 12
 
 # Nuts and seeds
@@ -864,6 +922,16 @@ keeps = 730
 unit = "ml"
 pack = 400
 
+[green-curry-paste]
+name = "pasta de curri verde"
+article = "la"
+group = "condiment"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 100
+varies = true
+
 [vegetable-stock]
 name = "caldo de verduras"
 article = "el"
@@ -873,6 +941,7 @@ keeps = 365
 unit = "ml"
 pack = 1000
 contains = ["celery"]
+varies = true
 
 # Spices
 

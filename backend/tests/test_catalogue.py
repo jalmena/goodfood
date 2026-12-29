@@ -14,6 +14,8 @@ place = "fridge"
 keeps = 7
 unit = "piece"
 piece = 150
+one = "alcachofa"
+many = "alcachofas"
 pack = 6
 season = [11, 12, 1, 2, 3, 4]
 
@@ -50,6 +52,8 @@ place = "fridge"
 keeps = 5
 unit = "piece"
 piece = 400
+one = "brócoli"
+many = "brócolis"
 pack = 1
 
 [salt]
