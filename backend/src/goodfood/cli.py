@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import tempfile
+from pathlib import Path
 
 import uvicorn
 
@@ -16,10 +18,12 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("openapi", help="print the API schema as JSON")
     args = parser.parse_args(argv)
 
-    settings = Settings()
     if args.command == "openapi":
-        print(json.dumps(create_app(settings).openapi(), indent=2))
+        # Building the application creates its database, so the schema is read from a throwaway one.
+        with tempfile.TemporaryDirectory() as scratch:
+            print(json.dumps(create_app(Settings(data_dir=Path(scratch))).openapi(), indent=2))
         return 0
+    settings = Settings()
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     uvicorn.run(create_app(settings), host=settings.host, port=settings.port, log_level="info")
     return 0

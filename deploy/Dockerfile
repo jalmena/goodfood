@@ -19,6 +19,9 @@ WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock backend/README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/src ./src
+# The database migrations, which the server applies when it starts.
+COPY backend/alembic ./alembic
+COPY backend/alembic.ini ./
 RUN uv sync --frozen --no-dev
 
 FROM python:3.13-slim
