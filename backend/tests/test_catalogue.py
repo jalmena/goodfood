@@ -181,3 +181,10 @@ def test_foods_can_be_searched_over_the_api(make_client: MakeClient) -> None:
     assert [food["id"] for food in found] == ["artichoke"]
     assert found[0]["name"] == "alcachofas" and found[0]["article"] == "las"
     assert make_client().get("/api/v1/foods").status_code == 422  # a search needs something to search for
+
+
+def test_in_the_catalogue_that_ships_only_fruit_and_vegetables_have_a_season() -> None:
+    catalogue = load_catalogue()
+    assert [food.id for food in catalogue if food.season and food.group not in ("fruit", "vegetable")] == []
+    assert catalogue["artichoke"].in_season(1) and not catalogue["artichoke"].in_season(8)
+    assert catalogue["tomato"].season == ()  # on the market all year, so it gives the carta no signal

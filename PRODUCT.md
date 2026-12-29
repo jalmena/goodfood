@@ -75,7 +75,7 @@ Keeping it honest:
 - Goals belong to a stage (general health, maintenance, fat loss, muscle gain) that the owner changes when life changes.
 - In the current stage the leading indicator is protein spread across the day, which is why breakfast and snacks are covered.
 - Every statement is labelled as established, estimated or disputed. Figures gathered during discovery, to be checked against their sources when implemented: protein for people who train, 1.4 to 2.0 g per kg a day (ISSN position stand), with about 1.6 enough for most (Morton et al. 2018, the exact plateau disputed); the surplus needed to gain muscle is not well established; energy equations are off by 10% or more for an individual.
-- Reference values come from EFSA. Food composition comes from CIQUAL 2025 and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper, seasons from the Spanish Ministry of Agriculture's harvest calendar. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
+- Reference values come from EFSA. Food composition comes from CIQUAL 2025 and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper and the FDA's storage chart, seasons from the Spanish Ministry of Agriculture's calendars of seasonal fruit and vegetables. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
 
 ## Shopping
 

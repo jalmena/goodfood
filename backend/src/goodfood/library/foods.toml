@@ -13,8 +13,13 @@
 #         indefinitely, the following recommended storage times are for quality only". It covers eggs, meat,
 #         poultry and fish; it says nothing about vegetables, fruit, dairy, bread or legumes.
 #
-# `season` holds the months of the food's season in Spain and is filled from the Ministry of Agriculture's
-# calendar. A food without it has no season that matters, or has not been looked up yet.
+# `season` holds the months of a food's season in Spain, taken from "Frutas de Temporada" and "Hortalizas de
+# Temporada", Ministerio de Agricultura, Pesca y Alimentación, 2017, linked from
+# https://www.mapa.gob.es/es/alimentacion/temas/desperdicio/sensibilizacion/infografias and read on
+# 29 December 2026. The months kept are the ones those posters mark "mayor nivel de comercialización":
+# when most of it is on the market, which is not the same as when it is harvested. A food they mark in all
+# twelve months (tomato, onion, garlic, carrot, courgette, aubergine, peppers, leek, lettuce, cucumber,
+# banana) has no season here, and neither has one they do not list (potato, mushroom) or one not looked up.
 
 # Vegetables
 
@@ -131,6 +136,7 @@ piece = 400
 one = "brócoli"
 many = "brócolis"
 pack = 1
+season = [10, 11, 12, 1, 2, 3, 4, 5, 6]
 
 [cauliflower]
 name = "coliflor"
@@ -143,6 +149,7 @@ piece = 900
 one = "coliflor"
 many = "coliflores"
 pack = 1
+season = [9, 10, 11, 12, 1, 2, 3, 4]
 
 [spinach]
 name = "espinacas"
@@ -152,6 +159,7 @@ place = "fridge"
 keeps = 5
 unit = "g"
 pack = 300
+season = [10, 11, 12, 1, 2, 3, 4, 5, 6]
 
 [artichoke]
 name = "alcachofas"
@@ -164,6 +172,7 @@ piece = 150
 one = "alcachofa"
 many = "alcachofas"
 pack = 6
+season = [12, 1, 2, 3, 4, 5]
 
 [pumpkin]
 name = "calabaza"
@@ -173,6 +182,7 @@ place = "fridge"
 keeps = 5
 unit = "g"
 pack = 800
+season = [9, 10, 11, 12, 1, 2, 3]
 
 [mushroom]
 name = "champiñones"
@@ -227,6 +237,7 @@ place = "fridge"
 keeps = 5
 unit = "g"
 pack = 500
+season = [8, 9, 10]
 
 [cabbage]
 name = "repollo"
@@ -239,6 +250,7 @@ piece = 1000
 one = "repollo"
 many = "repollos"
 pack = 1
+season = [9, 10, 11, 12, 1, 2, 3]
 
 [spring-onion]
 name = "cebolletas"
@@ -312,6 +324,7 @@ piece = 200
 one = "aguacate"
 many = "aguacates"
 pack = 2
+season = [11, 12, 1, 2, 3, 4]
 
 [lemon]
 name = "limones"
@@ -324,6 +337,7 @@ piece = 120
 one = "limón"
 many = "limones"
 pack = 4
+season = [11, 12, 1, 2, 3, 4, 5]
 
 [lime]
 name = "limas"
@@ -348,6 +362,7 @@ piece = 200
 one = "naranja"
 many = "naranjas"
 pack = 8
+season = [11, 12, 1, 2, 3, 4, 5]
 
 [mandarin]
 name = "mandarinas"
@@ -360,6 +375,7 @@ piece = 90
 one = "mandarina"
 many = "mandarinas"
 pack = 10
+season = [10, 11, 12, 1, 2, 3, 4]
 
 [apple]
 name = "manzanas"
@@ -372,6 +388,7 @@ piece = 180
 one = "manzana"
 many = "manzanas"
 pack = 6
+season = [9, 10, 11, 12, 1, 2, 3]
 
 [banana]
 name = "plátanos"
@@ -396,6 +413,7 @@ piece = 170
 one = "pera"
 many = "peras"
 pack = 4
+season = [7, 8, 9, 10, 11, 12, 1, 2, 3]
 
 [strawberry]
 name = "fresas"
@@ -405,6 +423,7 @@ place = "fridge"
 keeps = 3
 unit = "g"
 pack = 500
+season = [1, 2, 3, 4, 5]
 
 [kiwi]
 name = "kiwis"
@@ -417,6 +436,7 @@ piece = 90
 one = "kiwi"
 many = "kiwis"
 pack = 6
+season = [10, 11, 12, 1, 2, 3]
 
 # Meat and fish
 
