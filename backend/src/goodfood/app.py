@@ -4,13 +4,15 @@ import ipaddress
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from goodfood import __version__
 from goodfood.carta import Carta, sample_carta
+from goodfood.catalogue import Food, load_catalogue
 from goodfood.config import Settings
 from goodfood.db.engine import database_answers, make_engine, make_session_factory
 from goodfood.db.migrate import upgrade_to_head
@@ -58,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.auto_migrate:
         upgrade_to_head(settings.database_url)
     engine = make_engine(settings.database_url)
+    catalogue = load_catalogue()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -75,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
+    app.state.catalogue = catalogue
     app.add_middleware(HostGuard, allowed=settings.hostnames)
 
     @app.get("/healthz", include_in_schema=False)
@@ -90,6 +94,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def carta(guest: bool = False) -> Carta:
         """The carta for today. `guest` says the guest is eating too, which makes every dish vegetarian."""
         return sample_carta(settings.sample_guest, guest)
+
+    @api.get("/foods")
+    def foods(q: Annotated[str, Query(min_length=1, max_length=40)]) -> list[Food]:
+        """Foods of the catalogue whose name has the text, ignoring case and accents."""
+        return catalogue.search(q)
 
     app.include_router(api)
 

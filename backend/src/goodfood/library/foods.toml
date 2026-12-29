@@ -1,0 +1,934 @@
+# The foods goodfood knows. One table per food; the fields are explained in goodfood/catalogue.py.
+#
+# `keeps` is the number of days a food stays good where it is normally kept, counted from the day it came
+# home. After that goodfood stops counting on it. `freezes` is the same for the freezer. These are about
+# planning meals, not a promise of safety: the date printed on a pack always wins.
+#
+# A shelf life with `source` was checked against that source. One without is an estimate that still has to be
+# checked, and no screen may present it as anything more.
+#
+# `season` holds the months of the food's season in Spain and is filled from the Ministry of Agriculture's
+# calendar. A food without it has no season that matters, or has not been looked up yet.
+
+# Vegetables
+
+[tomato]
+name = "tomates"
+article = "los"
+group = "vegetable"
+place = "fridge"
+keeps = 7
+unit = "piece"
+piece = 150
+pack = 6
+
+[onion]
+name = "cebollas"
+article = "las"
+group = "vegetable"
+place = "pantry"
+keeps = 30
+unit = "piece"
+piece = 150
+pack = 6
+
+[garlic]
+name = "ajo"
+article = "el"
+group = "vegetable"
+place = "pantry"
+keeps = 60
+unit = "piece"
+piece = 50
+pack = 3
+
+[potato]
+name = "patatas"
+article = "las"
+group = "vegetable"
+place = "pantry"
+keeps = 30
+unit = "g"
+pack = 2000
+
+[carrot]
+name = "zanahorias"
+article = "las"
+group = "vegetable"
+place = "fridge"
+keeps = 21
+unit = "g"
+pack = 1000
+
+[zucchini]
+name = "calabacín"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 300
+pack = 2
+
+[aubergine]
+name = "berenjena"
+article = "la"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 300
+pack = 1
+
+[red-pepper]
+name = "pimiento rojo"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 7
+unit = "piece"
+piece = 200
+pack = 2
+
+[green-pepper]
+name = "pimiento verde"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 7
+unit = "piece"
+piece = 100
+pack = 3
+
+[broccoli]
+name = "brócoli"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 400
+pack = 1
+
+[cauliflower]
+name = "coliflor"
+article = "la"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 900
+pack = 1
+
+[spinach]
+name = "espinacas"
+article = "las"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "g"
+pack = 300
+
+[artichoke]
+name = "alcachofas"
+article = "las"
+group = "vegetable"
+place = "fridge"
+keeps = 7
+unit = "piece"
+piece = 150
+pack = 6
+
+[pumpkin]
+name = "calabaza"
+article = "la"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "g"
+pack = 800
+
+[mushroom]
+name = "champiñones"
+article = "los"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "g"
+pack = 300
+
+[leek]
+name = "puerros"
+article = "los"
+group = "vegetable"
+place = "fridge"
+keeps = 10
+unit = "piece"
+piece = 200
+pack = 3
+
+[lettuce]
+name = "lechuga"
+article = "la"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 400
+pack = 1
+
+[cucumber]
+name = "pepino"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 250
+pack = 1
+
+[green-beans]
+name = "judías verdes"
+article = "las"
+group = "vegetable"
+place = "fridge"
+keeps = 5
+unit = "g"
+pack = 500
+
+[cabbage]
+name = "repollo"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 10
+unit = "piece"
+piece = 1000
+pack = 1
+
+[spring-onion]
+name = "cebolletas"
+article = "las"
+group = "vegetable"
+place = "fridge"
+keeps = 7
+unit = "piece"
+piece = 80
+pack = 3
+
+[ginger]
+name = "jengibre"
+article = "el"
+group = "vegetable"
+place = "fridge"
+keeps = 21
+unit = "g"
+pack = 100
+
+[frozen-peas]
+name = "guisantes congelados"
+article = "los"
+group = "vegetable"
+place = "freezer"
+keeps = 240
+unit = "g"
+pack = 1000
+
+[crushed-tomato]
+name = "tomate triturado"
+article = "el"
+group = "vegetable"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 400
+
+# Herbs
+
+[parsley]
+name = "perejil"
+article = "el"
+group = "herb"
+place = "fridge"
+keeps = 7
+unit = "g"
+pack = 50
+
+[coriander]
+name = "cilantro"
+article = "el"
+group = "herb"
+place = "fridge"
+keeps = 7
+unit = "g"
+pack = 50
+
+# Fruit
+
+[avocado]
+name = "aguacates"
+article = "los"
+group = "fruit"
+place = "pantry"
+keeps = 5
+unit = "piece"
+piece = 200
+pack = 2
+
+[lemon]
+name = "limones"
+article = "los"
+group = "fruit"
+place = "fridge"
+keeps = 21
+unit = "piece"
+piece = 120
+pack = 4
+
+[lime]
+name = "limas"
+article = "las"
+group = "fruit"
+place = "fridge"
+keeps = 21
+unit = "piece"
+piece = 70
+pack = 3
+
+[orange]
+name = "naranjas"
+article = "las"
+group = "fruit"
+place = "fridge"
+keeps = 21
+unit = "piece"
+piece = 200
+pack = 8
+
+[mandarin]
+name = "mandarinas"
+article = "las"
+group = "fruit"
+place = "fridge"
+keeps = 14
+unit = "piece"
+piece = 90
+pack = 10
+
+[apple]
+name = "manzanas"
+article = "las"
+group = "fruit"
+place = "fridge"
+keeps = 28
+unit = "piece"
+piece = 180
+pack = 6
+
+[banana]
+name = "plátanos"
+article = "los"
+group = "fruit"
+place = "pantry"
+keeps = 5
+unit = "piece"
+piece = 120
+pack = 6
+
+[pear]
+name = "peras"
+article = "las"
+group = "fruit"
+place = "fridge"
+keeps = 5
+unit = "piece"
+piece = 170
+pack = 4
+
+[strawberry]
+name = "fresas"
+article = "las"
+group = "fruit"
+place = "fridge"
+keeps = 3
+unit = "g"
+pack = 500
+
+[kiwi]
+name = "kiwis"
+article = "los"
+group = "fruit"
+place = "fridge"
+keeps = 7
+unit = "piece"
+piece = 90
+pack = 6
+
+# Meat and fish
+
+[chicken-breast]
+name = "pechuga de pollo"
+article = "la"
+group = "meat"
+place = "fridge"
+keeps = 2
+freezes = 270
+unit = "g"
+pack = 500
+diet = "omnivore"
+protein = true
+
+[chicken-thigh]
+name = "contramuslos de pollo"
+article = "los"
+group = "meat"
+place = "fridge"
+keeps = 2
+freezes = 270
+unit = "g"
+pack = 600
+diet = "omnivore"
+protein = true
+
+[minced-beef]
+name = "carne picada"
+article = "la"
+group = "meat"
+place = "fridge"
+keeps = 2
+freezes = 90
+unit = "g"
+pack = 400
+diet = "omnivore"
+protein = true
+
+[pork-loin]
+name = "lomo de cerdo"
+article = "el"
+group = "meat"
+place = "fridge"
+keeps = 3
+freezes = 120
+unit = "g"
+pack = 400
+diet = "omnivore"
+protein = true
+
+[hake]
+name = "merluza"
+article = "la"
+group = "fish"
+place = "fridge"
+keeps = 2
+freezes = 180
+unit = "g"
+pack = 400
+contains = ["fish"]
+diet = "pescatarian"
+protein = true
+
+[salmon]
+name = "salmón"
+article = "el"
+group = "fish"
+place = "fridge"
+keeps = 2
+freezes = 60
+unit = "g"
+pack = 300
+contains = ["fish"]
+diet = "pescatarian"
+protein = true
+
+[prawns]
+name = "gambas"
+article = "las"
+group = "fish"
+place = "freezer"
+keeps = 180
+unit = "g"
+pack = 400
+contains = ["crustaceans"]
+diet = "pescatarian"
+protein = true
+
+[canned-tuna]
+name = "atún en lata"
+article = "el"
+group = "fish"
+place = "pantry"
+keeps = 1095
+unit = "piece"
+piece = 60
+pack = 3
+contains = ["fish"]
+diet = "pescatarian"
+protein = true
+
+# Eggs and dairy
+
+[egg]
+name = "huevos"
+article = "los"
+group = "egg"
+place = "fridge"
+keeps = 28
+unit = "piece"
+piece = 60
+pack = 12
+contains = ["eggs"]
+diet = "vegetarian"
+protein = true
+
+[milk]
+name = "leche"
+article = "la"
+group = "dairy"
+place = "pantry"
+keeps = 90
+unit = "ml"
+pack = 6000
+contains = ["milk"]
+diet = "vegetarian"
+
+[yogurt]
+name = "yogur natural"
+article = "el"
+group = "dairy"
+place = "fridge"
+keeps = 14
+unit = "piece"
+piece = 125
+pack = 4
+contains = ["milk"]
+diet = "vegetarian"
+
+[fresh-cheese]
+name = "queso fresco"
+article = "el"
+group = "dairy"
+place = "fridge"
+keeps = 7
+unit = "g"
+pack = 250
+contains = ["milk"]
+diet = "vegetarian"
+
+[cured-cheese]
+name = "queso curado"
+article = "el"
+group = "dairy"
+place = "fridge"
+keeps = 28
+unit = "g"
+pack = 250
+contains = ["milk"]
+diet = "vegetarian"
+
+[feta]
+name = "queso feta"
+article = "el"
+group = "dairy"
+place = "fridge"
+keeps = 7
+unit = "g"
+pack = 200
+contains = ["milk"]
+diet = "vegetarian"
+
+[mozzarella]
+name = "mozzarella"
+article = "la"
+group = "dairy"
+place = "fridge"
+keeps = 7
+unit = "g"
+pack = 125
+contains = ["milk"]
+diet = "vegetarian"
+
+[butter]
+name = "mantequilla"
+article = "la"
+group = "dairy"
+place = "fridge"
+keeps = 30
+unit = "g"
+pack = 250
+contains = ["milk"]
+diet = "vegetarian"
+
+# Legumes and tofu
+
+[chickpeas]
+name = "garbanzos cocidos"
+article = "los"
+group = "legume"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 400
+protein = true
+
+[white-beans]
+name = "alubias blancas cocidas"
+article = "las"
+group = "legume"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 400
+protein = true
+
+[black-beans]
+name = "frijoles negros cocidos"
+article = "los"
+group = "legume"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 400
+protein = true
+
+[cooked-lentils]
+name = "lentejas cocidas"
+article = "las"
+group = "legume"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 400
+protein = true
+
+[red-lentils]
+name = "lentejas rojas"
+article = "las"
+group = "legume"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 500
+protein = true
+
+[tofu]
+name = "tofu firme"
+article = "el"
+group = "legume"
+place = "fridge"
+keeps = 21
+unit = "g"
+pack = 250
+contains = ["soy"]
+protein = true
+
+# Grains and bread
+
+[round-rice]
+name = "arroz redondo"
+article = "el"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 1000
+
+[basmati-rice]
+name = "arroz basmati"
+article = "el"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 1000
+
+[pasta]
+name = "pasta"
+article = "la"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+contains = ["gluten"]
+
+[couscous]
+name = "cuscús"
+article = "el"
+group = "grain"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 500
+contains = ["gluten"]
+
+[rice-noodles]
+name = "fideos de arroz"
+article = "los"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 250
+
+[oats]
+name = "copos de avena"
+article = "los"
+group = "grain"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 500
+contains = ["gluten"]
+
+[flour]
+name = "harina"
+article = "la"
+group = "grain"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 1000
+contains = ["gluten"]
+
+[bread]
+name = "pan"
+article = "el"
+group = "bread"
+place = "pantry"
+keeps = 2
+freezes = 90
+unit = "g"
+pack = 250
+contains = ["gluten"]
+
+[wheat-tortilla]
+name = "tortillas de trigo"
+article = "las"
+group = "bread"
+place = "pantry"
+keeps = 30
+unit = "piece"
+piece = 40
+pack = 8
+contains = ["gluten"]
+
+[corn-tortilla]
+name = "tortillas de maíz"
+article = "las"
+group = "bread"
+place = "pantry"
+keeps = 30
+unit = "piece"
+piece = 25
+pack = 12
+
+# Nuts and seeds
+
+[almonds]
+name = "almendras"
+article = "las"
+group = "nut"
+place = "pantry"
+keeps = 180
+unit = "g"
+pack = 200
+contains = ["nuts"]
+
+[walnuts]
+name = "nueces"
+article = "las"
+group = "nut"
+place = "pantry"
+keeps = 180
+unit = "g"
+pack = 200
+contains = ["nuts"]
+
+[peanuts]
+name = "cacahuetes"
+article = "los"
+group = "nut"
+place = "pantry"
+keeps = 180
+unit = "g"
+pack = 200
+contains = ["peanuts"]
+
+[sesame]
+name = "sésamo"
+article = "el"
+group = "nut"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 100
+contains = ["sesame"]
+
+# Oil, condiments and what the kitchen is assumed to have
+
+[olive-oil]
+name = "aceite de oliva"
+article = "el"
+group = "oil"
+place = "pantry"
+unit = "ml"
+pack = 1000
+staple = true
+
+[salt]
+name = "sal"
+article = "la"
+group = "condiment"
+place = "pantry"
+unit = "g"
+pack = 1000
+staple = true
+
+[black-pepper]
+name = "pimienta negra"
+article = "la"
+group = "spice"
+place = "pantry"
+unit = "g"
+pack = 50
+staple = true
+
+[vinegar]
+name = "vinagre"
+article = "el"
+group = "condiment"
+place = "pantry"
+unit = "ml"
+pack = 750
+staple = true
+
+[sugar]
+name = "azúcar"
+article = "el"
+group = "sweet"
+place = "pantry"
+unit = "g"
+pack = 1000
+staple = true
+
+[honey]
+name = "miel"
+article = "la"
+group = "sweet"
+place = "pantry"
+unit = "g"
+pack = 500
+diet = "vegetarian"
+
+[soy-sauce]
+name = "salsa de soja"
+article = "la"
+group = "condiment"
+place = "pantry"
+keeps = 730
+unit = "ml"
+pack = 150
+contains = ["soy", "gluten"]
+
+[tahini]
+name = "tahini"
+article = "el"
+group = "condiment"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 300
+contains = ["sesame"]
+
+[coconut-milk]
+name = "leche de coco"
+article = "la"
+group = "condiment"
+place = "pantry"
+keeps = 730
+unit = "ml"
+pack = 400
+
+[vegetable-stock]
+name = "caldo de verduras"
+article = "el"
+group = "prepared"
+place = "pantry"
+keeps = 365
+unit = "ml"
+pack = 1000
+contains = ["celery"]
+
+# Spices
+
+[paprika]
+name = "pimentón dulce"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 75
+
+[cumin]
+name = "comino"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 40
+
+[turmeric]
+name = "cúrcuma"
+article = "la"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 40
+
+[garam-masala]
+name = "garam masala"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 40
+
+[oregano]
+name = "orégano"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 20
+
+[bay-leaf]
+name = "laurel"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 10
+
+[chilli-flakes]
+name = "guindilla"
+article = "la"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 30
+
+[cinnamon]
+name = "canela"
+article = "la"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 40
