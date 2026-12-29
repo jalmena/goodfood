@@ -70,7 +70,7 @@ def test_what_was_said_by_mistake_is_taken_back(kitchen: TestClient) -> None:
 def test_the_first_walk_through_the_kitchen_says_what_is_there_by_eye(kitchen: TestClient) -> None:
     change = kitchen.post("/api/v1/pantry/spinach/seen", json={"level": "some"}).json()
     belief = change["item"]["belief"]
-    assert (belief["amount"], belief["level"], belief["standing"]) == (180, "some", "seen")
+    assert (belief["amount"], belief["level"], belief["standing"]) == (300, "some", "seen")
     assert belief["days_left"] == 2  # nobody knows since when: half of its five days
     assert change["item"]["sureness"] == "sure"
 

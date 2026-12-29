@@ -1,7 +1,9 @@
-// The shapes the backend returns (backend/src/goodfood/carta.py). Written by hand while the screens use one
-// endpoint; they will be generated from the API's OpenAPI schema as more screens arrive.
+// The shapes the backend returns and the calls the screens make. Written by hand while they are few; they
+// will be generated from the API's OpenAPI schema when they stop being so.
 
 export type ReasonKind = "good" | "food" | "plain";
+export type Level = "none" | "low" | "some" | "plenty";
+export type Place = "fridge" | "freezer" | "pantry";
 
 export interface Dish {
   id: string;
@@ -34,8 +36,102 @@ export interface Carta {
   pantry_known: boolean;
 }
 
-export async function fetchCarta(guestEats: boolean): Promise<Carta> {
-  const answer = await fetch(`/api/v1/carta?guest=${guestEats}`, { headers: { Accept: "application/json" } });
-  if (!answer.ok) throw new Error(`carta: ${answer.status}`);
-  return (await answer.json()) as Carta;
+export interface Food {
+  id: string;
+  name: string;
+  group: string;
+  place: Place;
+  keeps: number | null;
+  freezes: number | null;
+  staple: boolean;
 }
+
+export interface Belief {
+  amount: number;
+  level: Level;
+  place: Place;
+  days_left: number | null;
+  /** The day goodfood stopped counting on it because its time ran out with no news. */
+  lapsed: string | null;
+}
+
+export interface Item {
+  food: Food;
+  belief: Belief;
+  sureness: "sure" | "likely" | "doubtful";
+  /** Whether it is worth using soon. */
+  hurry: boolean;
+}
+
+/** What came of telling goodfood something: the group to take back, and the food as it now stands. */
+export interface Change {
+  group_id: string;
+  item: Item;
+}
+
+export interface Line {
+  food_id: string;
+  text: string;
+  have: "all" | "some" | "none" | "uncounted";
+  optional: boolean;
+  check_label: boolean;
+}
+
+export interface Stage {
+  text: string;
+  /** How to set the oven for this step, when it uses it. */
+  oven: string | null;
+}
+
+export interface Page {
+  id: string;
+  name: string;
+  vegetarian: boolean;
+  /** What the dish's other version is called, when it has one. */
+  other: string | null;
+  portions: number;
+  hands_on_min: number;
+  total_min: number;
+  needs: string[];
+  ingredients: Line[];
+  steps: Stage[];
+  technique: string | null;
+  cooked_here: boolean;
+}
+
+async function ask<Answer>(path: string, body?: unknown): Promise<Answer> {
+  const sending = body !== undefined;
+  const answer = await fetch(path, {
+    method: sending ? "POST" : "GET",
+    headers: sending ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+    body: sending ? JSON.stringify(body) : undefined,
+  });
+  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  return (answer.status === 204 ? undefined : await answer.json()) as Answer;
+}
+
+export const fetchCarta = (guestEats: boolean) => ask<Carta>(`/api/v1/carta?guest=${guestEats}`);
+
+export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
+
+/** The whole catalogue, or the foods whose name has the text. */
+export const fetchFoods = (text?: string) =>
+  ask<Food[]>(text ? `/api/v1/foods?q=${encodeURIComponent(text)}` : "/api/v1/foods");
+
+export const tellSeen = (foodId: string, level: Level) => ask<Change>(`/api/v1/pantry/${foodId}/seen`, { level });
+
+export const tellBought = (foodId: string) => ask<Change>(`/api/v1/pantry/${foodId}/bought`, {});
+
+export const tellMoved = (foodId: string, place: Place) => ask<Change>(`/api/v1/pantry/${foodId}/moved`, { place });
+
+/** A walk through the kitchen, told in one go. */
+export const tellReview = (seen: { food_id: string; level: Level }[]) =>
+  ask<{ group_id: string; count: number }>("/api/v1/pantry/review", { seen });
+
+export const takeBack = (groupId: string) => ask<void>(`/api/v1/events/${groupId}/undo`, {});
+
+export const fetchDish = (id: string, vegetarian: boolean, portions?: number) =>
+  ask<Page>(`/api/v1/dishes/${id}?vegetarian=${vegetarian}${portions ? `&portions=${portions}` : ""}`);
+
+export const tellCooked = (id: string, vegetarian: boolean, portions: number) =>
+  ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions });

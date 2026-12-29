@@ -95,7 +95,7 @@ def believed(foods: Catalogue, events: list[Happened], day: int, hour: int = 12)
 def test_food_that_came_in_is_believed_to_be_there_for_as_long_as_it_keeps(foods: Catalogue) -> None:
     hake = believed(foods, [Happened("acquired", "hake", december(1))], day=1)["hake"]
     assert hake.amount == 400  # nobody said how much: what usually comes home at once
-    assert (hake.level, hake.place, hake.standing) == ("plenty", "fridge", "told")
+    assert (hake.level, hake.place, hake.standing) == ("some", "fridge", "told")
     assert (hake.since, hake.until, hake.days_left) == (date(2026, 12, 1), date(2026, 12, 3), 2)
     assert hake.confidence == 0.9
 
@@ -104,6 +104,8 @@ def test_a_receipt_says_how_much_and_is_trusted_more_than_a_word(foods: Catalogu
     events = [Happened("acquired", "hake", december(1), source="receipt", amount=250)]
     hake = believed(foods, events, day=1)["hake"]
     assert (hake.amount, hake.level, hake.confidence) == (250, "some", 0.95)
+    plenty = [Happened("acquired", "hake", december(1), source="receipt", amount=900)]
+    assert believed(foods, plenty, day=1)["hake"].level == "plenty"  # more than two trays
 
 
 def test_food_is_counted_on_through_its_last_day_and_not_after(foods: Catalogue) -> None:
@@ -180,9 +182,10 @@ def test_food_found_at_home_with_no_history_is_given_half_its_window(foods: Cata
         Happened("observed", "rice", december(10), level="low"),
     ]
     found = believed(foods, events, day=10)
-    assert (found["spinach"].amount, found["spinach"].since) == (180, None)
+    assert (found["spinach"].amount, found["spinach"].since) == (300, None)  # "there is some" is a whole bag
     assert found["spinach"].until == date(2026, 12, 12)  # two of its five days
     assert found["hake"].until == date(2026, 12, 11)  # one of its two
+    assert found["hake"].amount == 800  # "plenty" is twice what usually comes home
     assert (found["rice"].amount, found["rice"].level) == (250, "low")
 
 
@@ -226,16 +229,16 @@ def test_part_of_a_food_can_go_to_the_freezer(foods: Catalogue) -> None:
 
 def test_a_staple_is_assumed_until_somebody_says_it_ran_out(foods: Catalogue) -> None:
     assumed = believed(foods, [], day=1)["salt"]
-    assert (assumed.level, assumed.standing, assumed.confidence) == ("plenty", "assumed", 0.8)
+    assert (assumed.level, assumed.standing, assumed.confidence) == ("some", "assumed", 0.8)
 
     cooking = [Happened("used", "salt", december(2), source="cooking", amount=5000)]
-    assert believed(foods, cooking, day=2)["salt"].level == "plenty"  # how much is left is not followed
+    assert believed(foods, cooking, day=2)["salt"].level == "some"  # how much is left is not followed
 
     out = [*cooking, Happened("observed", "salt", december(3), level="none")]
     assert believed(foods, out, day=3)["salt"].level == "none"
 
     back = [*out, Happened("acquired", "salt", december(4))]
-    assert believed(foods, back, day=30)["salt"].level == "plenty"
+    assert believed(foods, back, day=30)["salt"].level == "some"
 
 
 def test_only_foods_with_news_and_staples_have_a_belief(foods: Catalogue) -> None:

@@ -30,11 +30,12 @@ THAWED_DAYS = 2
 SHORT_LIFE_DAYS = 30
 #: ...and over this many days when it is longer, or frozen.
 LONG_LIFE_HORIZON = 120
-#: What a level judged by eye means, as a share of what usually comes home at once.
-SHARE = {"none": 0.0, "low": 0.25, "some": 0.6, "plenty": 1.0}
+#: What a level judged by eye means, in what usually comes home at once. "There is some" is one of those: a
+#: head of broccoli, a tin, a tray. Anything less would leave a cook short of what the word promised.
+SHARE = {"none": 0.0, "low": 0.25, "some": 1.0, "plenty": 2.0}
 #: The share up to which an amount still reads as "low", and as "some".
 LOW_UP_TO = 0.35
-SOME_UP_TO = 0.9
+SOME_UP_TO = 1.5
 
 #: Somebody looked; goodfood was told it came in; or goodfood only supposes.
 Standing = Literal["seen", "told", "assumed"]

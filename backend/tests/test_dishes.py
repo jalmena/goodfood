@@ -178,9 +178,9 @@ def test_a_walk_through_the_kitchen_is_told_in_one_go_and_taken_back_in_one(kitc
     told = kitchen.post("/api/v1/pantry/review", json={"seen": seen})
     assert told.status_code == 200 and told.json()["count"] == 3
     assert {food: pantry(kitchen)[food] for food in ("egg", "spinach", "round-rice")} == {
-        "egg": 12,
+        "egg": 24,
         "spinach": 75,
-        "round-rice": 600,
+        "round-rice": 1000,
     }
     assert kitchen.get("/api/v1/carta").json()["pantry_known"] is True
 

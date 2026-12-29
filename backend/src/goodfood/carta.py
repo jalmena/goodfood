@@ -29,13 +29,17 @@ ReasonKind = Literal["good", "food", "plain"]
 #: The most dishes a carta holds, and the fewest it shows when the pantry is known but short.
 MOST = 6
 FEWEST = 3
-#: A dish this much at home is on the carta by right; one less so only fills it up.
+#: A dish this much at home, and lacking no more than this many things, is on the carta by right. Any other
+#: only fills a carta that would be too short.
 ENOUGH = 0.5
+LACKING_AT_MOST = 2
 #: From this much at home a dish counts as complete, and as worth hurrying for what it would use up.
 COMPLETE = 0.999
 NEARLY = 0.7
 #: How much a main ingredient weighs against any other when saying how much of a dish is at home.
 MAIN_WEIGHS = 3
+#: Added to the weight of an ingredient that is not at home at all, to list it before those that only run short.
+ABSENT = 10
 #: Dishes of one family of cuisine the carta takes before looking elsewhere.
 PER_FAMILY = 2
 #: Dishes the carta always tries to keep that could be made vegetarian, for two, with what is at home.
@@ -98,6 +102,9 @@ class _Weighed:
     seasonal: Food | None
     #: Whether its vegetarian version could be cooked for two with what is at home, should the guest turn up.
     guest_ready: bool
+    #: Whether one of its main ingredients is not at home at all. Cauliflower with tahini is not on offer
+    #: without the cauliflower, however much tahini there is.
+    lacks_a_main: bool = False
     score: float = 0.0
 
     @property
@@ -118,8 +125,11 @@ def _counted(version: Version, catalogue: Catalogue) -> list[tuple[Ingredient, F
 
 def _at_home(
     version: Version, serves: int, portions: float, catalogue: Catalogue, beliefs: Mapping[str, Belief]
-) -> tuple[float, list[Food], list[tuple[Food, Belief]]]:
-    """How much of a dish is at home for that many portions, what it lacks, and which of its food is there."""
+) -> tuple[float, list[Food], list[tuple[Food, Belief]], bool]:
+    """How much of a dish is at home for that many portions, what it lacks and which of its food is there.
+
+    The last value says whether one of its main ingredients is missing altogether.
+    """
     weight = covered = 0.0
     lacking: list[tuple[int, Food]] = []
     there: list[tuple[Food, Belief]] = []
@@ -131,11 +141,12 @@ def _at_home(
         weight += weighs
         covered += weighs * share
         if share < COMPLETE:
-            lacking.append((weighs, food))
+            lacking.append((weighs if share > 0 else weighs + ABSENT, food))
         if belief is not None and share > 0:
             there.append((food, belief))
     have = covered / weight if weight else 1.0
-    return have, [food for _, food in sorted(lacking, key=lambda pair: -pair[0])], there
+    lacks_a_main = any(weighs >= ABSENT + MAIN_WEIGHS for weighs, _ in lacking)
+    return have, [food for _, food in sorted(lacking, key=lambda pair: -pair[0])], there, lacks_a_main
 
 
 def _grams(ingredient: Ingredient, food: Food) -> float:
@@ -147,13 +158,13 @@ def _weigh(
     recipe: Recipe, vegetarian: bool, portions: float, catalogue: Catalogue, beliefs: Mapping[str, Belief], month: int
 ) -> _Weighed:
     version = recipe.version(vegetarian)
-    have, lacking, there = _at_home(version, recipe.serves, portions, catalogue, beliefs)
+    have, lacking, there, lacks_a_main = _at_home(version, recipe.serves, portions, catalogue, beliefs)
     hurried = [(food, belief) for food, belief in there if hurry(food, belief)]
     urgent = min(hurried, key=lambda pair: pair[1].days_left or 0) if hurried else None
     in_season = [pair for pair in _counted(version, catalogue) if pair[1].in_season(month)]
     seasonal = max(in_season, key=lambda pair: (pair[0].role == "main", _grams(*pair)))[1] if in_season else None
     for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, WITH_THE_GUEST, catalogue, beliefs)[0]
-    return _Weighed(recipe, version, have, lacking, urgent, seasonal, for_two >= COMPLETE)
+    return _Weighed(recipe, version, have, lacking, urgent, seasonal, for_two >= COMPLETE, lacks_a_main)
 
 
 def _score(weighed: _Weighed, cooked: Mapping[str, date], today: date) -> float:
@@ -295,7 +306,9 @@ def compose(
 
     chosen: list[_Weighed] = []
     if pantry_known:
-        worthy = [one for one in ranked if one.have >= ENOUGH]
+        worthy = [
+            one for one in ranked if one.have >= ENOUGH and len(one.lacking) <= LACKING_AT_MOST and not one.lacks_a_main
+        ]
         nearest = [one for one in ranked if one not in worthy and one.have > 0]
         chosen = _pick(worthy + nearest[: max(0, FEWEST - len(worthy))], ranked)
     chosen.sort(
