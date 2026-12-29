@@ -3,6 +3,7 @@ name = "goodfood"
 version = "0.1.0"
 description = "A personal food assistant for your own server."
 readme = "README.md"
+license = "AGPL-3.0-only"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.170.2",

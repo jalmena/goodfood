@@ -1,0 +1,34 @@
+# goodfood
+
+A personal food assistant for your own server. It knows roughly what is at home, how you want to eat and what you are training for, and it answers one question well: what is worth cooking now.
+
+It is early. Today it is the skeleton and the first screen, *la carta*, drawn from a hand-written sample. [ARCHITECTURE.md](ARCHITECTURE.md) has the table of what is built and what is planned.
+
+- [PRODUCT.md](PRODUCT.md): what it is for and the decisions behind it.
+- [DESIGN.md](DESIGN.md): the identity, locked. The logotype and the rounds that led to it are in [brand/](brand/).
+- [ARCHITECTURE.md](ARCHITECTURE.md): how it is put together.
+
+## Running it
+
+One container, one data directory, nothing else:
+
+```sh
+docker compose -f deploy/compose.yaml up -d
+```
+
+Then open `http://<host>:8470`. The interface is in Spanish.
+
+## Working on it
+
+```sh
+cd backend && uv sync && uv run goodfood serve          # the API on http://127.0.0.1:8080
+cd frontend && corepack pnpm install && corepack pnpm dev   # the interface on http://127.0.0.1:5173
+```
+
+Checks: `uv run pytest`, `uv run ruff check .` and `uv run mypy` in `backend/`; `corepack pnpm build` in `frontend/`.
+
+To build the image: `podman build -f deploy/Dockerfile -t goodfood:devel .` (or `docker build`).
+
+## Licence
+
+[AGPL-3.0-only](LICENSE). The typefaces in `brand/fonts/` are under the SIL Open Font License; their licences travel with them.

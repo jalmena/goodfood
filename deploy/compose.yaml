@@ -1,0 +1,84 @@
+# goodfood: la carta de tu casa.
+#
+# Plain Docker Compose:   docker compose -f deploy/compose.yaml up -d
+# CasaOS / ZimaOS:        App Store -> Custom Install -> paste this file
+#
+# The x-casaos blocks are extension fields: Docker Compose ignores them, CasaOS uses them to draw an app card.
+# Installing goodfood on the phone as an app needs HTTPS: put your reverse proxy in front and terminate TLS there.
+name: goodfood
+
+services:
+  goodfood:
+    image: ghcr.io/jalmena/goodfood:0.1.0
+    container_name: goodfood
+    restart: unless-stopped
+    ports:
+      # host:container. Change the host side if 8470 is taken; inside the container goodfood listens on 8080.
+      - "8470:8080"
+    volumes:
+      # Everything goodfood owns lives here. CasaOS convention: /DATA/AppData/goodfood/data:/data
+      - ./data:/data
+    environment:
+      # Set to the user that owns the data directory (`id -u`, `id -g` on the host).
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Europe/Madrid"
+      # Hostnames the server should answer to (comma-separated). Private addresses, localhost and .local
+      # names are always accepted; any other name is refused unless listed, which blocks DNS rebinding.
+      # GOODFOOD_ALLOWED_HOSTS: "goodfood.example.home"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1g
+    x-casaos:
+      volumes:
+        - container: /data
+          description:
+            en_us: Everything goodfood owns. Back this up and you have backed up everything.
+      ports:
+        - container: "8080"
+          description:
+            en_us: Web interface.
+      envs:
+        - container: PUID
+          description:
+            en_us: User id that owns the data directory. Run `id -u` on the host to find it.
+        - container: PGID
+          description:
+            en_us: Group id that owns the data directory. Run `id -g` on the host to find it.
+        - container: TZ
+          description:
+            en_us: Time zone, used for dates.
+
+x-casaos:
+  id: io.github.jalmena.goodfood
+  main: goodfood
+  index: /
+  port_map: "8470"
+  scheme: http
+  architectures:
+    - amd64
+  author: jalmena
+  developer: jalmena
+  category: Home
+  version: "0.1.0"
+  title:
+    en_us: goodfood
+  tagline:
+    en_us: La carta de tu casa.
+  description:
+    en_us: |
+      A personal food assistant for your own server. It knows roughly what is at home and answers one
+      question well: what is worth cooking now. Everything stays on your server.
+  tips:
+    before_install:
+      en_us: |
+        Set PUID and PGID to the owner of /DATA/AppData/goodfood/data. To install goodfood on your phone
+        as an app, serve it over HTTPS through your reverse proxy and list its name in GOODFOOD_ALLOWED_HOSTS.
