@@ -13,6 +13,16 @@
 #         indefinitely, the following recommended storage times are for quality only". It covers eggs, meat,
 #         poultry and fish; it says nothing about vegetables, fruit, dairy, bread or legumes.
 #
+#   foodkeeper   The FoodKeeper data of the Food Safety and Inspection Service, U.S. Department of
+#         Agriculture: file FMA-Data-v128, version 128, modified on 6 September 2018, as published at
+#         http://www.fsis.usda.gov/shared/data/EN/foodkeeper.json and listed in the U.S. open data catalogue
+#         (https://catalog.data.gov/dataset/fsis-foodkeeper-data). The copy it was read from is kept as
+#         downloaded on 29 December 2026 in backend/sources/foodkeeper/. `source_row` is the ID of the
+#         product in that file. `keeps` is its time for the place the food is kept in, counted from the day of
+#         purchase when the file gives it so, and `freezes` its time in the freezer; a month counts as thirty
+#         days. `source_column` names another column when that is the one that applies (cheese, once
+#         opened). A test works every one of these out again from the file.
+#
 # `season` holds the months of a food's season in Spain, taken from "Frutas de Temporada" and "Hortalizas de
 # Temporada", Ministerio de Agricultura, Pesca y Alimentación, 2017, linked from
 # https://www.mapa.gob.es/es/alimentacion/temas/desperdicio/sensibilizacion/infografias and read on
@@ -41,32 +51,40 @@ article = "las"
 group = "vegetable"
 place = "pantry"
 keeps = 30
+freezes = 360
 unit = "piece"
 piece = 150
 one = "cebolla"
 many = "cebollas"
 pack = 6
+source = "foodkeeper"
+source_row = 294
 
 [garlic]
 name = "ajo"
 article = "el"
 group = "vegetable"
 place = "pantry"
-keeps = 60
+keeps = 30
+freezes = 30
 unit = "piece"
 piece = 50
 one = "cabeza de ajo"
 many = "cabezas de ajo"
 pack = 3
+source = "foodkeeper"
+source_row = 285
 
 [potato]
 name = "patatas"
 article = "las"
 group = "vegetable"
 place = "pantry"
-keeps = 30
+keeps = 60
 unit = "g"
 pack = 2000
+source = "foodkeeper"
+source_row = 297
 
 [carrot]
 name = "zanahorias"
@@ -74,8 +92,11 @@ article = "las"
 group = "vegetable"
 place = "fridge"
 keeps = 21
+freezes = 360
 unit = "g"
 pack = 1000
+source = "foodkeeper"
+source_row = 279
 
 [zucchini]
 name = "calabacín"
@@ -83,47 +104,59 @@ article = "el"
 group = "vegetable"
 place = "fridge"
 keeps = 5
+freezes = 360
 unit = "piece"
 piece = 300
 one = "calabacín"
 many = "calabacines"
 pack = 2
+source = "foodkeeper"
+source_row = 302
 
 [aubergine]
 name = "berenjena"
 article = "la"
 group = "vegetable"
 place = "fridge"
-keeps = 5
+keeps = 7
+freezes = 240
 unit = "piece"
 piece = 300
 one = "berenjena"
 many = "berenjenas"
 pack = 1
+source = "foodkeeper"
+source_row = 284
 
 [red-pepper]
 name = "pimiento rojo"
 article = "el"
 group = "vegetable"
 place = "fridge"
-keeps = 7
+keeps = 14
+freezes = 240
 unit = "piece"
 piece = 200
 one = "pimiento rojo"
 many = "pimientos rojos"
 pack = 2
+source = "foodkeeper"
+source_row = 296
 
 [green-pepper]
 name = "pimiento verde"
 article = "el"
 group = "vegetable"
 place = "fridge"
-keeps = 7
+keeps = 14
+freezes = 240
 unit = "piece"
 piece = 100
 one = "pimiento verde"
 many = "pimientos verdes"
 pack = 3
+source = "foodkeeper"
+source_row = 296
 
 [broccoli]
 name = "brócoli"
@@ -131,12 +164,15 @@ article = "el"
 group = "vegetable"
 place = "fridge"
 keeps = 5
+freezes = 360
 unit = "piece"
 piece = 400
 one = "brócoli"
 many = "brócolis"
 pack = 1
 season = [10, 11, 12, 1, 2, 3, 4, 5, 6]
+source = "foodkeeper"
+source_row = 276
 
 [cauliflower]
 name = "coliflor"
@@ -144,12 +180,15 @@ article = "la"
 group = "vegetable"
 place = "fridge"
 keeps = 5
+freezes = 360
 unit = "piece"
 piece = 900
 one = "coliflor"
 many = "coliflores"
 pack = 1
 season = [9, 10, 11, 12, 1, 2, 3, 4]
+source = "foodkeeper"
+source_row = 280
 
 [spinach]
 name = "espinacas"
@@ -160,19 +199,23 @@ keeps = 5
 unit = "g"
 pack = 300
 season = [10, 11, 12, 1, 2, 3, 4, 5, 6]
+source = "foodkeeper"
+source_row = 415
 
 [artichoke]
 name = "alcachofas"
 article = "las"
 group = "vegetable"
 place = "fridge"
-keeps = 7
+keeps = 14
 unit = "piece"
 piece = 150
 one = "alcachofa"
 many = "alcachofas"
 pack = 6
 season = [12, 1, 2, 3, 4, 5]
+source = "foodkeeper"
+source_row = 270
 
 [pumpkin]
 name = "calabaza"
@@ -189,45 +232,55 @@ name = "champiñones"
 article = "los"
 group = "vegetable"
 place = "fridge"
-keeps = 5
+keeps = 7
+freezes = 360
 unit = "g"
 pack = 300
+source = "foodkeeper"
+source_row = 292
 
 [leek]
 name = "puerros"
 article = "los"
 group = "vegetable"
 place = "fridge"
-keeps = 10
+keeps = 14
+freezes = 360
 unit = "piece"
 piece = 200
 one = "puerro"
 many = "puerros"
 pack = 3
+source = "foodkeeper"
+source_row = 289
 
 [lettuce]
 name = "lechuga"
 article = "la"
 group = "vegetable"
 place = "fridge"
-keeps = 5
+keeps = 14
 unit = "piece"
 piece = 400
 one = "lechuga"
 many = "lechugas"
 pack = 1
+source = "foodkeeper"
+source_row = 290
 
 [cucumber]
 name = "pepino"
 article = "el"
 group = "vegetable"
 place = "fridge"
-keeps = 5
+keeps = 6
 unit = "piece"
 piece = 250
 one = "pepino"
 many = "pepinos"
 pack = 1
+source = "foodkeeper"
+source_row = 283
 
 [green-beans]
 name = "judías verdes"
@@ -235,22 +288,28 @@ article = "las"
 group = "vegetable"
 place = "fridge"
 keeps = 5
+freezes = 240
 unit = "g"
 pack = 500
 season = [8, 9, 10]
+source = "foodkeeper"
+source_row = 273
 
 [cabbage]
 name = "repollo"
 article = "el"
 group = "vegetable"
 place = "fridge"
-keeps = 10
+keeps = 14
+freezes = 360
 unit = "piece"
 piece = 1000
 one = "repollo"
 many = "repollos"
 pack = 1
 season = [9, 10, 11, 12, 1, 2, 3]
+source = "foodkeeper"
+source_row = 278
 
 [spring-onion]
 name = "cebolletas"
@@ -258,11 +317,14 @@ article = "las"
 group = "vegetable"
 place = "fridge"
 keeps = 7
+freezes = 360
 unit = "piece"
 piece = 80
 one = "cebolleta"
 many = "cebolletas"
 pack = 3
+source = "foodkeeper"
+source_row = 295
 
 [ginger]
 name = "jengibre"
@@ -270,26 +332,33 @@ article = "el"
 group = "vegetable"
 place = "fridge"
 keeps = 21
+freezes = 180
 unit = "g"
 pack = 100
+source = "foodkeeper"
+source_row = 286
 
 [frozen-peas]
 name = "guisantes congelados"
 article = "los"
 group = "vegetable"
 place = "freezer"
-keeps = 240
+keeps = 540
 unit = "g"
 pack = 1000
+source = "foodkeeper"
+source_row = 331
 
 [crushed-tomato]
 name = "tomate triturado"
 article = "el"
 group = "vegetable"
 place = "pantry"
-keeps = 730
+keeps = 540
 unit = "g"
 pack = 400
+source = "foodkeeper"
+source_row = 373
 
 # Herbs
 
@@ -298,18 +367,23 @@ name = "perejil"
 article = "el"
 group = "herb"
 place = "fridge"
-keeps = 7
+keeps = 3
+freezes = 120
 unit = "g"
 pack = 50
+source = "foodkeeper"
+source_row = 611
 
 [coriander]
 name = "cilantro"
 article = "el"
 group = "herb"
 place = "fridge"
-keeps = 7
+keeps = 21
 unit = "g"
 pack = 50
+source = "foodkeeper"
+source_row = 506
 
 # Fruit
 
@@ -338,6 +412,8 @@ one = "limón"
 many = "limones"
 pack = 4
 season = [11, 12, 1, 2, 3, 4, 5]
+source = "foodkeeper"
+source_row = 256
 
 [lime]
 name = "limas"
@@ -350,6 +426,8 @@ piece = 70
 one = "lima"
 many = "limas"
 pack = 3
+source = "foodkeeper"
+source_row = 256
 
 [orange]
 name = "naranjas"
@@ -363,32 +441,38 @@ one = "naranja"
 many = "naranjas"
 pack = 8
 season = [11, 12, 1, 2, 3, 4, 5]
+source = "foodkeeper"
+source_row = 256
 
 [mandarin]
 name = "mandarinas"
 article = "las"
 group = "fruit"
 place = "fridge"
-keeps = 14
+keeps = 21
 unit = "piece"
 piece = 90
 one = "mandarina"
 many = "mandarinas"
 pack = 10
 season = [10, 11, 12, 1, 2, 3, 4]
+source = "foodkeeper"
+source_row = 256
 
 [apple]
 name = "manzanas"
 article = "las"
 group = "fruit"
 place = "fridge"
-keeps = 28
+keeps = 42
 unit = "piece"
 piece = 180
 one = "manzana"
 many = "manzanas"
 pack = 6
 season = [9, 10, 11, 12, 1, 2, 3]
+source = "foodkeeper"
+source_row = 248
 
 [banana]
 name = "plátanos"
@@ -414,6 +498,8 @@ one = "pera"
 many = "peras"
 pack = 4
 season = [7, 8, 9, 10, 11, 12, 1, 2, 3]
+source = "foodkeeper"
+source_row = 266
 
 [strawberry]
 name = "fresas"
@@ -424,19 +510,23 @@ keeps = 3
 unit = "g"
 pack = 500
 season = [1, 2, 3, 4, 5]
+source = "foodkeeper"
+source_row = 481
 
 [kiwi]
 name = "kiwis"
 article = "los"
 group = "fruit"
 place = "fridge"
-keeps = 7
+keeps = 6
 unit = "piece"
 piece = 90
 one = "kiwi"
 many = "kiwis"
 pack = 6
 season = [10, 11, 12, 1, 2, 3]
+source = "foodkeeper"
+source_row = 263
 
 # Meat and fish
 
@@ -572,11 +662,13 @@ name = "leche"
 article = "la"
 group = "dairy"
 place = "pantry"
-keeps = 90
+keeps = 360
 unit = "ml"
 pack = 6000
 contains = ["milk"]
 diet = "vegetarian"
+source = "foodkeeper"
+source_row = 644
 
 [yogurt]
 name = "yogur natural"
@@ -591,6 +683,8 @@ many = "yogures naturales"
 pack = 4
 contains = ["milk"]
 diet = "vegetarian"
+source = "foodkeeper"
+source_row = 33
 
 [fresh-cheese]
 name = "queso fresco"
@@ -609,10 +703,14 @@ article = "el"
 group = "dairy"
 place = "fridge"
 keeps = 28
+freezes = 180
 unit = "g"
 pack = 250
 contains = ["milk"]
 diet = "vegetarian"
+source = "foodkeeper"
+source_row = 3
+source_column = "Refrigerate_After_Opening"
 
 [feta]
 name = "queso feta"
@@ -641,11 +739,14 @@ name = "mantequilla"
 article = "la"
 group = "dairy"
 place = "fridge"
-keeps = 30
+keeps = 60
+freezes = 270
 unit = "g"
 pack = 250
 contains = ["milk"]
 diet = "vegetarian"
+source = "foodkeeper"
+source_row = 1
 
 # Legumes and tofu
 
@@ -654,40 +755,48 @@ name = "garbanzos cocidos"
 article = "los"
 group = "legume"
 place = "pantry"
-keeps = 730
+keeps = 1825
 unit = "g"
 pack = 400
 protein = true
+source = "foodkeeper"
+source_row = 372
 
 [white-beans]
 name = "alubias blancas cocidas"
 article = "las"
 group = "legume"
 place = "pantry"
-keeps = 730
+keeps = 1825
 unit = "g"
 pack = 400
 protein = true
+source = "foodkeeper"
+source_row = 372
 
 [black-beans]
 name = "frijoles negros cocidos"
 article = "los"
 group = "legume"
 place = "pantry"
-keeps = 730
+keeps = 1825
 unit = "g"
 pack = 400
 protein = true
+source = "foodkeeper"
+source_row = 372
 
 [cooked-lentils]
 name = "lentejas cocidas"
 article = "las"
 group = "legume"
 place = "pantry"
-keeps = 730
+keeps = 1825
 unit = "g"
 pack = 400
 protein = true
+source = "foodkeeper"
+source_row = 372
 
 [red-lentils]
 name = "lentejas rojas"
@@ -698,17 +807,22 @@ keeps = 365
 unit = "g"
 pack = 500
 protein = true
+source = "foodkeeper"
+source_row = 334
 
 [tofu]
 name = "tofu firme"
 article = "el"
 group = "legume"
 place = "fridge"
-keeps = 21
+keeps = 7
+freezes = 150
 unit = "g"
 pack = 250
 contains = ["soy"]
 protein = true
+source = "foodkeeper"
+source_row = 168
 
 # Grains and bread
 
@@ -720,6 +834,8 @@ place = "pantry"
 keeps = 730
 unit = "g"
 pack = 1000
+source = "foodkeeper"
+source_row = 338
 
 [basmati-rice]
 name = "arroz basmati"
@@ -729,6 +845,8 @@ place = "pantry"
 keeps = 730
 unit = "g"
 pack = 1000
+source = "foodkeeper"
+source_row = 338
 
 [pasta]
 name = "pasta"
@@ -739,6 +857,8 @@ keeps = 730
 unit = "g"
 pack = 500
 contains = ["gluten"]
+source = "foodkeeper"
+source_row = 335
 
 [couscous]
 name = "cuscús"
@@ -764,56 +884,67 @@ name = "copos de avena"
 article = "los"
 group = "grain"
 place = "pantry"
-keeps = 365
+keeps = 360
 unit = "g"
 pack = 500
 contains = ["gluten"]
+source = "foodkeeper"
+source_row = 375
 
 [flour]
 name = "harina"
 article = "la"
 group = "grain"
 place = "pantry"
-keeps = 365
+keeps = 360
 unit = "g"
 pack = 1000
 contains = ["gluten"]
+source = "foodkeeper"
+source_row = 222
 
 [bread]
 name = "pan"
 article = "el"
 group = "bread"
 place = "pantry"
-keeps = 2
+keeps = 5
 freezes = 90
 unit = "g"
 pack = 250
 contains = ["gluten"]
+source = "foodkeeper"
+source_row = 461
 
 [wheat-tortilla]
 name = "tortillas de trigo"
 article = "las"
 group = "bread"
 place = "pantry"
-keeps = 30
+keeps = 90
+freezes = 180
 unit = "piece"
 piece = 40
 one = "tortilla de trigo"
 many = "tortillas de trigo"
 pack = 8
 contains = ["gluten"]
+source = "foodkeeper"
+source_row = 196
 
 [corn-tortilla]
 name = "tortillas de maíz"
 article = "las"
 group = "bread"
 place = "pantry"
-keeps = 30
+keeps = 45
 unit = "piece"
 piece = 25
 one = "tortilla de maíz"
 many = "tortillas de maíz"
 pack = 12
+source = "foodkeeper"
+source_row = 553
 
 # Nuts and seeds
 
@@ -822,40 +953,48 @@ name = "almendras"
 article = "las"
 group = "nut"
 place = "pantry"
-keeps = 180
+keeps = 120
 unit = "g"
 pack = 200
 contains = ["nuts"]
+source = "foodkeeper"
+source_row = 438
 
 [walnuts]
 name = "nueces"
 article = "las"
 group = "nut"
 place = "pantry"
-keeps = 180
+keeps = 28
 unit = "g"
 pack = 200
 contains = ["nuts"]
+source = "foodkeeper"
+source_row = 446
 
 [peanuts]
 name = "cacahuetes"
 article = "los"
 group = "nut"
 place = "pantry"
-keeps = 180
+keeps = 28
 unit = "g"
 pack = 200
 contains = ["peanuts"]
+source = "foodkeeper"
+source_row = 442
 
 [sesame]
 name = "sésamo"
 article = "el"
 group = "nut"
 place = "pantry"
-keeps = 365
+keeps = 1825
 unit = "g"
 pack = 100
 contains = ["sesame"]
+source = "foodkeeper"
+source_row = 613
 
 # Oil, condiments and what the kitchen is assumed to have
 
@@ -909,19 +1048,24 @@ name = "miel"
 article = "la"
 group = "sweet"
 place = "pantry"
+keeps = 730
 unit = "g"
 pack = 500
 diet = "vegetarian"
+source = "foodkeeper"
+source_row = 345
 
 [soy-sauce]
 name = "salsa de soja"
 article = "la"
 group = "condiment"
 place = "pantry"
-keeps = 730
+keeps = 1095
 unit = "ml"
 pack = 150
 contains = ["soy", "gluten"]
+source = "foodkeeper"
+source_row = 360
 
 [tahini]
 name = "tahini"
@@ -932,15 +1076,19 @@ keeps = 365
 unit = "g"
 pack = 300
 contains = ["sesame"]
+source = "foodkeeper"
+source_row = 416
 
 [coconut-milk]
 name = "leche de coco"
 article = "la"
 group = "condiment"
 place = "pantry"
-keeps = 730
+keeps = 1825
 unit = "ml"
 pack = 400
+source = "foodkeeper"
+source_row = 602
 
 [green-curry-paste]
 name = "pasta de curri verde"
@@ -970,36 +1118,44 @@ name = "pimentón dulce"
 article = "el"
 group = "spice"
 place = "pantry"
-keeps = 730
+keeps = 1095
 unit = "g"
 pack = 75
+source = "foodkeeper"
+source_row = 238
 
 [cumin]
 name = "comino"
 article = "el"
 group = "spice"
 place = "pantry"
-keeps = 730
+keeps = 1460
 unit = "g"
 pack = 40
+source = "foodkeeper"
+source_row = 473
 
 [turmeric]
 name = "cúrcuma"
 article = "la"
 group = "spice"
 place = "pantry"
-keeps = 730
+keeps = 1095
 unit = "g"
 pack = 40
+source = "foodkeeper"
+source_row = 238
 
 [garam-masala]
 name = "garam masala"
 article = "el"
 group = "spice"
 place = "pantry"
-keeps = 730
+keeps = 365
 unit = "g"
 pack = 40
+source = "foodkeeper"
+source_row = 598
 
 [oregano]
 name = "orégano"
@@ -1009,6 +1165,8 @@ place = "pantry"
 keeps = 730
 unit = "g"
 pack = 20
+source = "foodkeeper"
+source_row = 236
 
 [bay-leaf]
 name = "laurel"
@@ -1018,21 +1176,27 @@ place = "pantry"
 keeps = 730
 unit = "g"
 pack = 10
+source = "foodkeeper"
+source_row = 236
 
 [chilli-flakes]
 name = "guindilla"
 article = "la"
 group = "spice"
 place = "pantry"
-keeps = 730
+keeps = 1095
 unit = "g"
 pack = 30
+source = "foodkeeper"
+source_row = 238
 
 [cinnamon]
 name = "canela"
 article = "la"
 group = "spice"
 place = "pantry"
-keeps = 730
+keeps = 1460
 unit = "g"
 pack = 40
+source = "foodkeeper"
+source_row = 472

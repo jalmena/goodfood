@@ -97,6 +97,10 @@ class Food(BaseModel):
     varies: bool = False
     #: Where `keeps` and `freezes` were checked. Empty: an estimate on the cautious side, still to be checked.
     source: Source | None = None
+    #: The product of FoodKeeper that vouches for them, by its ID in that file, and the column `keeps` was read
+    #: from when it is not the one for the place the food is kept in (cheese, once it is opened).
+    source_row: int | None = Field(default=None, gt=0)
+    source_column: str | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -111,6 +115,12 @@ class Food(BaseModel):
             raise ValueError("an allergen is listed once")
         if self.source is not None and self.keeps is None and self.freezes is None:
             raise ValueError("a source is for a shelf life, and this food has none")
+        if (self.source == "foodkeeper") != (self.source_row is not None):
+            raise ValueError(
+                "a shelf life checked against FoodKeeper, and only such a one, names the product it was read from"
+            )
+        if self.source_column is not None and self.source_row is None:
+            raise ValueError("a column is named only together with the product it belongs to")
         return self
 
     @property
