@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchCarta, type Carta as CartaData, type Dish } from "./api";
+import { Egg } from "./Egg";
 import { dayLine, es, listed } from "./strings";
 
 const t = es.carta;
-
-/** An egg seen from above. In a dish, the yolk grows with how much of it is already at home. */
-function Egg({ have, size }: { have: number; size: number }) {
-  return (
-    <svg className="egg" viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" focusable="false">
-      <circle className="egg-white" cx="20" cy="20" r="18" />
-      {have > 0 && <circle className="egg-yolk" cx="20" cy="20" r={8 * have} />}
-    </svg>
-  );
-}
 
 function Top({ day }: { day?: string }) {
   return (
@@ -24,11 +16,14 @@ function Top({ day }: { day?: string }) {
   );
 }
 
-function DishRow({ dish }: { dish: Dish }) {
+/** A row of the menu. Its name is the link to the dish, and the whole row is its target. */
+function DishRow({ dish, vegetarian }: { dish: Dish; vegetarian: boolean }) {
   return (
     <li className="dish">
       <Egg have={dish.have} size={34} />
-      <span className="dish-name">{dish.name}</span>
+      <Link className="dish-name" to={vegetarian ? `/plato/${dish.id}?vegetariano=1` : `/plato/${dish.id}`}>
+        {dish.name}
+      </Link>
       <span className="dish-time">{t.minutes(dish.hands_on_min)}</span>
       <span className={`dish-why is-${dish.reason_kind}`}>
         {dish.total_min ? <span className="dish-total">{t.total(dish.total_min)} </span> : null}
@@ -38,14 +33,14 @@ function DishRow({ dish }: { dish: Dish }) {
   );
 }
 
-function Dishes({ title, dishes }: { title: string; dishes: Dish[] }) {
+function Dishes({ title, dishes, vegetarian }: { title: string; dishes: Dish[]; vegetarian: boolean }) {
   if (dishes.length === 0) return null;
   return (
     <section>
       <h2>{title}</h2>
       <ul className="dishes">
         {dishes.map((dish) => (
-          <DishRow key={dish.id} dish={dish} />
+          <DishRow key={dish.id} dish={dish} vegetarian={vegetarian} />
         ))}
       </ul>
     </section>
@@ -106,6 +101,21 @@ export function Carta() {
     );
   }
 
+  if (!carta.pantry_known) {
+    return (
+      <main className="carta">
+        <h1 className="visually-hidden">{es.tabs.carta}</h1>
+        <Top day={carta.day} />
+        <div className="state">
+          <p>{t.unknown}</p>
+          <Link className="button" to="/despensa/repaso">
+            {t.tell}
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="carta">
       <h1 className="visually-hidden">{es.tabs.carta}</h1>
@@ -148,13 +158,12 @@ export function Carta() {
         <p className="note">{t.empty}</p>
       ) : (
         <>
-          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} />
-          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} />
+          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} vegetarian={carta.guest_eats} />
+          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} vegetarian={carta.guest_eats} />
           <p className="note">{t.handsOn}</p>
           <p className="note">{t.season(listed(carta.season))}</p>
         </>
       )}
-      {carta.sample && <p className="note quiet">{t.sample}</p>}
     </main>
   );
 }

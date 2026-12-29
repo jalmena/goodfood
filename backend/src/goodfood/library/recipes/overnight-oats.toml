@@ -1,0 +1,51 @@
+name = "Avena de víspera con yogur y plátano"
+meal = "breakfast"
+serves = 1
+hands_on = 5
+total = 5
+
+[[ingredients]]
+food = "oats"
+amount = 50
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "milk"
+amount = 150
+unit = "ml"
+
+[[ingredients]]
+food = "yogurt"
+amount = 1
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "banana"
+amount = 1
+unit = "piece"
+
+[[ingredients]]
+food = "walnuts"
+amount = 20
+unit = "g"
+shown = { amount = 1, one = "puñado de nueces", many = "puñados de nueces" }
+
+[[ingredients]]
+food = "cinnamon"
+text = "canela"
+role = "seasoning"
+optional = true
+
+[[ingredients]]
+food = "honey"
+text = "miel, si la quieres más dulce"
+role = "seasoning"
+optional = true
+
+[[steps]]
+text = "La noche antes, mezcla en un tarro la avena, la leche, el yogur y la canela. Tapa y guarda en la nevera."
+
+[[steps]]
+text = "Por la mañana, remueve y añade el plátano en rodajas y las nueces. Se toma fría. Aguanta dos días en la nevera, sin la fruta."

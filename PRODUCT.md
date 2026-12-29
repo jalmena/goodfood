@@ -43,6 +43,7 @@ The home screen is *la carta de casa*: an open menu of dishes for the coming day
 The inventory is a belief with a level of confidence, not a ledger. The gestures below are the ones the owner said they would really do.
 
 What comes in:
+- A first walk through the kitchen, done once: goodfood shows the usual foods zone by zone (fridge, freezer, pantry) and the owner taps what is there. What is not tapped is not at home.
 - Ticking the shopping list while shopping. What is ticked is at home.
 - A scan of the paper receipt, read on the server, which corrects quantities and brings prices. It comes from the home scanner, which has a button of its own for goodfood, or as a photo from the phone.
 - Dictating the greengrocer haul ("tomates, calabacines y un kilo de naranjas"), transcribed on the server.
@@ -60,7 +61,9 @@ Keeping it honest:
 
 ## Recipes
 
-- goodfood ships with its own library of original recipes, each verified, with its vegetarian version, its real hands-on time and the equipment it needs. Recipes are not generated on the fly.
+- goodfood ships with its own library of original recipes, each with its vegetarian version, its real hands-on time and the equipment it needs. Recipes are not generated on the fly.
+- The library starts with twelve recipes, ten dishes and two breakfasts, and grows in batches that take in what the owner says about each dish.
+- A recipe is checked by rule against the kitchen it is written for: its times, its temperatures and its equipment. It says plainly that it has not been cooked in this kitchen until the owner cooks it and says how it went.
 - The owner can import recipes from sites they like, for their own use.
 - Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.
 - Recipes are written for the kitchen that exists. Here the only oven is the combination microwave, so its cavity, its top temperature and its crisp plate set what a recipe may ask for.
@@ -72,7 +75,7 @@ Keeping it honest:
 - Goals belong to a stage (general health, maintenance, fat loss, muscle gain) that the owner changes when life changes.
 - In the current stage the leading indicator is protein spread across the day, which is why breakfast and snacks are covered.
 - Every statement is labelled as established, estimated or disputed. Figures gathered during discovery, to be checked against their sources when implemented: protein for people who train, 1.4 to 2.0 g per kg a day (ISSN position stand), with about 1.6 enough for most (Morton et al. 2018, the exact plateau disputed); the surplus needed to gain muscle is not well established; energy equations are off by 10% or more for an individual.
-- Reference values come from EFSA. Food composition comes from CIQUAL 2025 and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper, seasons from the Spanish Ministry of Agriculture's harvest calendar. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
+- Reference values come from EFSA. Food composition comes from CIQUAL 2025 and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper and the FDA's storage chart, seasons from the Spanish Ministry of Agriculture's calendars of seasonal fruit and vegetables. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
 
 ## Shopping
 
@@ -115,5 +118,4 @@ Few and useful: at most one a day, and only when it helps ("take the salmon out 
 - Whether the owner gives body data (weight, height) to sharpen the estimates, and whether training is declared by hand or read from a device.
 - How the one-minute review and the dictation look and feel.
 - The channel for notifications.
-- The size of the first recipe library and how each recipe is checked.
 - What works without connection at the shop.

@@ -1,0 +1,110 @@
+name = "Fajitas de pollo con pimientos"
+family = "latin"
+serves = 2
+hands_on = 15
+total = 20
+needs = ["hob"]
+technique = "Saltear es fuego alto y poca cosa en la sartén. Si se llena, la verdura suelta agua y se cuece: mejor en dos tandas que amontonada."
+
+[[ingredients]]
+food = "chicken-breast"
+amount = 300
+unit = "g"
+role = "main"
+cut = "en tiras finas"
+
+[[ingredients]]
+food = "red-pepper"
+amount = 1
+unit = "piece"
+cut = "en tiras"
+
+[[ingredients]]
+food = "green-pepper"
+amount = 2
+unit = "piece"
+cut = "en tiras"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "en tiras"
+
+[[ingredients]]
+food = "wheat-tortilla"
+amount = 4
+unit = "piece"
+
+[[ingredients]]
+food = "lime"
+amount = 1
+unit = "piece"
+
+[[ingredients]]
+food = "avocado"
+amount = 1
+unit = "piece"
+optional = true
+
+[[ingredients]]
+food = "garlic"
+amount = 5
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "diente de ajo", many = "dientes de ajo" }
+cut = "picado"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "cumin"
+text = "1 cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "oregano"
+text = "media cucharadita de orégano"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Mezcla el pollo con el pimentón, el comino, el orégano, sal y el zumo de media lima."
+
+[[steps]]
+text = "Calienta una sartén grande a fuego fuerte con una cucharada de aceite. Saltea los pimientos y la cebolla 5 minutos, hasta que se tuesten por los bordes y sigan firmes. Resérvalos."
+
+[[steps]]
+text = "En la misma sartén, con el resto del aceite, dora el pollo 4 o 5 minutos. Debe quedar blanco por dentro, sin rastro rosado."
+
+[[steps]]
+text = "Devuelve la verdura, añade el ajo y saltea un minuto. Termina con el resto de la lima."
+
+[[steps]]
+text = "Pasa las tortillas por una sartén seca, 20 segundos por cada lado, y sirve con el aguacate."
+
+[vegetarian]
+name = "Fajitas de frijoles negros con pimientos"
+
+[[vegetarian.swaps]]
+out = "chicken-breast"
+into = [{ food = "black-beans", amount = 400, unit = "g", role = "main", cut = "escurridos" }]
+
+[[vegetarian.steps]]
+text = "Calienta una sartén grande a fuego fuerte con el aceite. Saltea los pimientos y la cebolla 5 minutos, hasta que se tuesten por los bordes y sigan firmes."
+
+[[vegetarian.steps]]
+text = "Baja a fuego medio. Añade el ajo, el pimentón, el comino y el orégano, remueve medio minuto y echa los frijoles con sal y dos cucharadas de agua. Deja 3 minutos."
+
+[[vegetarian.steps]]
+text = "Termina con el zumo de la lima. Pasa las tortillas por una sartén seca, 20 segundos por cada lado, y sirve con el aguacate."

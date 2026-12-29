@@ -1,0 +1,43 @@
+"""What the routes are handed: the catalogue, the settings, the present moment and the household's time zone."""
+
+from datetime import datetime, tzinfo
+from typing import Annotated
+
+from fastapi import Depends, Request
+
+from goodfood.catalogue import Catalogue
+from goodfood.config import Settings
+from goodfood.recipes import Library
+
+
+def get_catalogue(request: Request) -> Catalogue:
+    catalogue: Catalogue = request.app.state.catalogue
+    return catalogue
+
+
+def get_library(request: Request) -> Library:
+    library: Library = request.app.state.library
+    return library
+
+
+def get_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+def get_now(request: Request) -> datetime:
+    """The present moment. It comes from the application so a test can set the date."""
+    now: datetime = request.app.state.clock()
+    return now
+
+
+def get_zone(request: Request) -> tzinfo:
+    zone: tzinfo = request.app.state.settings.zone
+    return zone
+
+
+Foods = Annotated[Catalogue, Depends(get_catalogue)]
+Recipes = Annotated[Library, Depends(get_library)]
+AppSettings = Annotated[Settings, Depends(get_settings)]
+Now = Annotated[datetime, Depends(get_now)]
+Zone = Annotated[tzinfo, Depends(get_zone)]

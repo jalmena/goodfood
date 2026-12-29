@@ -1,0 +1,187 @@
+"""The catalogue: the foods goodfood knows, where each is kept, how long it keeps and who can eat it.
+
+It ships with the application as one file (library/foods.toml) and is read when the server starts. A food is
+a kind of ingredient, "chicken breast" or "jarred chickpeas", never a brand or a product.
+"""
+
+import re
+import tomllib
+import unicodedata
+from collections.abc import Iterator
+from importlib import resources
+from pathlib import Path
+from typing import Literal, Self, get_args
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+from goodfood.events import Place
+
+Group = Literal[
+    "vegetable",
+    "fruit",
+    "herb",
+    "meat",
+    "fish",
+    "egg",
+    "dairy",
+    "legume",
+    "grain",
+    "bread",
+    "nut",
+    "oil",
+    "condiment",
+    "spice",
+    "sweet",
+    "prepared",
+]
+Unit = Literal["g", "ml", "piece"]
+#: Ways of eating, from the strictest. A food names the strictest one that still allows it.
+Diet = Literal["vegan", "vegetarian", "pescatarian", "omnivore"]
+#: The fourteen allergens European law requires to be declared (Regulation 1169/2011, annex II).
+Allergen = Literal[
+    "gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soy",
+    "milk",
+    "nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs",
+]
+#: Where a shelf life was checked: the FDA's storage chart or the USDA's FoodKeeper data. Each is cited at
+#: the top of library/foods.toml.
+Source = Literal["fda", "foodkeeper"]
+
+DIETS: tuple[str, ...] = get_args(Diet)
+
+
+class Food(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: str = Field(pattern=r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+    #: In Spanish, as it reads in a sentence: "alcachofas", "pollo".
+    name: str = Field(min_length=1)
+    #: Its article, which also says its gender and whether it is spoken of in the plural.
+    article: Literal["el", "la", "los", "las"]
+    group: Group
+    #: Where it is normally kept.
+    place: Place
+    #: Days it stays good there, counted from the day it came in. Empty: it does not spoil in any time that matters.
+    keeps: int | None = Field(default=None, gt=0)
+    #: Days it stays good in the freezer, when it freezes well.
+    freezes: int | None = Field(default=None, gt=0)
+    unit: Unit
+    #: Grams in one piece, for food that is bought and used by the piece.
+    piece: float | None = Field(default=None, gt=0)
+    #: What one piece is called, and several: "huevo" and "huevos", "cabeza de ajo" and "cabezas de ajo".
+    one: str | None = None
+    many: str | None = None
+    #: How much usually comes home at once, in its unit.
+    pack: float = Field(gt=0)
+    #: Months of its season where the first household lives. Empty: it has none that matters.
+    season: tuple[int, ...] = ()
+    contains: tuple[Allergen, ...] = ()
+    diet: Diet = "vegan"
+    #: A basic the kitchen is assumed to have, like salt. It is never asked about.
+    staple: bool = False
+    #: Whether a dish can be built around it as its protein.
+    protein: bool = False
+    #: Not every maker makes it alike (some curry pastes carry shrimp, some stocks celery): the label has the
+    #: last word on who can eat it.
+    varies: bool = False
+    #: Where `keeps` and `freezes` were checked. Empty: an estimate on the cautious side, still to be checked.
+    source: Source | None = None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        by_piece = self.unit == "piece"
+        if by_piece != (self.piece is not None) or by_piece != (self.one is not None) or by_piece != bool(self.many):
+            raise ValueError(
+                "a food counted by the piece, and only such a food, says what a piece weighs and is called"
+            )
+        if len(set(self.season)) != len(self.season) or any(not 1 <= month <= 12 for month in self.season):
+            raise ValueError("a season is a list of different months, from 1 to 12")
+        if len(set(self.contains)) != len(self.contains):
+            raise ValueError("an allergen is listed once")
+        if self.source is not None and self.keeps is None and self.freezes is None:
+            raise ValueError("a source is for a shelf life, and this food has none")
+        return self
+
+    @property
+    def plural(self) -> bool:
+        return self.article in ("los", "las")
+
+    def suits(self, diet: Diet) -> bool:
+        """Whether somebody who eats that way can eat this."""
+        return DIETS.index(self.diet) <= DIETS.index(diet)
+
+    def in_season(self, month: int) -> bool:
+        return month in self.season
+
+
+class Catalogue:
+    def __init__(self, foods: list[Food]) -> None:
+        self._foods = {food.id: food for food in foods}
+        names = [fold(food.name) for food in foods]
+        repeated = sorted({name for name in names if names.count(name) > 1})
+        if repeated:
+            raise ValueError(f"two foods share a name: {', '.join(repeated)}")
+
+    def __getitem__(self, food_id: str) -> Food:
+        return self._foods[food_id]
+
+    def __contains__(self, food_id: object) -> bool:
+        return food_id in self._foods
+
+    def __iter__(self) -> Iterator[Food]:
+        return iter(self._foods.values())
+
+    def __len__(self) -> int:
+        return len(self._foods)
+
+    def get(self, food_id: str) -> Food | None:
+        return self._foods.get(food_id)
+
+    def search(self, text: str, limit: int = 20) -> list[Food]:
+        """Foods whose name has the text, ignoring case and accents. Names that begin with it come first."""
+        wanted = fold(text)
+        if not wanted:
+            return []
+        begins = [food for food in self if _words_begin(fold(food.name), wanted)]
+        has = [food for food in self if wanted in fold(food.name) and food not in begins]
+        return (
+            sorted(begins, key=lambda food: fold(food.name))[:limit]
+            + sorted(has, key=lambda food: fold(food.name))[: max(0, limit - len(begins))]
+        )
+
+
+def fold(text: str) -> str:
+    """Lower case, without accents: "Brócoli" and "brocoli" are the same search."""
+    decomposed = unicodedata.normalize("NFD", text.strip().lower())
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def _words_begin(name: str, wanted: str) -> bool:
+    return any(word.startswith(wanted) for word in re.split(r"\s+", name)) or name.startswith(wanted)
+
+
+def load_catalogue(path: Path | None = None) -> Catalogue:
+    """Read the catalogue that ships with goodfood, or the file given. Refuses a file with a mistake in it."""
+    if path is None:
+        text = resources.files("goodfood").joinpath("library", "foods.toml").read_text(encoding="utf-8")
+    else:
+        text = path.read_text(encoding="utf-8")
+    foods = []
+    for food_id, fields in tomllib.loads(text).items():
+        try:
+            foods.append(Food.model_validate({"id": food_id, **fields}))
+        except ValidationError as error:
+            problems = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'food'}: {e['msg']}" for e in error.errors())
+            raise ValueError(f"the food {food_id!r} is not right: {problems}") from error
+    return Catalogue(foods)

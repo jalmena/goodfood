@@ -1,0 +1,103 @@
+name = "Salmón con soja y jengibre"
+family = "asian"
+serves = 2
+hands_on = 15
+total = 20
+needs = ["hob"]
+technique = "Dorar por la piel. El pescado bien seco, la sartén caliente y la piel hacia abajo sin tocarlo: así cruje y protege la carne, que se hace casi entera desde ese lado."
+
+[[ingredients]]
+food = "salmon"
+amount = 300
+unit = "g"
+role = "main"
+cut = "en dos lomos, con piel"
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "spinach"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "soy-sauce"
+amount = 30
+unit = "ml"
+shown = { amount = 2, one = "cucharada de salsa de soja", many = "cucharadas de salsa de soja" }
+
+[[ingredients]]
+food = "ginger"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "trozo de jengibre de 2 cm", many = "trozos de jengibre de 2 cm" }
+cut = "rallado"
+
+[[ingredients]]
+food = "garlic"
+amount = 5
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "diente de ajo", many = "dientes de ajo" }
+cut = "rallado"
+
+[[ingredients]]
+food = "honey"
+text = "1 cucharadita de miel"
+role = "seasoning"
+
+[[ingredients]]
+food = "spring-onion"
+amount = 2
+unit = "piece"
+optional = true
+cut = "en aros"
+
+[[ingredients]]
+food = "olive-oil"
+text = "1 cucharada de aceite"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+
+[[steps]]
+text = "Mezcla en un vaso la soja, la miel, el jengibre y el ajo. Seca muy bien el salmón con papel y sálalo apenas."
+
+[[steps]]
+text = "Calienta el aceite en una sartén a fuego medio-alto. Pon el salmón con la piel hacia abajo y no lo muevas en 4 minutos. Dale la vuelta y deja 2 minutos."
+
+[[steps]]
+text = "Vierte la salsa, deja que burbujee un minuto mientras bañas el pescado con una cuchara, y retíralo. Por dentro debe quedar jugoso y apenas rosado."
+
+[[steps]]
+text = "En la misma sartén, echa las espinacas y remueve un minuto hasta que bajen. Sirve todo sobre el arroz, con la cebolleta por encima."
+
+[vegetarian]
+name = "Tofu con soja y jengibre"
+
+[[vegetarian.swaps]]
+out = "salmon"
+into = [{ food = "tofu", amount = 250, unit = "g", role = "main", cut = "en cuatro láminas gruesas" }]
+
+[[vegetarian.steps]]
+text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+
+[[vegetarian.steps]]
+text = "Mezcla en un vaso la soja, la miel, el jengibre y el ajo. Aprieta el tofu entre papel para sacarle el agua: cuanto más seco, mejor se dora."
+
+[[vegetarian.steps]]
+text = "Calienta el aceite en una sartén a fuego medio-alto y dora el tofu 4 minutos por cada lado, sin moverlo."
+
+[[vegetarian.steps]]
+text = "Vierte la salsa, deja que burbujee un minuto mientras bañas el tofu con una cuchara, y retíralo."
+
+[[vegetarian.steps]]
+text = "En la misma sartén, echa las espinacas y remueve un minuto hasta que bajen. Sirve todo sobre el arroz, con la cebolleta por encima."

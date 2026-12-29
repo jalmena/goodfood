@@ -1,0 +1,119 @@
+"""What goodfood says, in Spanish. Every sentence built from a food passes through here.
+
+A food brings its own article, which gives its gender and whether it is spoken of in the plural, so a
+sentence about "las alcachofas" agrees with them and one about "el pollo" with it.
+"""
+
+from datetime import date
+from typing import TYPE_CHECKING
+
+from goodfood.catalogue import Food
+
+if TYPE_CHECKING:
+    from goodfood.recipes import Ingredient, Program
+
+WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+
+
+def the(food: Food) -> str:
+    """The food with its article, opening a sentence: "Las alcachofas"."""
+    return f"{food.article.capitalize()} {food.name}"
+
+
+def _verb(food: Food, singular: str, plural: str) -> str:
+    return plural if food.plural else singular
+
+
+def keeps_until(food: Food, last_day: date, today: date) -> str:
+    """Why to hurry: "El pollo aguanta hasta el miércoles"."""
+    left = (last_day - today).days
+    if left <= 0:
+        return f"{the(food)} no {_verb(food, 'pasa', 'pasan')} de hoy"
+    if left == 1:
+        return f"{the(food)} {_verb(food, 'aguanta', 'aguantan')} hasta mañana"
+    return f"{the(food)} {_verb(food, 'aguanta', 'aguantan')} hasta el {WEEKDAYS[last_day.weekday()]}"
+
+
+def from_today(food: Food) -> str:
+    """It came home today and will not wait: "La merluza es de hoy"."""
+    return f"{the(food)} {_verb(food, 'es', 'son')} de hoy"
+
+
+def missing(foods: list[Food]) -> str:
+    """What a dish lacks: "Faltan tortillas de maíz"."""
+    if len(foods) == 1:
+        return f"{_verb(foods[0], 'Falta', 'Faltan')} {foods[0].name}"
+    if len(foods) == 2:
+        return f"Faltan {foods[0].name} y {foods[1].name}"
+    return f"Faltan {len(foods)} cosas"
+
+
+def in_season(food: Food) -> str:
+    return f"Es temporada de {food.name}"
+
+
+def if_the_guest_comes(food: Food, guest: str) -> str:
+    """The vegetarian version is one swap away: "Con tofu firme si viene Ana"."""
+    return f"Con {food.name} si viene {guest}"
+
+
+NEW = "Nueva para ti"
+KNOWN = "Ya la conoces"
+FROM_THE_PANTRY = "Sale de la despensa"
+
+
+def one_of(food: Food) -> str:
+    """A food as the season line names it, in the singular when it has one: "alcachofa"."""
+    return food.one or food.name
+
+
+# The dish as the cook reads it.
+
+EQUIPMENT = {
+    "hob": "fuego",
+    "blender": "batidora",
+    "microwave": "microondas",
+    "forced-air": "aire forzado",
+    "crisp": "plato crisp",
+    "grill": "grill",
+    "steamer": "vaporera",
+}
+
+_PARTS = {0.25: "¼", 0.5: "½", 0.75: "¾"}
+
+
+def count(number: float) -> str:
+    """A number of pieces, to the nearest quarter and never less than one: "2", "½", "1½"."""
+    quarters = max(0.25, round(number * 4) / 4)
+    whole, part = divmod(quarters, 1)
+    return (str(int(whole)) if whole else "") + _PARTS.get(part, "")
+
+
+def measure(number: float) -> str:
+    """Grams or millilitres as a cook would weigh them: to the nearest five from fifty up."""
+    return str(int(round(number / 5) * 5)) if number >= 50 else str(max(1, round(number)))
+
+
+def ingredient(item: "Ingredient", food: Food, scale: float = 1.0) -> str:
+    """One ingredient as it reads, for a recipe scaled by that much: "400 g de merluza, en lomos"."""
+    if item.text is not None:
+        line = item.text  # not measured, so not scaled either: "sal"
+    elif item.shown is not None:
+        number = item.shown.amount * scale
+        line = f"{count(number)} {item.shown.one if number <= 1 else item.shown.many}"
+    elif item.unit == "piece":
+        number = (item.amount or 0) * scale
+        line = f"{count(number)} {food.one if number <= 1 else food.many}"
+    else:
+        line = f"{measure((item.amount or 0) * scale)} {item.unit} de {food.name}"
+    return f"{line}, {item.cut}" if item.cut else line
+
+
+def oven(program: "Program") -> str:
+    """One use of the oven, as its panel would be set: "Aire forzado a 200 °C, 15 min, con el horno ya caliente"."""
+    if program.mode == "forced-air":
+        return f"Aire forzado a {program.temperature} °C, {program.minutes} min, con el horno ya caliente"
+    if program.mode == "microwave":
+        return f"Microondas a {program.power} W, {program.minutes} min"
+    name = {"crisp": "Crisp", "grill": "Grill", "steam": "Vapor"}[program.mode]
+    return f"{name}, {program.minutes} min"

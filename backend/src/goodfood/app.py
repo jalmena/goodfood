@@ -1,15 +1,27 @@
 """The HTTP application: the API, the health check and the built frontend."""
 
 import ipaddress
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from goodfood import __version__
-from goodfood.carta import Carta, sample_carta
+from goodfood.api import carta, dishes, foods, pantry
+from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
+from goodfood.db.engine import database_answers, make_engine, make_session_factory
+from goodfood.db.migrate import upgrade_to_head
+from goodfood.db.types import utcnow
+from goodfood.recipes import load_library
+
+#: File types the frontend ships that Python's own table does not know. The container has no MIME database
+#: to fall back on, so without this a font would be served as an anonymous download.
+MEDIA_TYPES = {".woff2": "font/woff2", ".woff": "font/woff"}
 
 
 def host_is_private(host: str) -> bool:
@@ -45,29 +57,45 @@ class HostGuard:
         await self.app(scope, receive, send)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, clock: Callable[[], datetime] = utcnow) -> FastAPI:
+    """Build the application. `clock` says what time it is, so a test can set the date."""
     settings = settings or Settings()
+    if settings.auto_migrate:
+        upgrade_to_head(settings.database_url)
+    engine = make_engine(settings.database_url)
+    catalogue = load_catalogue()
+    library = load_library(catalogue)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        engine.dispose()
+
     app = FastAPI(
         title="goodfood",
         version=__version__,
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
+        lifespan=lifespan,
     )
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.session_factory = make_session_factory(engine)
+    app.state.catalogue = catalogue
+    app.state.library = library
+    app.state.clock = clock
     app.add_middleware(HostGuard, allowed=settings.hostnames)
 
     @app.get("/healthz", include_in_schema=False)
-    def healthz() -> dict[str, str]:
-        return {"status": "ok", "version": __version__}
+    def healthz() -> JSONResponse:
+        """Healthy means the server answers and so does its database."""
+        database = database_answers(engine)
+        body = {"status": "ok" if database else "degraded", "version": __version__, "database": database}
+        return JSONResponse(body, status_code=200 if database else 503)
 
-    api = APIRouter(prefix="/api/v1")
-
-    @api.get("/carta")
-    def carta(guest: bool = False) -> Carta:
-        """The carta for today. `guest` says the guest is eating too, which makes every dish vegetarian."""
-        return sample_carta(settings.sample_guest, guest)
-
-    app.include_router(api)
+    for module in (carta, dishes, foods, pantry):
+        app.include_router(module.router)
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():
         _serve_frontend(app, settings.static_dir.resolve())
@@ -83,5 +111,5 @@ def _serve_frontend(app: FastAPI, root: Path) -> None:
             raise HTTPException(status_code=404)
         wanted = (root / path).resolve()
         if path and wanted.is_file() and wanted.is_relative_to(root):
-            return FileResponse(wanted)
+            return FileResponse(wanted, media_type=MEDIA_TYPES.get(wanted.suffix))
         return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})

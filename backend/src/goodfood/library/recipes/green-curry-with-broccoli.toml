@@ -1,0 +1,91 @@
+name = "Curri verde de pollo con brócoli"
+family = "asian"
+serves = 2
+hands_on = 15
+total = 20
+needs = ["hob"]
+technique = "Freír la pasta de curri en aceite antes de mojarla. Un minuto a fuego medio despierta sus aromas; echada directamente a la leche de coco se queda plana."
+
+[[ingredients]]
+food = "chicken-breast"
+amount = 300
+unit = "g"
+role = "main"
+cut = "en tiras de un bocado"
+
+[[ingredients]]
+food = "broccoli"
+amount = 1
+unit = "piece"
+cut = "en ramilletes pequeños"
+
+[[ingredients]]
+food = "coconut-milk"
+amount = 400
+unit = "ml"
+
+[[ingredients]]
+food = "green-curry-paste"
+amount = 40
+unit = "g"
+shown = { amount = 2, one = "cucharada de pasta de curri verde", many = "cucharadas de pasta de curri verde" }
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "soy-sauce"
+amount = 15
+unit = "ml"
+role = "seasoning"
+shown = { amount = 1, one = "cucharada de salsa de soja", many = "cucharadas de salsa de soja" }
+
+[[ingredients]]
+food = "lime"
+amount = 0.5
+unit = "piece"
+optional = true
+
+[[ingredients]]
+food = "olive-oil"
+text = "1 cucharada de aceite"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+
+[[steps]]
+text = "En una sartén honda, fríe la pasta de curri en el aceite un minuto a fuego medio. Si no conoces la marca, empieza con una cucharada: pican de forma muy distinta."
+
+[[steps]]
+text = "Vierte la leche de coco y lleva a un hervor suave. Añade el pollo y cuece 5 minutos."
+
+[[steps]]
+text = "Añade el brócoli y cuece 5 minutos más. El pollo debe estar blanco por dentro y el brócoli tierno pero entero."
+
+[[steps]]
+text = "Sazona con la soja y unas gotas de lima. Sirve sobre el arroz."
+
+[vegetarian]
+name = "Curri verde de tofu con brócoli"
+
+[[vegetarian.swaps]]
+out = "chicken-breast"
+into = [{ food = "tofu", amount = 250, unit = "g", role = "main", cut = "en dados" }]
+
+[[vegetarian.steps]]
+text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+
+[[vegetarian.steps]]
+text = "Mira la etiqueta de la pasta de curri: algunas llevan gamba o pescado. En una sartén honda, fríela en el aceite un minuto a fuego medio."
+
+[[vegetarian.steps]]
+text = "Vierte la leche de coco y lleva a un hervor suave. Añade el brócoli y el tofu y cuece 6 minutos, hasta que el brócoli esté tierno pero entero."
+
+[[vegetarian.steps]]
+text = "Sazona con la soja y unas gotas de lima. Sirve sobre el arroz."
