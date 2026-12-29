@@ -75,3 +75,17 @@ def test_the_frontend_is_served_and_nothing_outside_it(tmp_path: Path) -> None:
     assert "not for the web" not in served.get("/%2e%2e/secret.txt").text
     assert "not for the web" not in served.get("/assets/%2e%2e/%2e%2e/secret.txt").text
     assert served.get("/api/v1/nothing").status_code == 404
+
+
+def test_a_font_is_served_as_a_font_where_the_host_cannot_name_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The container has no MIME database, and Python's own table does not know woff2."""
+    monkeypatch.setattr("starlette.responses.guess_type", lambda *_: (None, None))
+    site = tmp_path / "site"
+    (site / "fonts").mkdir(parents=True)
+    (site / "index.html").write_text("<title>goodfood</title>")
+    (site / "fonts" / "besley.woff2").write_bytes(b"wOF2")
+
+    answer = client(static_dir=site).get("/fonts/besley.woff2")
+    assert answer.headers["content-type"] == "font/woff2"

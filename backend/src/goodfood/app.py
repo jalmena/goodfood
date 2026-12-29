@@ -11,6 +11,10 @@ from goodfood import __version__
 from goodfood.carta import Carta, sample_carta
 from goodfood.config import Settings
 
+#: File types the frontend ships that Python's own table does not know. The container has no MIME database
+#: to fall back on, so without this a font would be served as an anonymous download.
+MEDIA_TYPES = {".woff2": "font/woff2", ".woff": "font/woff"}
+
 
 def host_is_private(host: str) -> bool:
     """Loopback, private and link-local addresses, localhost and .local names."""
@@ -83,5 +87,5 @@ def _serve_frontend(app: FastAPI, root: Path) -> None:
             raise HTTPException(status_code=404)
         wanted = (root / path).resolve()
         if path and wanted.is_file() and wanted.is_relative_to(root):
-            return FileResponse(wanted)
+            return FileResponse(wanted, media_type=MEDIA_TYPES.get(wanted.suffix))
         return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
