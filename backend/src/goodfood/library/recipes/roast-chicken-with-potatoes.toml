@@ -1,0 +1,93 @@
+name = "Pollo al aire con patatas y limón"
+family = "spanish"
+serves = 2
+hands_on = 10
+total = 60
+needs = ["forced-air"]
+technique = "Asar en dos tiempos. La patata tarda más que el pollo deshuesado, así que entra antes: al final los dos llegan a su punto a la vez y el pollo no se seca."
+
+[[ingredients]]
+food = "chicken-thigh"
+amount = 500
+unit = "g"
+role = "main"
+cut = "deshuesados"
+
+[[ingredients]]
+food = "potato"
+amount = 400
+unit = "g"
+cut = "en dados de 2 cm"
+
+[[ingredients]]
+food = "lemon"
+amount = 1
+unit = "piece"
+
+[[ingredients]]
+food = "garlic"
+amount = 20
+unit = "g"
+role = "seasoning"
+shown = { amount = 4, one = "diente de ajo", many = "dientes de ajo" }
+cut = "enteros y con su piel"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "oregano"
+text = "1 cucharadita de orégano"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Pon el horno a precalentar. Mientras, mezcla las patatas en una fuente de unos 26 cm con una cucharada de aceite, sal y los ajos."
+
+[[steps]]
+text = "Hornea las patatas solas, en la rejilla baja."
+program = { mode = "forced-air", temperature = 200, minutes = 15, preheat = true }
+
+[[steps]]
+text = "Unta el pollo con el resto del aceite, el pimentón, el orégano, sal y el zumo de medio limón. Corta la otra mitad en gajos."
+
+[[steps]]
+text = "Remueve las patatas, coloca encima el pollo y los gajos de limón, y vuelve a hornear."
+program = { mode = "forced-air", temperature = 200, minutes = 25, preheat = true }
+
+[[steps]]
+text = "Está cuando el pollo se ve dorado y al pincharlo suelta el jugo claro, sin rastro rosado. Déjalo reposar 5 minutos antes de servir."
+
+[vegetarian]
+name = "Garbanzos y patatas al aire con limón"
+total = 55
+
+[[vegetarian.swaps]]
+out = "chicken-thigh"
+into = [{ food = "chickpeas", amount = 400, unit = "g", role = "main", cut = "escurridos y bien secos" }]
+
+[[vegetarian.steps]]
+text = "Pon el horno a precalentar. Mientras, mezcla las patatas en una fuente de unos 26 cm con una cucharada de aceite, sal y los ajos."
+
+[[vegetarian.steps]]
+text = "Hornea las patatas solas, en la rejilla baja."
+program = { mode = "forced-air", temperature = 200, minutes = 20, preheat = true }
+
+[[vegetarian.steps]]
+text = "Seca los garbanzos con un paño y mézclalos con el resto del aceite, el pimentón, el orégano, sal y el zumo de medio limón. Corta la otra mitad en gajos."
+
+[[vegetarian.steps]]
+text = "Añade los garbanzos y el limón a la fuente, remueve y vuelve a hornear."
+program = { mode = "forced-air", temperature = 200, minutes = 20, preheat = true }
+
+[[vegetarian.steps]]
+text = "Están cuando la patata se ve dorada y los garbanzos crujen por fuera."

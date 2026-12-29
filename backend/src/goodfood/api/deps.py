@@ -7,11 +7,17 @@ from fastapi import Depends, Request
 
 from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
+from goodfood.recipes import Library
 
 
 def get_catalogue(request: Request) -> Catalogue:
     catalogue: Catalogue = request.app.state.catalogue
     return catalogue
+
+
+def get_library(request: Request) -> Library:
+    library: Library = request.app.state.library
+    return library
 
 
 def get_settings(request: Request) -> Settings:
@@ -31,6 +37,7 @@ def get_zone(request: Request) -> tzinfo:
 
 
 Foods = Annotated[Catalogue, Depends(get_catalogue)]
+Recipes = Annotated[Library, Depends(get_library)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 Now = Annotated[datetime, Depends(get_now)]
 Zone = Annotated[tzinfo, Depends(get_zone)]

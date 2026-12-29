@@ -1,0 +1,81 @@
+name = "Coliflor crujiente con garbanzos y tahini"
+family = "indian"
+serves = 2
+hands_on = 10
+total = 30
+needs = ["crisp"]
+technique = "Para que algo cruja tiene que entrar seco. Los garbanzos de bote se secan con un paño antes de ir al plato caliente: mojados se cuecen, no se tuestan."
+
+[[ingredients]]
+food = "cauliflower"
+amount = 450
+unit = "g"
+role = "main"
+shown = { amount = 0.5, one = "coliflor", many = "coliflores" }
+cut = "en ramilletes de 3 cm"
+
+[[ingredients]]
+food = "chickpeas"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridos y bien secos"
+
+[[ingredients]]
+food = "tahini"
+amount = 40
+unit = "g"
+shown = { amount = 2, one = "cucharada de tahini", many = "cucharadas de tahini" }
+
+[[ingredients]]
+food = "lemon"
+amount = 0.5
+unit = "piece"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "cumin"
+text = "1 cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "parsley"
+amount = 10
+unit = "g"
+role = "seasoning"
+optional = true
+shown = { amount = 1, one = "puñado de perejil", many = "puñados de perejil" }
+cut = "picado"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Mezcla la coliflor con una cucharada de aceite, el pimentón, el comino y sal. Seca los garbanzos con un paño y mézclalos con el resto del aceite y sal."
+
+[[steps]]
+text = "Calienta el plato crisp vacío."
+program = { mode = "crisp", minutes = 3 }
+
+[[steps]]
+text = "Reparte la coliflor en el plato caliente, en una sola capa. Usa el mango: quema."
+program = { mode = "crisp", minutes = 10 }
+
+[[steps]]
+text = "Dale la vuelta a la coliflor, añade los garbanzos y sigue."
+program = { mode = "crisp", minutes = 8 }
+
+[[steps]]
+text = "Mientras, bate el tahini con el zumo de limón, sal y agua fría, cucharada a cucharada, hasta que quede como una nata ligera. Primero se corta y luego liga: es normal."
+
+[[steps]]
+text = "Está cuando los bordes de la coliflor se ven tostados y los garbanzos crujen. Si le falta, dale 3 minutos más. Sirve con la salsa por encima y el perejil."

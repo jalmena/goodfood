@@ -79,6 +79,9 @@ class Food(BaseModel):
     unit: Unit
     #: Grams in one piece, for food that is bought and used by the piece.
     piece: float | None = Field(default=None, gt=0)
+    #: What one piece is called, and several: "huevo" and "huevos", "cabeza de ajo" and "cabezas de ajo".
+    one: str | None = None
+    many: str | None = None
     #: How much usually comes home at once, in its unit.
     pack: float = Field(gt=0)
     #: Months of its season where the first household lives. Empty: it has none that matters.
@@ -89,13 +92,19 @@ class Food(BaseModel):
     staple: bool = False
     #: Whether a dish can be built around it as its protein.
     protein: bool = False
+    #: Not every maker makes it alike (some curry pastes carry shrimp, some stocks celery): the label has the
+    #: last word on who can eat it.
+    varies: bool = False
     #: Where `keeps` and `freezes` were checked. Empty: an estimate on the cautious side, still to be checked.
     source: Source | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        if (self.unit == "piece") != (self.piece is not None):
-            raise ValueError("a food counted by the piece says what a piece weighs, and only such a food does")
+        by_piece = self.unit == "piece"
+        if by_piece != (self.piece is not None) or by_piece != (self.one is not None) or by_piece != bool(self.many):
+            raise ValueError(
+                "a food counted by the piece, and only such a food, says what a piece weighs and is called"
+            )
         if len(set(self.season)) != len(self.season) or any(not 1 <= month <= 12 for month in self.season):
             raise ValueError("a season is a list of different months, from 1 to 12")
         if len(set(self.contains)) != len(self.contains):
