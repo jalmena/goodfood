@@ -145,12 +145,17 @@ def test_short_lived_food_is_hurried_from_the_start_and_long_lived_food_only_nea
         kitchen.post(f"/api/v1/pantry/{food}/bought", json={})
     assert {food: pantry(kitchen)[food]["hurry"] for food in ("hake", "leek", "egg", "round-rice")} == {
         "hake": True,  # two days is all it has
-        "leek": False,  # ten days ahead
+        "leek": False,
         "egg": False,
-        "round-rice": False,  # long-life food is never hurried
+        "round-rice": False,  # two years ahead
     }
-    clock.pass_days(7)
-    assert pantry(kitchen)["leek"]["hurry"] is True  # three of its ten days are left
+    leek_keeps, egg_keeps = (pantry(kitchen)[food]["food"]["keeps"] for food in ("leek", "egg"))
+
+    clock.pass_days(leek_keeps - 3)
+    assert pantry(kitchen)["leek"]["hurry"] is True  # three days left of ten: the last third of its window
     assert pantry(kitchen)["egg"]["hurry"] is False
-    clock.pass_days(17)
-    assert pantry(kitchen)["egg"]["hurry"] is True  # four of its twenty-eight
+
+    clock.pass_days(egg_keeps - 5 - (leek_keeps - 3))
+    assert pantry(kitchen)["egg"]["hurry"] is False  # five days left
+    clock.pass_days(1)
+    assert pantry(kitchen)["egg"]["hurry"] is True  # four: food that keeps for weeks is not rushed sooner

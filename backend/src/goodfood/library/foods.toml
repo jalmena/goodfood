@@ -1,11 +1,17 @@
 # The foods goodfood knows. One table per food; the fields are explained in goodfood/catalogue.py.
 #
 # `keeps` is the number of days a food stays good where it is normally kept, counted from the day it came
-# home. After that goodfood stops counting on it. `freezes` is the same for the freezer. These are about
-# planning meals, not a promise of safety: the date printed on a pack always wins.
+# home: the last day goodfood counts on it. `freezes` is the same for the freezer. They are for planning
+# meals and are no promise of safety.
 #
-# A shelf life with `source` was checked against that source. One without is an estimate that still has to be
-# checked, and no screen may present it as anything more.
+# A shelf life with `source` was checked against that source and is the long end of the range it gives.
+# One without is an estimate that still has to be checked, and no screen may present it as anything more.
+#
+#   fda   "Refrigerator & Freezer Storage Chart", U.S. Food & Drug Administration, March 2018,
+#         https://www.fda.gov/media/74435/download. Read on 29 December 2026. It calls its refrigerator
+#         times "short but safe time limits" and says of the freezer that "freezing keeps food safe
+#         indefinitely, the following recommended storage times are for quality only". It covers eggs, meat,
+#         poultry and fish; it says nothing about vegetables, fruit, dairy, bread or legumes.
 #
 # `season` holds the months of the food's season in Spain and is filled from the Ministry of Agriculture's
 # calendar. A food without it has no season that matters, or has not been looked up yet.
@@ -377,6 +383,7 @@ unit = "g"
 pack = 500
 diet = "omnivore"
 protein = true
+source = "fda"
 
 [chicken-thigh]
 name = "contramuslos de pollo"
@@ -389,6 +396,7 @@ unit = "g"
 pack = 600
 diet = "omnivore"
 protein = true
+source = "fda"
 
 [minced-beef]
 name = "carne picada"
@@ -396,23 +404,25 @@ article = "la"
 group = "meat"
 place = "fridge"
 keeps = 2
-freezes = 90
+freezes = 120
 unit = "g"
 pack = 400
 diet = "omnivore"
 protein = true
+source = "fda"
 
 [pork-loin]
 name = "lomo de cerdo"
 article = "el"
 group = "meat"
 place = "fridge"
-keeps = 3
-freezes = 120
+keeps = 5
+freezes = 180
 unit = "g"
 pack = 400
 diet = "omnivore"
 protein = true
+source = "fda"
 
 [hake]
 name = "merluza"
@@ -420,12 +430,13 @@ article = "la"
 group = "fish"
 place = "fridge"
 keeps = 2
-freezes = 180
+freezes = 240
 unit = "g"
 pack = 400
 contains = ["fish"]
 diet = "pescatarian"
 protein = true
+source = "fda"
 
 [salmon]
 name = "salmón"
@@ -433,12 +444,13 @@ article = "el"
 group = "fish"
 place = "fridge"
 keeps = 2
-freezes = 60
+freezes = 90
 unit = "g"
 pack = 300
 contains = ["fish"]
 diet = "pescatarian"
 protein = true
+source = "fda"
 
 [prawns]
 name = "gambas"
@@ -451,19 +463,21 @@ pack = 400
 contains = ["crustaceans"]
 diet = "pescatarian"
 protein = true
+source = "fda"
 
 [canned-tuna]
 name = "atún en lata"
 article = "el"
 group = "fish"
 place = "pantry"
-keeps = 1095
+keeps = 1825
 unit = "piece"
 piece = 60
 pack = 3
 contains = ["fish"]
 diet = "pescatarian"
 protein = true
+source = "fda"
 
 # Eggs and dairy
 
@@ -472,13 +486,14 @@ name = "huevos"
 article = "los"
 group = "egg"
 place = "fridge"
-keeps = 28
+keeps = 35
 unit = "piece"
 piece = 60
 pack = 12
 contains = ["eggs"]
 diet = "vegetarian"
 protein = true
+source = "fda"
 
 [milk]
 name = "leche"

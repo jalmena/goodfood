@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from goodfood import events
-from goodfood.beliefs import SHORT_LIFE_DAYS, Belief, derive
+from goodfood.beliefs import Belief, derive
 from goodfood.catalogue import Catalogue, Food
 from goodfood.events import Level, Place
 
@@ -47,10 +47,10 @@ class Change(BaseModel):
 
 
 def hurry(food: Food, belief: Belief) -> bool:
-    """Whether what is there will spoil soon enough to shape the next meals. Frozen and long-life food never does."""
+    """Whether what is there is close enough to its last day to shape the next meals. Frozen food never is."""
     if belief.days_left is None or belief.amount <= 0 or belief.place == "freezer":
         return False
-    if food.keeps is None or food.keeps > SHORT_LIFE_DAYS:
+    if food.keeps is None:
         return False
     least, most = HURRY_DAYS
     return belief.days_left <= min(most, max(least, round(food.keeps * HURRY_SHARE)))

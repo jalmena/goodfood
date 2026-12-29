@@ -29,7 +29,7 @@ pack = 400
 contains = ["fish"]
 diet = "pescatarian"
 protein = true
-source = "chart"
+source = "fda"
 
 [chicken-breast]
 name = "pechuga de pollo"
@@ -74,7 +74,7 @@ def test_a_catalogue_is_read_from_its_file(tmp_path: Path) -> None:
     assert len(catalogue) == 5
     assert "hake" in catalogue and "unicorn" not in catalogue
     assert catalogue["salt"].keeps is None  # it does not spoil in any time that matters
-    assert catalogue["hake"].source == "chart" and catalogue["artichoke"].source is None
+    assert catalogue["hake"].source == "fda" and catalogue["artichoke"].source is None
 
 
 def test_the_article_says_whether_a_food_is_spoken_of_in_the_plural(tmp_path: Path) -> None:
@@ -126,7 +126,7 @@ def test_an_id_is_lower_case_words_joined_by_hyphens(tmp_path: Path) -> None:
 
 def test_a_source_needs_a_shelf_life_to_vouch_for(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="salt"):
-        load_catalogue(catalogue_from(tmp_path, GOOD.replace("staple = true", 'staple = true\nsource = "chart"')))
+        load_catalogue(catalogue_from(tmp_path, GOOD.replace("staple = true", 'staple = true\nsource = "fda"')))
 
 
 def test_two_foods_cannot_share_a_name(tmp_path: Path) -> None:
