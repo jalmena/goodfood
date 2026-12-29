@@ -5,8 +5,12 @@ sentence about "las alcachofas" agrees with them and one about "el pollo" with i
 """
 
 from datetime import date
+from typing import TYPE_CHECKING
 
 from goodfood.catalogue import Food
+
+if TYPE_CHECKING:
+    from goodfood.recipes import Ingredient, Program
 
 WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
@@ -61,3 +65,55 @@ FROM_THE_PANTRY = "Sale de la despensa"
 def one_of(food: Food) -> str:
     """A food as the season line names it, in the singular when it has one: "alcachofa"."""
     return food.one or food.name
+
+
+# The dish as the cook reads it.
+
+EQUIPMENT = {
+    "hob": "fuego",
+    "blender": "batidora",
+    "microwave": "microondas",
+    "forced-air": "aire forzado",
+    "crisp": "plato crisp",
+    "grill": "grill",
+    "steamer": "vaporera",
+}
+
+_PARTS = {0.25: "¼", 0.5: "½", 0.75: "¾"}
+
+
+def count(number: float) -> str:
+    """A number of pieces, to the nearest quarter and never less than one: "2", "½", "1½"."""
+    quarters = max(0.25, round(number * 4) / 4)
+    whole, part = divmod(quarters, 1)
+    return (str(int(whole)) if whole else "") + _PARTS.get(part, "")
+
+
+def measure(number: float) -> str:
+    """Grams or millilitres as a cook would weigh them: to the nearest five from fifty up."""
+    return str(int(round(number / 5) * 5)) if number >= 50 else str(max(1, round(number)))
+
+
+def ingredient(item: "Ingredient", food: Food, scale: float = 1.0) -> str:
+    """One ingredient as it reads, for a recipe scaled by that much: "400 g de merluza, en lomos"."""
+    if item.text is not None:
+        line = item.text  # not measured, so not scaled either: "sal"
+    elif item.shown is not None:
+        number = item.shown.amount * scale
+        line = f"{count(number)} {item.shown.one if number <= 1 else item.shown.many}"
+    elif item.unit == "piece":
+        number = (item.amount or 0) * scale
+        line = f"{count(number)} {food.one if number <= 1 else food.many}"
+    else:
+        line = f"{measure((item.amount or 0) * scale)} {item.unit} de {food.name}"
+    return f"{line}, {item.cut}" if item.cut else line
+
+
+def oven(program: "Program") -> str:
+    """One use of the oven, as its panel would be set: "Aire forzado a 200 °C, 15 min, con el horno ya caliente"."""
+    if program.mode == "forced-air":
+        return f"Aire forzado a {program.temperature} °C, {program.minutes} min, con el horno ya caliente"
+    if program.mode == "microwave":
+        return f"Microondas a {program.power} W, {program.minutes} min"
+    name = {"crisp": "Crisp", "grill": "Grill", "steam": "Vapor"}[program.mode]
+    return f"{name}, {program.minutes} min"

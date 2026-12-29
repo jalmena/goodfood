@@ -12,6 +12,7 @@ from goodfood.api.deps import Foods, Now, Zone
 from goodfood.catalogue import Food
 from goodfood.db.session import DbSession
 from goodfood.events import Level, Place
+from goodfood.ids import uuid7
 from goodfood.pantry import Change, Item
 
 router = APIRouter(prefix="/api/v1", tags=["pantry"])
@@ -44,6 +45,31 @@ class Moved(BaseModel):
     amount: float | None = Field(default=None, gt=0)
 
 
+class Glance(BaseModel):
+    food_id: str
+    level: Level
+
+
+class Review(BaseModel):
+    """A walk through the kitchen: what was seen, food by food. What is not named was not looked at."""
+
+    seen: list[Glance] = Field(min_length=1, max_length=400)
+
+    @model_validator(mode="after")
+    def _each_food_once(self) -> Self:
+        named = [glance.food_id for glance in self.seen]
+        if len(set(named)) != len(named):
+            raise ValueError("a food is named once in a review")
+        return self
+
+
+class Reviewed(BaseModel):
+    """The group to take back, and how many foods it holds."""
+
+    group_id: uuid.UUID
+    count: int
+
+
 def _food(foods: Foods, food_id: str) -> Food:
     food = foods.get(food_id)
     if food is None:
@@ -55,6 +81,17 @@ def _food(foods: Foods, food_id: str) -> Food:
 def look(db: DbSession, foods: Foods, now: Now, zone: Zone) -> list[Item]:
     """What goodfood believes is at home, what spoils first coming first in each place."""
     return pantry.look(db, foods, now, zone)
+
+
+@router.post("/pantry/review")
+def review(said: Review, db: DbSession, foods: Foods, now: Now) -> Reviewed:
+    """A walk through the kitchen in one go. It is one group, so one undo takes all of it back."""
+    for glance in said.seen:
+        _food(foods, glance.food_id)
+    group = uuid7()
+    for glance in said.seen:
+        events.record(db, "observed", "review", food_id=glance.food_id, at=now, level=glance.level, group_id=group)
+    return Reviewed(group_id=group, count=len(said.seen))
 
 
 @router.post("/pantry/{food_id}/seen")
