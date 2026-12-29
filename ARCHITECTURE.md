@@ -46,7 +46,7 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | Slice | Contents | State |
 | --- | --- | --- |
 | 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
-| 1 | Foods, recipes, beliefs and a real carta | In progress: the database, the event log, the catalogue of foods, beliefs and the pantry API |
+| 1 | Foods, recipes, beliefs and a real carta | In progress: built behind the API (the event log, the catalogue, beliefs, the pantry, twelve recipes and the carta worked out from them); the pantry and dish screens are next |
 | 2 | The shopping list, and ticking it | Planned |
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Planned |

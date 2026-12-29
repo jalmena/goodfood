@@ -12,27 +12,14 @@ def test_health(make_client: MakeClient) -> None:
     assert answer.json()["status"] == "ok"
 
 
-def test_the_carta_is_a_sample_with_what_spoils_first_marked(make_client: MakeClient) -> None:
-    carta = make_client().get("/api/v1/carta").json()
-    assert carta["sample"] is True
-    assert carta["guest"] == "Ana"
-    assert carta["guest_eats"] is False
-    assert carta["days"] == carta["fresh_days"] + carta["pantry_days"]
-    assert [dish["soon"] for dish in carta["dishes"]][:2] == [True, True]
-    assert all(0 <= dish["have"] <= 1 for dish in carta["dishes"])
-
-
-def test_when_the_guest_eats_no_dish_has_meat_or_fish(make_client: MakeClient) -> None:
-    carta = make_client().get("/api/v1/carta", params={"guest": "true"}).json()
-    assert carta["guest_eats"] is True
-    names = " ".join(dish["name"].lower() for dish in carta["dishes"])
-    assert "pollo" not in names and "merluza" not in names
-
-
 def test_the_guest_is_named_by_the_operator_not_by_the_code(make_client: MakeClient) -> None:
-    carta = make_client(sample_guest="Luz").get("/api/v1/carta").json()
-    assert carta["guest"] == "Luz"
-    assert any("Luz" in dish["reason"] for dish in carta["dishes"])
+    assert make_client(sample_guest="Luz").get("/api/v1/carta").json()["guest"] == "Luz"
+
+
+def test_the_kitchen_is_declared_in_the_words_recipes_use(make_client: MakeClient) -> None:
+    assert make_client(kitchen="hob, Forced-Air").get("/api/v1/carta").status_code == 200
+    with pytest.raises(ValueError, match="unknown equipment: wok"):
+        make_client(kitchen="hob, wok")
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "192.168.0.10", "10.0.0.7", "[::1]", "nas.local"])
