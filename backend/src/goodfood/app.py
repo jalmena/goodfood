@@ -1,0 +1,87 @@
+"""The HTTP application: the API, the health check and the built frontend."""
+
+import ipaddress
+from pathlib import Path
+
+from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from goodfood import __version__
+from goodfood.carta import Carta, sample_carta
+from goodfood.config import Settings
+
+
+def host_is_private(host: str) -> bool:
+    """Loopback, private and link-local addresses, localhost and .local names."""
+    if host == "localhost" or host.endswith(".local"):
+        return True
+    try:
+        address = ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private or address.is_link_local
+
+
+class HostGuard:
+    """Refuse requests addressed to a name this server was not told it has.
+
+    A page on the internet can point its own hostname at a private address and reach this server through
+    the visitor's browser (DNS rebinding). An address cannot be forged that way; a name can.
+    """
+
+    def __init__(self, app: ASGIApp, allowed: frozenset[str]) -> None:
+        self.app = app
+        self.allowed = allowed
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            raw = dict(scope["headers"]).get(b"host", b"").decode("latin-1").lower()
+            host = raw.split("]")[0] + "]" if raw.startswith("[") else raw.rsplit(":", 1)[0]
+            if not (host_is_private(host) or host in self.allowed):
+                refusal = JSONResponse({"detail": "This server does not answer to that name."}, status_code=421)
+                await refusal(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings()
+    app = FastAPI(
+        title="goodfood",
+        version=__version__,
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+    app.add_middleware(HostGuard, allowed=settings.hostnames)
+
+    @app.get("/healthz", include_in_schema=False)
+    def healthz() -> dict[str, str]:
+        return {"status": "ok", "version": __version__}
+
+    api = APIRouter(prefix="/api/v1")
+
+    @api.get("/carta")
+    def carta(guest: bool = False) -> Carta:
+        """The carta for today. `guest` says the guest is eating too, which makes every dish vegetarian."""
+        return sample_carta(settings.sample_guest, guest)
+
+    app.include_router(api)
+
+    if settings.static_dir and (settings.static_dir / "index.html").is_file():
+        _serve_frontend(app, settings.static_dir.resolve())
+    return app
+
+
+def _serve_frontend(app: FastAPI, root: Path) -> None:
+    """Serve the built frontend: its files by path, and its entry page for every route it handles itself."""
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(status_code=404)
+        wanted = (root / path).resolve()
+        if path and wanted.is_file() and wanted.is_relative_to(root):
+            return FileResponse(wanted)
+        return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})

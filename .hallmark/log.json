@@ -2,6 +2,20 @@
  {
   "scope": "app",
   "shape": "app screen",
+  "theme": "custom (design.md)",
+  "idea": "la carta de casa: a printed menu whose price column is minutes, an egg per dish",
+  "axes": "dark/slab-serif/warm",
+  "nav": "four text tabs at the foot of the screen",
+  "signature": "la carta",
+  "entry": "frontend/src/Carta.tsx",
+  "waived": [],
+  "prompt": "goodfood slice 0, the carta screen",
+  "date": "2026-12-29",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
   "theme": "custom",
   "idea": "la g de Besley es una cara y el gancho de la f le hace de tupe; la oreja de la g es la barra de la f",
   "axes": "dark/slab-serif/warm",

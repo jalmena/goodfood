@@ -1,0 +1,54 @@
+# Architecture
+
+goodfood is one container with one data directory. Nothing else is required: no database server, no queue, no outside service. This document says how it is put together and why; [PRODUCT.md](PRODUCT.md) says what it is for and [DESIGN.md](DESIGN.md) how it looks.
+
+Most of what follows is the plan. The last section says what is built today.
+
+## Shape
+
+- **Backend**: Python 3.13, FastAPI, SQLAlchemy 2 with Alembic, on SQLite in write-ahead mode.
+- **Frontend**: React 19 and TypeScript, built with Vite, installed on the phone as a PWA and served by the backend.
+- **One image** holds both. It listens on one port, answers `/healthz`, and is meant to sit behind the home's reverse proxy and VPN.
+- Settings are environment variables prefixed `GOODFOOD_`.
+
+The stack is the one the author already maintains in another self-hosted app, so there is one toolchain to keep up. Python is also where the libraries for OCR, speech and optimisation live.
+
+## The data directory
+
+Everything goodfood owns is under `/data`: the database, `inbox/` (scans waiting to be read), `blobs/` (receipt images, named by their hash), `backups/` and the server secret. Backing up that directory backs up everything.
+
+## Knowing what is at home
+
+The inventory is a belief, not a ledger.
+
+- An append-only **event log** records what happened: bought, cooked, answered in a review, corrected.
+- **Beliefs** are derived from it: for each food, where it is, roughly how much, how sure goodfood is, and until when it should be good. Confidence falls with time and rises with evidence.
+- Because beliefs are derived, goodfood can always say why it thinks something is at home, and a wrong event can be undone without repair work.
+
+Receipts arrive as files in `inbox/`, which the home shares on its network so the scanner can write there. Each one is read with RapidOCR (ONNX Runtime), parsed with rules written for the chain and checked against its total, then matched to foods with a table of aliases that learns from every correction. The result is a draft purchase the owner confirms on one screen.
+
+## The carta
+
+Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. It starts as scoring with a greedy pick; a constraint solver joins when shopping is planned around it.
+
+## Models
+
+None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model exists and is off by default. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
+
+## Accounts and safety
+
+- One local account, claimed on the first visit; no open registration.
+- Requests are accepted only for private addresses and for hostnames the operator lists, which blocks DNS rebinding.
+- An encrypted backup is written every night inside the data directory and read back every week.
+
+## What is built
+
+| Slice | Contents | State |
+| --- | --- | --- |
+| 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | In progress |
+| 1 | Foods, recipes, beliefs and a real carta | Planned |
+| 2 | The shopping list, and ticking it | Planned |
+| 3 | Receipts from the inbox | Planned |
+| 4 | The weekly compass and stages | Planned |
+| 5 | Dictating the greengrocer haul | Planned |
+| 6 | Notifications and backups | Planned |

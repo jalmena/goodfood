@@ -1,0 +1,87 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, locked in DESIGN.md · vibe: "Besley, huevo, berenjena, tupé"
+ * paper: oklch(27% 0.075 335) · accent: oklch(83% 0.168 86) · display: Besley · body: Albert Sans
+ * nav: four text tabs at the foot of the screen · signature: la carta, a printed menu whose price column is minutes · states: loading, error, empty, full
+ * axes: dark/slab-serif/warm · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, by design: every screen shares the locked system */
+/* Hallmark · dismissed 23 · the days figure is one numeral, chosen by the owner in round 3, and the only display type set in yolk */
+@import "../../brand/tokens.css";
+
+@font-face { font-family: "Besley"; src: url("/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Albert Sans"; src: url("/fonts/albert-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 30%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, p, ul { margin: 0; }
+h1, h2 { font-family: var(--font-display); font-synthesis: none; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { text-wrap: pretty; }
+svg, img { display: block; }
+button, input { font: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The shell: one column the width of a phone, the tabs at its foot. */
+.app { display: flex; flex-direction: column; min-height: 100dvh; max-width: 30rem; margin-inline: auto; }
+.carta, .later { flex: 1; padding-bottom: var(--space-lg); }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-sm); padding: var(--space-lg) var(--space-lg) var(--space-sm); }
+.logo { width: 132px; height: auto; }
+.top time { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+
+/* How many days of good eating the home holds. */
+.range { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-md); padding: var(--space-xs) var(--space-lg) var(--space-md); border-bottom: 3px double var(--color-ink); }
+.range-figure { font-family: var(--font-display); font-weight: 900; font-size: var(--text-figure); line-height: 0.9; color: var(--color-accent); font-variant-numeric: lining-nums tabular-nums; }
+.range-title { font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); line-height: 1.15; }
+.eggs { display: flex; gap: var(--space-2xs); padding-block: var(--space-2xs); }
+.range-note { font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink-2); }
+.egg-white { fill: var(--color-ink); }
+.egg-yolk { fill: var(--color-accent); }
+
+.guest { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--space-2xs) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); cursor: pointer; }
+.switch { appearance: none; position: relative; flex: none; width: 44px; height: 26px; margin: 0; border: 1px solid var(--color-muted); border-radius: var(--radius-pill); background: var(--color-paper-3); cursor: pointer; }
+.switch::after { content: ""; position: absolute; inset-block: 2px; inset-inline-start: 2px; width: 20px; border-radius: 50%; background: var(--color-ink); transition: transform var(--dur-micro) var(--ease-in-out); }
+.switch:hover { border-color: var(--color-ink); }
+.switch:active::after { transform: translateX(3px); }
+.switch:checked { border-color: var(--color-accent); }
+.switch:checked::after { transform: translateX(18px); background: var(--color-accent); }
+.switch:checked:active::after { transform: translateX(15px); }
+.switch:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* The carta: a printed menu. Leaders run from the last word of a dish to its minutes. */
+h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--text-lg); font-weight: 800; line-height: 1.2; }
+.dishes { list-style: none; padding: 0 var(--space-lg); }
+.dish { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: var(--space-sm); row-gap: var(--space-3xs); align-items: end; padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.dish .egg { grid-row: 1 / span 2; align-self: center; }
+.dish-name { grid-column: 2; display: block; overflow: hidden; font-family: var(--font-display); font-weight: 600; font-size: 1.04rem; line-height: 1.22; }
+.dish-name::after { content: " . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ." / ""; display: inline-block; width: 0; white-space: nowrap; padding-inline-start: var(--space-xs); font-family: var(--font-body); font-weight: 400; color: var(--color-muted); }
+.dish-time { grid-column: 3; font-size: var(--text-sm); line-height: 1.6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dish-why { grid-column: 2 / -1; font-size: var(--text-sm); color: var(--color-muted); }
+.dish-why.is-good { color: var(--color-ink); }
+.dish-why.is-food { color: var(--color-accent); }
+
+.note { padding: var(--space-md) var(--space-lg) 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+.quiet { color: var(--color-muted); }
+
+.tabs { position: sticky; bottom: 0; z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); border-top: 2px solid var(--color-ink); background: var(--color-paper); }
+.tab { display: grid; place-items: center; min-height: 48px; padding: var(--space-sm) var(--space-2xs); border-top: 3px solid transparent; color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.tab:hover { color: var(--color-ink); }
+.tab:active { color: var(--color-ink-2); }
+.tab[aria-current="page"] { color: var(--color-ink); background: var(--color-paper-2); border-top-color: var(--color-accent); }
+
+/* A section that is not built yet, and the states of one that is. */
+.later { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-xl) var(--space-lg); }
+.later h1 { font-size: var(--text-2xl); font-weight: 800; line-height: 1.15; }
+.state { display: grid; gap: var(--space-md); justify-items: start; padding: var(--space-xl) var(--space-lg); }
+.button { min-height: 40px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.button:hover { background: var(--color-ink); }
+.button:active { transform: translateY(1px); }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.bones { display: grid; gap: var(--space-md); padding: var(--space-xl) var(--space-lg); }
+.bone { height: 56px; border-radius: var(--radius-card); background: var(--color-paper-2); }
+.bone.is-figure { height: 96px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after, .tab, .button { transition: none; }
+}
