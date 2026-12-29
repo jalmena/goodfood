@@ -106,7 +106,18 @@ def test_a_dish_that_is_mostly_missing_only_fills_a_short_carta(foods: Catalogue
     assert 0 < len(short.dishes) <= 3 and all(dish.have < 0.5 for dish in short.dishes)
 
     full = carta(foods, library, SUMMER, DAL | HAKE | ROAST | {"chickpeas": 800})
-    assert all(dish.have >= 0.5 for dish in full.dishes)
+    assert all(dish.have >= 0.5 and len(dish.missing) <= 2 for dish in full.dishes)
+
+
+def test_a_dish_is_not_on_offer_without_one_of_its_main_ingredients(foods: Catalogue, library: Library) -> None:
+    """Cauliflower with chickpeas and tahini, with the chickpeas, the tahini and the lemon but no cauliflower."""
+    stock = DAL | {"chickpeas": 800, "tahini": 300, "lemon": 2, "spinach": 600, "crushed-tomato": 800, "artichoke": 6}
+    stock |= {"egg": 12}
+    offered = [dish.id for dish in carta(foods, library, SUMMER, stock).dishes]
+    assert len(offered) >= 3 and "crisp-cauliflower-with-tahini" not in offered
+
+    with_it = [dish.id for dish in carta(foods, library, SUMMER, stock | {"cauliflower": 1}).dishes]
+    assert "crisp-cauliflower-with-tahini" in with_it
 
 
 def test_what_is_in_season_is_a_reason(foods: Catalogue, library: Library) -> None:

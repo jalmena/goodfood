@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Carta } from "./Carta";
+import { Despensa } from "./Despensa";
+import { Plato } from "./Plato";
+import { Repaso } from "./Repaso";
 import { es } from "./strings";
 import "./app.css";
 
@@ -31,13 +34,15 @@ function Shell() {
     <div className="app">
       <Routes>
         <Route path="/" element={<Carta />} />
-        <Route path="/despensa" element={<Later title={es.tabs.despensa} what={es.later.despensa} />} />
+        <Route path="/plato/:id" element={<Plato />} />
+        <Route path="/despensa" element={<Despensa />} />
+        <Route path="/despensa/repaso" element={<Repaso />} />
         <Route path="/compra" element={<Later title={es.tabs.compra} what={es.later.compra} />} />
         <Route path="/semana" element={<Later title={es.tabs.semana} what={es.later.semana} />} />
       </Routes>
       <nav className="tabs" aria-label={es.tabs.label}>
         {tabs.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} end className="tab">
+          <NavLink key={tab.to} to={tab.to} end={tab.to === "/"} className="tab">
             {tab.label}
           </NavLink>
         ))}
