@@ -54,8 +54,9 @@ Allergen = Literal[
     "lupin",
     "molluscs",
 ]
-#: Where a shelf life was checked: the US government's cold storage chart, or its FoodKeeper data.
-Source = Literal["chart", "foodkeeper"]
+#: Where a shelf life was checked: the FDA's storage chart or the USDA's FoodKeeper data. Each is cited at
+#: the top of library/foods.toml.
+Source = Literal["fda", "foodkeeper"]
 
 DIETS: tuple[str, ...] = get_args(Diet)
 
