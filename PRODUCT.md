@@ -1,0 +1,117 @@
+# goodfood: product definition
+
+goodfood is a self-hosted personal food assistant. It knows roughly what is at home, how its owner wants to eat and what they are training for, and it answers one question well: what is worth cooking now. It is not a recipe box, a calorie counter or an inventory manager.
+
+This document records what the product owner decided in the discovery conversation of 28 and 29 December 2026. Lines marked **Proposed** are ideas put forward during that conversation that the owner has seen but not formally approved. The visual identity is in [DESIGN.md](DESIGN.md).
+
+## Principles
+
+- goodfood works for its owner, never the other way round. Opening it shows good ideas to eat, not chores.
+- Usability beats completeness. An approximate picture that needs no effort beats an exact one that gets abandoned.
+- Food should be healthy and also a pleasure. A dish that is nutritionally right and dull is a failure.
+- Nutrition is grounded in evidence and never dogmatic. Facts, estimates and general advice are told apart, with no false precision and no medical claims.
+- Nothing piles up. What the owner ignores expires quietly; there is never a count of things to update.
+- Everything stays at home. No paid API and no service that receives personal data.
+
+## The first household
+
+The product is built first for one home, and its shape follows from it:
+
+- One cook, who eats alone on some days and with company on others, so portions are chosen when a dish is picked.
+- An omnivore, currently eating to gain muscle while training strength and climbing. Stages change, and the product must follow.
+- A habitual guest who is ovo-lacto vegetarian and comes without notice. When they eat together, the dish is vegetarian for both.
+- About 15 minutes of hands-on work on a weekday; time the oven works alone does not count. Some weekends there is time to cook slowly, some there is not.
+- A basic kitchen: hob, oven, blender, and a combination microwave with a crisp function. No pressure cooker, air fryer or food processor.
+- Shopping at one supermarket chain and at the corner greengrocer, who gives no itemised receipt.
+- Meals covered: midday at home, dinner, breakfast and snacks.
+
+## The carta
+
+The home screen is *la carta de casa*: an open menu of dishes for the coming days, built from what is at home. The owner picks what they fancy each day and the rest readjusts. No dish is assigned to a day.
+
+- Dishes that use what will spoil first come at the top, under "Conviene gastar pronto"; the rest under "Cuando te apetezca".
+- Every dish says the minutes of hands-on work, and gives one reason for being there: using something up, balance, the season, or simply appetite and novelty.
+- Each dish carries an egg whose yolk shows how much of it is already at home.
+- The carta always holds dishes that work as vegetarian with what is at home, because the guest cannot be predicted.
+- Half the dishes are new and half are known to begin with; the proportion adapts to what is picked, repeated or passed over.
+- Seasonal fruit and vegetables are preferred. It is a nudge, not a rule.
+- On a weekend with time, goodfood may offer a longer dish that also leaves bases for the week. It is an offer, never a plan. **Proposed:** prepared bases are kept as food at home, with their own date.
+- **Proposed:** an autonomy figure, "5 días de carta", says how many days of good eating the home holds, fresh food and pantry counted apart.
+
+## Knowing what is at home
+
+The inventory is a belief with a level of confidence, not a ledger. **Proposed** as a whole; the gestures below are the ones the owner said they would really do.
+
+What comes in:
+- Ticking the shopping list while shopping. What is ticked is at home.
+- A photo of the paper receipt, read on the server, which corrects quantities and brings prices.
+- Dictating the greengrocer haul ("tomates, calabacines y un kilo de naranjas"), transcribed on the server.
+
+What goes out:
+- One tap when a dish from the carta is cooked.
+- The rhythm of past purchases, which says how fast staples are used.
+- Time: perishable food that nobody confirmed is assumed gone when its window closes.
+
+Keeping it honest:
+- A one-minute review before shopping, showing only what is doubtful and what would change a decision.
+- A question is asked only when its answer changes what goodfood proposes.
+- None of the gestures is compulsory. Skipping them lowers confidence; it breaks nothing.
+- A list is never changed silently.
+
+## Recipes
+
+- goodfood ships with its own library of original recipes, each verified, with its vegetarian version, its real hands-on time and the equipment it needs. Recipes are not generated on the fly.
+- The owner can import recipes from sites they like, for their own use.
+- Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.
+- Recipes are adapted to the kitchen that exists: a dish that needs an air fryer is offered for the crisp microwave or not at all.
+- The owner gets by in the kitchen and wants to learn: now and then a dish introduces a technique and explains it.
+
+## Nutrition
+
+- A weekly compass, not daily accounting: a few indicators over the last seven days, shown as ranges. No figures per dish unless asked.
+- Goals belong to a stage (general health, maintenance, fat loss, muscle gain) that the owner changes when life changes.
+- In the current stage the leading indicator is protein spread across the day, which is why breakfast and snacks are covered.
+- Every statement is labelled as established, estimated or disputed. Figures gathered during discovery, to be checked against their sources when implemented: protein for people who train, 1.4 to 2.0 g per kg a day (ISSN position stand), with about 1.6 enough for most (Morton et al. 2018, the exact plateau disputed); the surplus needed to gain muscle is not well established; energy equations are off by 10% or more for an individual.
+- Reference values come from EFSA. Food composition comes from CIQUAL 2025 and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper, seasons from the Spanish Ministry of Agriculture's harvest calendar. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
+
+## Shopping
+
+- goodfood decides when a trip is worth it; there is no fixed calendar. It says so when autonomy runs low and brings the list already made.
+- **Proposed:** the supermarket and the greengrocer run on different clocks, because their food spoils at different speeds.
+- Lists take into account what is at home, what the carta will need and the sizes food is sold in.
+- Spending is shown discreetly in the background. Price does not influence the carta.
+
+## Diners
+
+- The owner and their guests each have a profile, editable in the app: name, way of eating, allergies and intolerances, dislikes. Habitual guests are kept; an occasional one can be added on the spot.
+- Diners appear by name ("Hoy come Ana"), never by a pronoun.
+- **Proposed:** allergies are hard limits, enforced by rules and never left to a language model.
+- **Proposed:** a safety pantry of long-life vegetarian protein, so an unplanned guest is always covered.
+
+## Notifications
+
+Few and useful: at most one a day, and only when it helps ("take the salmon out of the freezer for tomorrow", "a trip on Thursday would be worth it").
+
+## Where it runs
+
+- On the owner's home server, as one container with one data directory, reached from the phone over the home network or its VPN. Android first, installed as an app.
+- Everything runs at home. Reading receipts, transcribing speech and matching receipt lines to foods work on the server's modest processor. Recognising food in photos and writing recipes do not, so the product does not depend on them.
+- A standard connector for a stronger language model is built and left switched off.
+- The project is public on GitHub from the start. No personal data lives in the code.
+- goodfood keeps its own encrypted backups inside its data directory.
+
+## Decided against
+
+- Reading purchases through the supermarket's loyalty app: its private interface breaks often and profiles the shopper.
+- Photographing groceries or the fridge: local models recognise too little.
+- Recipes generated by a model at the moment of asking.
+- A light theme.
+- Lunchboxes to take away.
+
+## Open
+
+- Whether the owner gives body data (weight, height) to sharpen the estimates, and whether training is declared by hand or read from a device.
+- How the one-minute review and the dictation look and feel.
+- The channel for notifications.
+- The size of the first recipe library and how each recipe is checked.
+- What works without connection at the shop.
