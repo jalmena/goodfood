@@ -18,7 +18,14 @@ class Settings(BaseSettings):
     allowed_hosts: str = ""
     #: The guest shown in the sample carta, until diners are stored in the database.
     sample_guest: str = "Ana"
+    #: Bring the database up to date when the server starts.
+    auto_migrate: bool = True
 
     @property
     def hostnames(self) -> frozenset[str]:
         return frozenset(name.strip().lower() for name in self.allowed_hosts.split(",") if name.strip())
+
+    @property
+    def database_url(self) -> str:
+        """One SQLite file inside the data directory."""
+        return f"sqlite:///{(self.data_dir / 'goodfood.sqlite3').as_posix()}"

@@ -45,8 +45,8 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 
 | Slice | Contents | State |
 | --- | --- | --- |
-| 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | In progress |
-| 1 | Foods, recipes, beliefs and a real carta | Planned |
+| 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
+| 1 | Foods, recipes, beliefs and a real carta | In progress: the database and the event log |
 | 2 | The shopping list, and ticking it | Planned |
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Planned |
