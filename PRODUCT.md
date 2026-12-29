@@ -116,5 +116,4 @@ Few and useful: at most one a day, and only when it helps ("take the salmon out 
 - How the one-minute review and the dictation look and feel.
 - The channel for notifications.
 - The size of the first recipe library and how each recipe is checked.
-- The exact model of the combination oven, whose modes and limits the library is written for.
 - What works without connection at the shop.

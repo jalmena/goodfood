@@ -57,7 +57,7 @@ def sample_carta(guest: str, guest_eats: bool) -> Carta:
             id="alcachofas",
             name="Alcachofas salteadas con huevo",
             hands_on_min=15,
-            reason="Las alcachofas, antes del martes",
+            reason="Las alcachofas llevan cuatro días",
             reason_kind="good",
             soon=True,
         ),
