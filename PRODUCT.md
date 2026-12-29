@@ -2,7 +2,7 @@
 
 goodfood is a self-hosted personal food assistant. It knows roughly what is at home, how its owner wants to eat and what they are training for, and it answers one question well: what is worth cooking now. It is not a recipe box, a calorie counter or an inventory manager.
 
-This document records what the product owner decided in the discovery conversation of 28 and 29 December 2026. Lines marked **Proposed** are ideas put forward during that conversation that the owner has seen but not formally approved. The visual identity is in [DESIGN.md](DESIGN.md).
+This document records what the product owner decided in the discovery conversation of 28 and 29 December 2026, and approved as written. The visual identity is in [DESIGN.md](DESIGN.md).
 
 ## Principles
 
@@ -21,7 +21,7 @@ The product is built first for one home, and its shape follows from it:
 - An omnivore, currently eating to gain muscle while training strength and climbing. Stages change, and the product must follow.
 - A habitual guest who is ovo-lacto vegetarian and comes without notice. When they eat together, the dish is vegetarian for both.
 - About 15 minutes of hands-on work on a weekday; time the oven works alone does not count. Some weekends there is time to cook slowly, some there is not.
-- A basic kitchen: hob, oven, blender, and a combination microwave with a crisp function. No pressure cooker, air fryer or food processor.
+- A basic kitchen: a hob, a blender and one oven, which is a combination microwave with forced air and a crisp plate. No conventional oven, pressure cooker, air fryer or food processor.
 - Shopping at one supermarket chain and at the corner greengrocer, who gives no itemised receipt.
 - Meals covered: midday at home, dinner, breakfast and snacks.
 
@@ -35,16 +35,16 @@ The home screen is *la carta de casa*: an open menu of dishes for the coming day
 - The carta always holds dishes that work as vegetarian with what is at home, because the guest cannot be predicted.
 - Half the dishes are new and half are known to begin with; the proportion adapts to what is picked, repeated or passed over.
 - Seasonal fruit and vegetables are preferred. It is a nudge, not a rule.
-- On a weekend with time, goodfood may offer a longer dish that also leaves bases for the week. It is an offer, never a plan. **Proposed:** prepared bases are kept as food at home, with their own date.
-- **Proposed:** an autonomy figure, "5 días de carta", says how many days of good eating the home holds, fresh food and pantry counted apart.
+- On a weekend with time, goodfood may offer a longer dish that also leaves bases for the week. It is an offer, never a plan. Prepared bases are kept as food at home, with their own date.
+- An autonomy figure, "5 días de carta", says how many days of good eating the home holds, fresh food and pantry counted apart.
 
 ## Knowing what is at home
 
-The inventory is a belief with a level of confidence, not a ledger. **Proposed** as a whole; the gestures below are the ones the owner said they would really do.
+The inventory is a belief with a level of confidence, not a ledger. The gestures below are the ones the owner said they would really do.
 
 What comes in:
 - Ticking the shopping list while shopping. What is ticked is at home.
-- A photo of the paper receipt, read on the server, which corrects quantities and brings prices.
+- A scan of the paper receipt, read on the server, which corrects quantities and brings prices. It comes from the home scanner, with the same button that already files documents, or as a photo from the phone.
 - Dictating the greengrocer haul ("tomates, calabacines y un kilo de naranjas"), transcribed on the server.
 
 What goes out:
@@ -63,7 +63,7 @@ Keeping it honest:
 - goodfood ships with its own library of original recipes, each verified, with its vegetarian version, its real hands-on time and the equipment it needs. Recipes are not generated on the fly.
 - The owner can import recipes from sites they like, for their own use.
 - Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.
-- Recipes are adapted to the kitchen that exists: a dish that needs an air fryer is offered for the crisp microwave or not at all.
+- Recipes are written for the kitchen that exists. Here the only oven is the combination microwave, so its cavity, its top temperature and its crisp plate set what a recipe may ask for.
 - The owner gets by in the kitchen and wants to learn: now and then a dish introduces a technique and explains it.
 
 ## Nutrition
@@ -77,7 +77,7 @@ Keeping it honest:
 ## Shopping
 
 - goodfood decides when a trip is worth it; there is no fixed calendar. It says so when autonomy runs low and brings the list already made.
-- **Proposed:** the supermarket and the greengrocer run on different clocks, because their food spoils at different speeds.
+- The supermarket and the greengrocer run on different clocks, because their food spoils at different speeds.
 - Lists take into account what is at home, what the carta will need and the sizes food is sold in.
 - Spending is shown discreetly in the background. Price does not influence the carta.
 
@@ -85,8 +85,8 @@ Keeping it honest:
 
 - The owner and their guests each have a profile, editable in the app: name, way of eating, allergies and intolerances, dislikes. Habitual guests are kept; an occasional one can be added on the spot.
 - Diners appear by name ("Hoy come Ana"), never by a pronoun.
-- **Proposed:** allergies are hard limits, enforced by rules and never left to a language model.
-- **Proposed:** a safety pantry of long-life vegetarian protein, so an unplanned guest is always covered.
+- Allergies are hard limits, enforced by rules and never left to a language model.
+- A safety pantry of long-life vegetarian protein, so an unplanned guest is always covered.
 
 ## Notifications
 
@@ -97,6 +97,7 @@ Few and useful: at most one a day, and only when it helps ("take the salmon out 
 - On the owner's home server, as one container with one data directory, reached from the phone over the home network or its VPN. Android first, installed as an app.
 - Everything runs at home. Reading receipts, transcribing speech and matching receipt lines to foods work on the server's modest processor. Recognising food in photos and writing recipes do not, so the product does not depend on them.
 - A standard connector for a stronger language model is built and left switched off.
+- Receipts reach goodfood through a folder it watches, which any scanner or phone can write to, or through Paperless-ngx where the home already files its scans. In that case goodfood is given sight of receipts only, never of the rest of the archive.
 - The project is public on GitHub from the start. No personal data lives in the code.
 - goodfood keeps its own encrypted backups inside its data directory.
 
@@ -114,4 +115,5 @@ Few and useful: at most one a day, and only when it helps ("take the salmon out 
 - How the one-minute review and the dictation look and feel.
 - The channel for notifications.
 - The size of the first recipe library and how each recipe is checked.
+- The exact model of the combination oven, whose modes and limits the library is written for.
 - What works without connection at the shop.
