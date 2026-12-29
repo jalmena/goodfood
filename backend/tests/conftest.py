@@ -1,6 +1,7 @@
 """Fixtures. Every test gets its own data directory, and so its own database."""
 
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from goodfood.app import create_app
 from goodfood.config import Settings
 from goodfood.db.engine import make_engine, make_session_factory
 from goodfood.db.migrate import upgrade_to_head
+from goodfood.db.types import utcnow
 
 MakeClient = Callable[..., TestClient]
 
@@ -22,12 +24,12 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def make_client(tmp_path: Path) -> Iterator[MakeClient]:
-    """Start a server with the given settings and return a client for it."""
+    """Start a server with the given settings, and the given clock if any, and return a client for it."""
     started: list[TestClient] = []
 
-    def make(**overrides: object) -> TestClient:
+    def make(clock: Callable[[], datetime] = utcnow, **overrides: object) -> TestClient:
         settings = Settings(data_dir=tmp_path / "data", **overrides)  # type: ignore[arg-type]
-        client = TestClient(create_app(settings), base_url="http://127.0.0.1:8080")
+        client = TestClient(create_app(settings, clock), base_url="http://127.0.0.1:8080")
         client.__enter__()
         started.append(client)
         return client

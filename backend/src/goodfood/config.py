@@ -1,6 +1,8 @@
 """Settings, read from GOODFOOD_* environment variables."""
 
+import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -20,6 +22,8 @@ class Settings(BaseSettings):
     sample_guest: str = "Ana"
     #: Bring the database up to date when the server starts.
     auto_migrate: bool = True
+    #: The household's time zone, by its name (Europe/Madrid). Empty: the TZ of the system, or UTC.
+    timezone: str = ""
 
     @property
     def hostnames(self) -> frozenset[str]:
@@ -29,3 +33,8 @@ class Settings(BaseSettings):
     def database_url(self) -> str:
         """One SQLite file inside the data directory."""
         return f"sqlite:///{(self.data_dir / 'goodfood.sqlite3').as_posix()}"
+
+    @property
+    def zone(self) -> ZoneInfo:
+        """Where the household's days begin and end."""
+        return ZoneInfo(self.timezone or os.environ.get("TZ") or "UTC")
