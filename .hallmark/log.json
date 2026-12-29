@@ -1,0 +1,72 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "custom",
+  "idea": "la g de Besley es una cara y el gancho de la f le hace de tupe; la oreja de la g es la barra de la f",
+  "axes": "dark/slab-serif/warm",
+  "nav": "none, one scrolling board",
+  "signature": "the g with a quiff, six ways of joining g and f",
+  "entry": "brand/ronda-3/index.html",
+  "waived": [],
+  "prompt": "goodfood identity round 3, joining g and f",
+  "date": "2026-12-28",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "custom",
+  "idea": "la letra y el papel de A con los huevos y los colores de C: Besley, cada o un huevo, salmon de dia y berenjena de noche",
+  "axes": "dark/slab-serif/warm",
+  "nav": "none, one scrolling board",
+  "signature": "six logotypes on both papers, then four screens of the carta",
+  "entry": "brand/ronda-2/index.html",
+  "waived": [],
+  "prompt": "goodfood identity round 2, mixes of A and C",
+  "date": "2026-12-28",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "custom",
+  "idea": "las cuatro o que comparten good y food son huevos vistos desde arriba",
+  "axes": "dark/rounded-sans/warm",
+  "nav": "a pill of four tabs at the foot of the screen",
+  "signature": "la carta with an egg per dish whose yolk shows how much of it is at home",
+  "entry": "brand/ronda-1/c-yema.html",
+  "waived": [],
+  "prompt": "goodfood identity round 1, direction C",
+  "date": "2026-12-28",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "custom",
+  "idea": "una llave de receta agrupa la g y la f, que comparten ood; cada dia de la semana tiene su color",
+  "axes": "light/grotesk-heavy/cool",
+  "nav": "four tabs at the foot of the screen",
+  "signature": "la carta as a rail of labels dated with the colour of their day",
+  "entry": "brand/ronda-1/b-la-llave.html",
+  "waived": [],
+  "prompt": "goodfood identity round 1, direction B",
+  "date": "2026-12-28",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "custom",
+  "idea": "good en una tinta y food en otra, impresas en registro; lo que comparten sale en la mezcla",
+  "axes": "light/slab-serif/chromatic-blue",
+  "nav": "four tabs at the foot of the screen",
+  "signature": "la carta as a printed menu whose price column is minutes",
+  "entry": "brand/ronda-1/a-la-carta-impresa.html",
+  "waived": [],
+  "prompt": "goodfood identity round 1, direction A",
+  "date": "2026-12-28",
+  "mode": "build"
+ }
+]

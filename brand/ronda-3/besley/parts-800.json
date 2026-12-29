@@ -1,0 +1,26 @@
+{
+  "font": "Besley[wght].ttf",
+  "text": "fjd",
+  "weight": 800.0,
+  "cap_height_px": 100.0,
+  "x_height_px": 69.33333333333333,
+  "em_px": 133.33333333333334,
+  "width_px": 197.79086100260417,
+  "tracking_em": 0.0,
+  "adjustments_em_thousandths": {},
+  "advances_px": [
+    58.86666666666667,
+    49.46666666666667,
+    94.66666666666667
+  ],
+  "centring": null,
+  "shifts_px": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "view_w": 197.79086100260417,
+  "view_h": 210.0,
+  "pad": 0.0,
+  "baseline_y_px": 153.33333333333334
+}

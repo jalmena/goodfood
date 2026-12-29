@@ -1,0 +1,15 @@
+# Dependencies and build output
+node_modules/
+dist/
+.venv/
+__pycache__/
+
+# Hallmark's render-tier screenshots and cached pre-flight. Its log at the root (.hallmark/log.json) is kept.
+/.hallmark/shots/
+/.hallmark/preflight.json
+/brand/**/.hallmark/
+
+# Local data and secrets
+data/
+.env
+.env.*

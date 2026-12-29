@@ -1,0 +1,23 @@
+/* goodfood design tokens. The source of truth of the identity: every colour and every face in the app goes
+   through one of these. Dark only, by decision: aubergine ground, egg white, yolk. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem; --text-figure: 5rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Aubergine: the ground and its two steps up. */
+  --color-paper: oklch(27% 0.075 335); --color-paper-2: oklch(32% 0.082 335); --color-paper-3: oklch(38% 0.088 335);
+  /* Egg white: the ink. */
+  --color-ink: oklch(96.5% 0.015 92); --color-ink-2: oklch(90% 0.02 92); --color-muted: oklch(80% 0.035 335);
+  --color-rule: oklch(44% 0.07 335);
+  /* Yolk: the one accent. */
+  --color-accent: oklch(83% 0.168 86); --color-accent-ink: oklch(26% 0.06 335); --color-focus: oklch(86% 0.17 90);
+  --color-error: oklch(74% 0.16 28); --color-success: oklch(80% 0.13 150);
+
+  --font-display: "Besley", ui-serif, Georgia, serif;
+  --font-body: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
+  --tracking-display: -0.02em;
+  --radius-card: 6px; --radius-pill: 999px; --radius-screen: 28px; --rule-hair: 1px; --shadow-card: none;
+}

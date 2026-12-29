@@ -1,0 +1,16 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom · idea: "la g de Besley es una cara y el gancho de la f le hace de tupé; la oreja de la g es la barra de la f" · vibe: "Besley, huevo, berenjena, tupé"
+ * paper: oklch(21% 0.008 80) · accent: oklch(83% 0.168 86) · display: Besley · body: Albert Sans
+ * nav: none, one scrolling board · signature: the g with a quiff, six ways of joining g and f · states: full
+ * axes: dark/slab-serif/warm · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the board keeps the table and tokens of round 2 on purpose so the rounds compare like for like */
+@import url("../ronda-2/r2.css");
+
+/* Round 3 is dark only: one panel per candidate. */
+.cand.is-single { grid-template-columns: minmax(0, 1fr); }
+.cand.is-single .panel { min-height: 240px; border-radius: var(--radius-card); }
+.cand.is-single .panel .logo { max-width: 360px; max-height: 150px; }
+.panel-icon { display: flex; align-items: flex-end; gap: var(--space-xs); }
+
+/* The big figure, in yolk. */
+.range-figure { color: var(--color-accent); }
+.range.has-figure .eggs { padding-block: var(--space-2xs); }
