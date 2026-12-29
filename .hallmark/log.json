@@ -1,6 +1,22 @@
 [
  {
   "scope": "app",
+  "shape": "app screens",
+  "theme": "custom (design.md)",
+  "idea": "the pantry is read like the menu: a shelf per food, the yolk for how much there is; the kitchen is walked through by taps; a dish reads as the cook says it",
+  "axes": "dark/slab-serif/warm",
+  "nav": "four text tabs at the foot of the screen",
+  "signature": "the egg, whose yolk grows with how much there is",
+  "entry": "frontend/src/Despensa.tsx",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "goodfood slice 1: the pantry, the walk through the kitchen and the dish page",
+  "date": "2026-12-29",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
   "shape": "app screen",
   "theme": "custom (design.md)",
   "idea": "la carta de casa: a printed menu whose price column is minutes, an egg per dish",

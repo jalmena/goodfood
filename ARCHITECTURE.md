@@ -46,9 +46,11 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | Slice | Contents | State |
 | --- | --- | --- |
 | 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
-| 1 | Foods, recipes, beliefs and a real carta | In progress: built behind the API (the event log, the catalogue, beliefs, the pantry, twelve recipes and the carta worked out from them); the pantry and dish screens are next |
+| 1 | Foods, recipes, beliefs and a real carta | Done: the pantry and its walk through the kitchen, twelve recipes, the dish page, and the carta worked out from them |
 | 2 | The shopping list, and ticking it | Planned |
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Planned |
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
+
+Described above and not built yet: the local account, diners with their own profiles (the guest is still named in a setting), and the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`.

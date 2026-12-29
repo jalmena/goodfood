@@ -9,7 +9,7 @@ name: goodfood
 
 services:
   goodfood:
-    image: ghcr.io/jalmena/goodfood:0.1.0
+    image: ghcr.io/jalmena/goodfood:0.2.0
     container_name: goodfood
     restart: unless-stopped
     ports:
@@ -26,6 +26,11 @@ services:
       # Hostnames the server should answer to (comma-separated). Private addresses, localhost and .local
       # names are always accepted; any other name is refused unless listed, which blocks DNS rebinding.
       # GOODFOOD_ALLOWED_HOSTS: "goodfood.example.home"
+      # What the kitchen has (comma-separated): hob, blender, microwave, forced-air, crisp, grill, steamer.
+      # A dish that needs anything else stays off the carta. Left out, the kitchen is taken to have all of it.
+      # GOODFOOD_KITCHEN: "hob, blender, microwave"
+      # The name of the habitual guest, shown on the switch that makes the carta vegetarian for two.
+      # GOODFOOD_SAMPLE_GUEST: "Ana"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
       interval: 30s
@@ -70,7 +75,7 @@ x-casaos:
   category: Home
   # Served by GitHub, not by goodfood, so the card keeps its picture when the app is down.
   icon: https://raw.githubusercontent.com/jalmena/goodfood/main/brand/logo/favicon.svg
-  version: "0.1.0"
+  version: "0.2.0"
   title:
     en_us: goodfood
   tagline:
