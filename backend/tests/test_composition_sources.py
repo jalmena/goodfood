@@ -18,13 +18,22 @@ CIQUAL = Path(__file__).resolve().parents[1] / "sources" / "ciqual" / "ciqual-20
 
 @pytest.fixture(scope="module")
 def table() -> dict[int, dict[str, str]]:
+    # The workbook lists wheat bran twice, the second time under another subgroup and with no values: the
+    # row that says something is the one kept.
+    foods: dict[int, dict[str, str]] = {}
     with CIQUAL.open(encoding="utf-8") as lines:
-        return {int(row["code"]): row for row in csv.DictReader(lines)}
+        for row in csv.DictReader(lines):
+            if int(row["code"]) not in foods or row["protein"]:
+                foods[int(row["code"])] = row
+    return foods
 
 
 def test_the_extract_is_the_whole_table(table: dict[int, dict[str, str]]) -> None:
-    assert len(table) == 3186
+    with CIQUAL.open(encoding="utf-8") as lines:
+        assert sum(1 for _ in lines) == 3187  # a header, and the 3186 rows of the workbook
+    assert len(table) == 3185  # which are the 3185 foods its documentation speaks of
     assert table[22000]["name"] == "Egg, raw" and table[22000]["protein"] == "12,7"
+    assert table[9621]["protein"] == "15,4"
     # Values are kept as the table writes them: a hyphen is a value nobody knows, and is not a zero.
     assert any(row["protein"] == "-" for row in table.values())
 
