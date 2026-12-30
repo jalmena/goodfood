@@ -1,0 +1,80 @@
+name = "Curri de garbanzos con arroz basmati"
+family = "indian"
+serves = 2
+hands_on = 10
+total = 25
+needs = ["hob"]
+technique = "Lavar el arroz basmati. Remuévelo en un cuenco con agua fría y cámbiala dos o tres veces, hasta que salga casi clara: sin el almidón de fuera el grano queda suelto, y con el cazo tapado y el fuego al mínimo se hace solo."
+
+[[ingredients]]
+food = "chickpeas"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridos y enjuagados"
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "picada fina"
+
+[[ingredients]]
+food = "fried-tomato"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "cooking-cream"
+amount = 100
+unit = "ml"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "curry-powder"
+text = "1 cucharada de curri en polvo"
+role = "seasoning"
+
+[[ingredients]]
+food = "cumin"
+text = "media cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "lemon"
+amount = 0.5
+unit = "piece"
+optional = true
+cut = "en zumo"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Lava el arroz y ponlo en un cazo con el doble de su peso en agua y sal. Cuando hierva, tapa, baja el fuego al mínimo y cuece 10 minutos. Apaga y déjalo tapado hasta servir."
+
+[[steps]]
+text = "Mientras, pocha la cebolla en el aceite a fuego medio, 6 minutos. Añade el ajo, el curri y el comino y remueve un minuto, hasta que huela a tostado."
+
+[[steps]]
+text = "Echa el tomate frito, los garbanzos y agua hasta casi cubrirlos. Cuece 8 minutos a fuego medio, hasta que la salsa espese."
+
+[[steps]]
+text = "Baja el fuego, añade la nata y deja 2 minutos sin que hierva fuerte. Prueba de sal, exprime el limón si tienes y sirve con el arroz."

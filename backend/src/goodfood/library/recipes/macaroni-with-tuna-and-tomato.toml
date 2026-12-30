@@ -1,0 +1,75 @@
+name = "Macarrones con atún y tomate"
+family = "spanish"
+serves = 2
+hands_on = 10
+total = 20
+needs = ["hob"]
+technique = "El agua de cocer la pasta lleva almidón y sirve para ligar la salsa. Guarda medio vaso antes de escurrir y añade un chorro a la sartén: el tomate se agarra a los macarrones en vez de quedarse en el fondo del plato."
+
+[[ingredients]]
+food = "macaroni"
+amount = 200
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "canned-tuna"
+amount = 2
+unit = "piece"
+role = "main"
+cut = "escurrido"
+
+[[ingredients]]
+food = "fried-tomato"
+amount = 200
+unit = "g"
+
+[[ingredients]]
+food = "onion"
+amount = 0.5
+unit = "piece"
+cut = "picada fina"
+
+[[ingredients]]
+food = "oregano"
+text = "1 cucharadita de orégano"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Pon a hervir agua abundante con sal y cuece los macarrones un minuto menos de lo que diga el paquete."
+
+[[steps]]
+text = "Mientras, pocha la cebolla en el aceite a fuego medio, unos 6 minutos, hasta que esté blanda y transparente."
+
+[[steps]]
+text = "Añade el tomate frito y el orégano y deja que hierva suave 3 minutos. Aparta del fuego e incorpora el atún en trozos grandes, sin deshacerlo."
+
+[[steps]]
+text = "Guarda medio vaso del agua de cocción y escurre la pasta. Échala a la sartén con un chorro de esa agua y remueve un minuto a fuego medio. Está cuando la salsa brilla y envuelve los macarrones sin dejar líquido suelto."
+
+[vegetarian]
+name = "Macarrones con garbanzos y tomate"
+
+[[vegetarian.swaps]]
+out = "canned-tuna"
+into = [{ food = "chickpeas", amount = 200, unit = "g", role = "main", cut = "escurridos y enjuagados" }]
+
+[[vegetarian.steps]]
+text = "Pon a hervir agua abundante con sal y cuece los macarrones un minuto menos de lo que diga el paquete."
+
+[[vegetarian.steps]]
+text = "Mientras, pocha la cebolla en el aceite a fuego medio, unos 6 minutos, hasta que esté blanda y transparente."
+
+[[vegetarian.steps]]
+text = "Añade el tomate frito, el orégano y los garbanzos, y deja que hierva suave 5 minutos. Aplasta unos pocos garbanzos contra la sartén para que espesen la salsa."
+
+[[vegetarian.steps]]
+text = "Guarda medio vaso del agua de cocción y escurre la pasta. Échala a la sartén con un chorro de esa agua y remueve un minuto a fuego medio. Está cuando la salsa brilla y envuelve los macarrones sin dejar líquido suelto."

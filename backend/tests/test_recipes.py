@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -203,6 +204,15 @@ def test_the_library_that_ships_is_right(foods: Catalogue) -> None:
         assert recipe.technique is None or len(recipe.technique) < 400, recipe.id
         for version in recipe.versions():
             assert needed(version, recipe.serves, recipe.serves, foods), recipe.id
+
+
+def test_a_step_names_no_amount_that_changes_with_the_portions(foods: Catalogue) -> None:
+    # The page scales the list of ingredients and leaves the steps as written: a step that said "300 ml de agua"
+    # would drown the rice of somebody cooking for one. Amounts live in the list; a step gives a proportion.
+    for recipe in load_library(foods):
+        for version in recipe.versions():
+            for step in version.steps:
+                assert not re.search(r"\d\s?(ml|g|kg|l)\b", step.text), (recipe.id, step.text)
 
 
 def test_a_breakfast_belongs_to_no_cuisine_in_particular(foods: Catalogue) -> None:
