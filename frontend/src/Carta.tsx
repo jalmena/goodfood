@@ -64,7 +64,10 @@ function Session() {
 
   return (
     <p className="note quiet">
-      {es.account.signedInAs(account.name)}{" "}
+      <Link className="quiet-link" to="/ajustes">
+        {es.settings.link}
+      </Link>
+      . {es.account.signedInAs(account.name)}{" "}
       <button type="button" className="quiet-button is-muted" onClick={() => void leave()}>
         {es.account.signOut}
       </button>

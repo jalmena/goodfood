@@ -255,6 +255,9 @@ export function Despensa() {
               <Link className="button is-quiet" to="/despensa/repaso">
                 {p.reviewAgain}
               </Link>
+              <Link className="button is-quiet" to="/ajustes">
+                {es.settings.fromPantry}
+              </Link>
             </p>
           )}
         </>

@@ -24,6 +24,7 @@ The inventory is a belief, not a ledger.
 - An append-only **event log** records what happened: bought, cooked, answered in a review, corrected.
 - **Beliefs** are derived from it: for each food, where it is, roughly how much, how sure goodfood is, and until when it should be good. Confidence falls with time and rises with evidence.
 - Because beliefs are derived, goodfood can always say why it thinks something is at home, and a wrong event can be undone without repair work.
+- The catalogue of foods ships as a file and is never edited by use. What is a household's own, such as keeping onions in the fridge, is a small table laid over it when a request comes in. A food the catalogue splits into finer ones is retired, not removed, so what a kitchen holds of it stays.
 
 Receipts arrive as files in `inbox/`, which the home shares on its network so the scanner can write there. Each one is read with RapidOCR (ONNX Runtime), parsed with rules written for the chain and checked against its total, then matched to foods with a table of aliases that learns from every correction. The result is a draft purchase the owner confirms on one screen.
 
