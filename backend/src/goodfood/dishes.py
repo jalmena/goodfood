@@ -5,9 +5,9 @@ thing can be taken back at once.
 """
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -49,7 +49,10 @@ class Page(BaseModel):
     #: Whether this is a dish without meat or fish, and what its other version is called, when it has one.
     vegetarian: bool
     other: str | None = None
+    #: The meals it is scaled to: one for each of those who eat, each at their own size.
     portions: float
+    #: What that comes to when somebody does not eat a plain portion: "Cuento para ti ración y media".
+    sized: str | None = None
     hands_on_min: int
     total_min: int
     needs: list[str]
@@ -69,10 +72,16 @@ def page(
     portions: float | None = None,
     cooked_here: bool = False,
     stand_ins: StandIns | None = None,
+    avoid: Collection[str] = (),
+    meals: float | None = None,
+    sized: str | None = None,
 ) -> Page:
     """The dish for that many portions (the ones it is written for, unless told), in the version asked for.
 
-    An ingredient that is missing while something at home can stand in for it says what to use and how.
+    An ingredient that is missing while something at home can stand in for it says what to use and how;
+    nothing that those who eat the dish avoid is proposed. `portions` is in the portions the recipe is
+    written for. `meals` is what the page calls them, when the diners do not all eat a plain portion, and
+    `sized` says so in words.
     """
     version = recipe.version(vegetarian)
     portions = portions or recipe.serves
@@ -87,7 +96,7 @@ def page(
         instead = None
         if not food.staple:
             scaled = wanted * scale if wanted is not None else None
-            found = cover(ingredient, food, scaled, catalogue, amounts, stand_ins, spoken_for)
+            found = cover(ingredient, food, scaled, catalogue, amounts, stand_ins, spoken_for, avoid)
             if found.own >= COVERED:
                 have = "all"
             elif found.whole and found.taken:
@@ -112,7 +121,8 @@ def page(
         name=version.name,
         vegetarian=all(catalogue[ingredient.food].suits("vegetarian") for ingredient in version.ingredients),
         other=others[0].name if others else None,
-        portions=portions,
+        portions=meals if meals is not None else portions,
+        sized=sized,
         hands_on_min=version.hands_on,
         total_min=version.total,
         needs=[words.EQUIPMENT[name] for name in recipe.needs],
@@ -135,8 +145,13 @@ def cook(
     vegetarian: bool = False,
     portions: float | None = None,
     stand_ins: StandIns | None = None,
+    avoid: Collection[str] = (),
+    table: Mapping[str, Any] | None = None,
 ) -> uuid.UUID:
     """Record that the dish was cooked, and what it took from the pantry. One group, taken back as one.
+
+    `portions` is in the portions the recipe is written for. `table` is who it was cooked for, kept with the
+    dish so that the week can tell what the owner ate from what a guest did.
 
     An optional ingredient counts as used only if it was at home: goodfood cannot know, and guesses yes. The
     same guess is made about a stand-in: where the food a dish asks for was short and something at home could
@@ -151,7 +166,7 @@ def cook(
         at=now,
         recipe_id=recipe.id,
         portions=portions,
-        detail={"vegetarian": version.vegetarian, "name": version.name},
+        detail={"vegetarian": version.vegetarian, "name": version.name, **(table or {})},
     )
     amounts = {food_id: belief.amount for food_id, belief in beliefs.items()}
     spoken_for = needed(version, portions, recipe.serves, catalogue)
@@ -175,7 +190,7 @@ def cook(
         wanted = spoken_for.get(food.id) if ingredient.amount is not None else None
         if wanted is None or (ingredient.optional and amounts.get(food.id, 0) <= 0):
             continue
-        found = cover(ingredient, food, wanted, catalogue, amounts, stand_ins, spoken_for)
+        found = cover(ingredient, food, wanted, catalogue, amounts, stand_ins, spoken_for, avoid)
         if not found.taken:
             used(food.id, wanted)
             continue

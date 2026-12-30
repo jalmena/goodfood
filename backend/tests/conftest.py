@@ -1,8 +1,10 @@
 """Fixtures. Every test gets its own data directory, and so its own database."""
 
-from collections.abc import Callable, Iterator
-from datetime import datetime
+import uuid
+from collections.abc import Callable, Iterator, Mapping
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from argon2 import PasswordHasher
@@ -11,15 +13,49 @@ from sqlalchemy.orm import Session
 
 from goodfood import account
 from goodfood.app import create_app
+from goodfood.beliefs import Belief
+from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
 from goodfood.db.engine import make_engine, make_session_factory
 from goodfood.db.migrate import upgrade_to_head
 from goodfood.db.types import utcnow
+from goodfood.diners import Diner
 
 MakeClient = Callable[..., TestClient]
 
 #: The owner every test kitchen has, unless a test asks for one nobody has claimed.
 OWNER = {"name": "Ana", "password": "una contraseña larga"}
+#: The same home as the carta sees it: an owner who eats everything and a guest who eats no meat or fish.
+HOST = Diner(id=uuid.UUID(int=1), kind="owner", name="Luz")
+GUEST = Diner(id=uuid.UUID(int=2), kind="guest", name="Ana", diet="vegetarian")
+
+
+def believed(foods: Catalogue, stock: Mapping[str, Any], today: date) -> dict[str, Belief]:
+    """Beliefs for food somebody has seen at home.
+
+    A food maps to its amount, or to (amount, days left), or to (amount, days left, days since it came).
+    Without days left, a food has its whole shelf life ahead of it.
+    """
+    beliefs = {}
+    for food_id, said in stock.items():
+        food = foods[food_id]
+        if isinstance(said, tuple):
+            amount, left = float(said[0]), said[1]
+            since = said[2] if len(said) > 2 else None
+        else:
+            amount, left, since = float(said), food.keeps, None
+        beliefs[food_id] = Belief(
+            food_id=food_id,
+            amount=amount,
+            level="plenty",
+            confidence=1.0,
+            place=food.place,
+            until=today + timedelta(days=left) if left is not None else None,
+            days_left=left,
+            since=today - timedelta(days=since) if since is not None else None,
+            standing="seen",
+        )
+    return beliefs
 
 
 @pytest.fixture(autouse=True)

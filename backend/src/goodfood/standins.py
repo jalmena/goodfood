@@ -12,7 +12,7 @@ ingredient the recipe marks as exact takes none.
 """
 
 import tomllib
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
@@ -190,12 +190,14 @@ def cover(
     at_home: Mapping[str, float],
     stand_ins: StandIns | None,
     spoken_for: Mapping[str, float] | None = None,
+    avoid: Collection[str] = (),
 ) -> Cover:
     """How much of what a dish wants of one ingredient the home covers, with the food itself and with stand-ins.
 
     `wanted` is in the food's own unit, and empty when the dish does not measure it: then having any is having
     enough. `at_home` is how much there is of each food. `spoken_for` is what the same dish takes of each food
-    as an ingredient in its own right, which is not there to stand in for anything else.
+    as an ingredient in its own right, which is not there to stand in for anything else. `avoid` is what those
+    who will eat the dish cannot or will not eat: none of it stands in for anything.
     """
     own = _share(at_home.get(food.id, 0.0), wanted)
     if own >= COVERED or stand_ins is None:
@@ -208,7 +210,7 @@ def cover(
     for one in allowed(ingredient, stand_ins):
         use = catalogue.get(one.use)
         spare = at_home.get(one.use, 0.0) - spoken_for.get(one.use, 0.0) if use is not None else 0.0
-        if use is None or spare <= 0:
+        if use is None or spare <= 0 or one.use in avoid:
             continue
         if wanted is None or weight <= 0:
             return Cover(own=own, share=1.0, taken=(Taken(one, use, None),))

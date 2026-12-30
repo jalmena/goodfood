@@ -12,7 +12,7 @@ what they ticked while shopping, which is a purchase in the event log like any o
 import math
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, tzinfo
 from typing import Literal
@@ -23,9 +23,21 @@ from sqlalchemy.orm import Session
 
 from goodfood import events, pantry, words
 from goodfood.beliefs import LOW_UP_TO, Belief, derive
-from goodfood.carta import COMPLETE, FRESH_DAYS, JUST_COOKED, MOST, PER_FAMILY, Weighed, autonomy, mains, weigh
+from goodfood.carta import (
+    COMPLETE,
+    FRESH_DAYS,
+    JUST_COOKED,
+    MEALS_A_DAY,
+    MOST,
+    PER_FAMILY,
+    Weighed,
+    days_for,
+    mains,
+    weigh,
+)
 from goodfood.catalogue import Catalogue, Food, alphabetical
 from goodfood.db.models import Event, ShoppingItem, ShoppingRefusal
+from goodfood.diners import Diner, at_table, version_for
 from goodfood.ids import uuid7
 from goodfood.recipes import Library, Recipe, in_its_unit, needed
 from goodfood.standins import StandIns, cover
@@ -137,9 +149,14 @@ class _Asked:
 
 
 def _asked(
-    planned: Sequence[Weighed], catalogue: Catalogue, beliefs: Mapping[str, Belief], stand_ins: StandIns | None
+    planned: Sequence[Weighed],
+    catalogue: Catalogue,
+    beliefs: Mapping[str, Belief],
+    stand_ins: StandIns | None,
+    portions: float,
+    avoid: Collection[str],
 ) -> dict[str, _Asked]:
-    """What the planned dishes lack, food by food, each cooked whole as it is written.
+    """What the planned dishes lack, food by food, each cooked for a day of the owner's meals.
 
     The dishes are cooked one after another from what is at home, so the same tin is not counted for two of
     them, and a food at home that can stand in for one a dish asks for is used before anything is bought.
@@ -151,13 +168,15 @@ def _asked(
     stock = {food_id: belief.amount for food_id, belief in beliefs.items()}
     asked: dict[str, _Asked] = {}
     for one in planned:
-        spoken_for = needed(one.version, one.recipe.serves, one.recipe.serves, catalogue)
+        scale = portions / one.recipe.serves
+        spoken_for = needed(one.version, portions, one.recipe.serves, catalogue)
         for ingredient in one.version.ingredients:
             food = catalogue[ingredient.food]
             if ingredient.optional or food.staple:
                 continue
-            wanted = in_its_unit(ingredient, food)
-            found = cover(ingredient, food, wanted, catalogue, stock, stand_ins, spoken_for)
+            written = in_its_unit(ingredient, food)
+            wanted = written * scale if written is not None else None
+            found = cover(ingredient, food, wanted, catalogue, stock, stand_ins, spoken_for, avoid)
             stock[food.id] = max(0.0, stock.get(food.id, 0.0) - (wanted or 0) * found.own)
             for taken in found.taken:
                 stock[taken.food.id] = max(0.0, stock.get(taken.food.id, 0.0) - (taken.amount or 0))
@@ -206,10 +225,15 @@ def plan(
     turned_down: frozenset[str] = frozenset(),
     stand_ins: StandIns | None = None,
     horizon: int = HORIZON,
+    portions: float = MEALS_A_DAY,
+    vegetarian: Collection[str] = (),
+    avoid: Collection[str] = (),
 ) -> list[Weighed]:
     """The dishes worth shopping for: as many as bring the carta up to what a trip is made for.
 
-    Each one is a day of carta, since it is bought whole and feeds two meals. While the home is short of fresh
+    Each one is a day of carta: it is bought for `portions`, which is a day of the owner's meals in the
+    portions a recipe is written for. `vegetarian` names the dishes the owner eats in their vegetarian
+    version, and `avoid` is what the owner does not eat. While the home is short of fresh
     days, dishes cooked with fresh food go first. After that the plan is varied the way the carta is: no more
     than a couple of one cuisine, and a dish built on something the home cannot already cook before another
     one on the same chickpeas.
@@ -217,7 +241,10 @@ def plan(
     fresh = fresh_days_wanted(horizon)
     wanted = min(MOST, max(horizon - days, fresh - fresh_days, 0))
     weighed = [
-        weigh(recipe, False, recipe.serves, catalogue, beliefs, today.month, stand_ins=stand_ins) for recipe in dishes
+        weigh(
+            recipe, recipe.id in vegetarian, portions, catalogue, beliefs, today.month, stand_ins=stand_ins, avoid=avoid
+        )
+        for recipe in dishes
     ]
     built_on: Counter[str] = Counter()
     for one in weighed:
@@ -365,23 +392,33 @@ def look(
     now: datetime,
     zone: tzinfo,
     *,
-    guest: str,
+    diners: Sequence[Diner],
     kitchen: frozenset[str] | None = None,
     stand_ins: StandIns | None = None,
     horizon: int = HORIZON,
 ) -> ShoppingList:
-    """The shopping list as it stands now. `horizon` is how many days of carta the household shops for."""
+    """The shopping list as it stands now.
+
+    It is made for the owner: the dishes they can eat, in a day of their own meals each. `diners` is everybody
+    who eats at this home, and `horizon` is how many days of carta the household shops for.
+    """
     today = now.astimezone(zone).date()
     log = events.live(db)
     beliefs = derive(log, catalogue, now, zone)
     cooked = {
         event.recipe_id: event.at.astimezone(zone).date() for event in log if event.kind == "cooked" and event.recipe_id
     }
-    dishes = [
+    owner = at_table(diners, ()).owner
+    avoid = at_table([owner], ()).avoid(catalogue)
+    every_dish = [
         recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
     ]
+    theirs = {recipe.id: flag for recipe in every_dish if (flag := version_for(recipe, avoid)) is not None}
+    dishes = [recipe for recipe in every_dish if recipe.id in theirs]
+    without_meat = [recipe_id for recipe_id, flag in theirs.items() if flag]
+    a_day = MEALS_A_DAY * owner.appetite
     pantry_known = any(belief.standing != "assumed" for belief in beliefs.values())
-    days, fresh_days, _ = autonomy(dishes, catalogue, beliefs, stand_ins)
+    days, fresh_days, _ = days_for(owner, dishes, catalogue, beliefs, stand_ins)
     no_foods, no_dishes = _refused(db, log, now)
 
     planned: list[Weighed] = []
@@ -398,16 +435,21 @@ def look(
             turned_down=no_dishes,
             stand_ins=stand_ins,
             horizon=horizon,
+            portions=a_day,
+            vegetarian=without_meat,
+            avoid=avoid,
         )
-        for food_id, asked in _asked(planned, catalogue, beliefs, stand_ins).items():
+        for food_id, asked in _asked(planned, catalogue, beliefs, stand_ins, a_day, avoid).items():
             if food_id not in no_foods:
                 lines[food_id] = _line(asked.food, to_bring(asked.food, asked.short), "dish", dishes=asked.dishes)
         for food, reason in _running_out(catalogue, beliefs):
             if food.id not in lines and food.id not in no_foods:
                 lines[food.id] = _line(food, food.pack, "restock", reason=reason)
+        # A jar is kept for a guest who eats no meat or fish, when the home has one: they come without notice.
+        guest = next((one.name for one in diners if one.kind == "guest" and one.diet in ("vegan", "vegetarian")), None)
         coming = {line.key: line.amount or 0 for line in lines.values()}
-        spare = _for_the_guest(library, catalogue, beliefs, coming)
-        if spare is not None and spare.id not in lines and spare.id not in no_foods:
+        spare = _for_the_guest(library, catalogue, beliefs, coming) if guest else None
+        if guest and spare is not None and spare.id not in lines and spare.id not in no_foods:
             lines[spare.id] = _line(spare, spare.pack, "guest", reason=words.for_the_guest(guest))
 
     # What the owner wrote down goes on whatever goodfood thinks, and their word is the one that stands.
@@ -440,7 +482,7 @@ def look(
         lines[food_id] = ticked.model_copy(update={"bought": True, "item_id": before.item_id if before else None})
 
     ordered = sorted(lines.values(), key=lambda line: (SHOPS.index(line.shop), alphabetical(line.name)))
-    days_after = autonomy(dishes, catalogue, _after(beliefs, ordered, today), stand_ins)[0]
+    days_after = days_for(owner, dishes, catalogue, _after(beliefs, ordered, today), stand_ins)[0]
     worth = pantry_known and any(not line.bought for line in ordered) and (days <= RUNNING_LOW or fresh_days == 0)
     if days <= RUNNING_LOW:
         says, call = words.time_to_shop(days), words.TIME_TO_SHOP

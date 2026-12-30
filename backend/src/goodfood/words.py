@@ -85,6 +85,17 @@ def use_instead(use: Food, amount: float | None, says: str, *, some_is_there: bo
     return f"{'Completa con' if some_is_there else 'Usa'} {what}. {says}"
 
 
+#: How much somebody eats, said as a cook would: against the portion a recipe is written for.
+SIZES = {0.75: "tres cuartos de ración", 1.25: "ración y cuarto", 1.5: "ración y media", 2.0: "ración doble"}
+
+
+def sized(owner: float, guests: list[tuple[str, float]]) -> str | None:
+    """What a dish was scaled to when somebody does not eat a plain portion: "Cuento para ti ración y media"."""
+    parts = [f"para ti {SIZES[owner]}"] if owner in SIZES else []
+    parts += [f"para {name} {SIZES[size]}" for name, size in guests if size in SIZES]
+    return f"Cuento {_and(parts)}" if parts else None
+
+
 NEW = "Nueva para ti"
 KNOWN = "Ya la conoces"
 FROM_THE_PANTRY = "Sale de la despensa"

@@ -10,8 +10,9 @@ days steps back. The carta never fills up with one cuisine, and it always keeps 
 vegetarian with what is at home, because the guest comes without notice.
 """
 
+import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
@@ -21,6 +22,7 @@ from pydantic import BaseModel
 from goodfood import words
 from goodfood.beliefs import Belief
 from goodfood.catalogue import Catalogue, Food
+from goodfood.diners import Diner, at_table, version_for
 from goodfood.pantry import hurry
 from goodfood.recipes import Ingredient, Library, Recipe, Version, diet_of, in_its_unit, needed
 from goodfood.standins import StandIns, Taken, cover
@@ -76,16 +78,30 @@ class Dish(BaseModel):
     guest_ready: bool = False
 
 
+class Seat(BaseModel):
+    """A guest who comes often, and whether they eat today."""
+
+    id: uuid.UUID
+    name: str
+    eats: bool
+
+
 class Carta(BaseModel):
     day: date
     #: Days of good eating the home holds, and how they split.
     days: int
     fresh_days: int
     pantry_days: int
-    guest: str
-    guest_eats: bool
-    #: The portions each dish was weighed for: what the household cooks at a time, and one more with the guest.
-    portions: int = 1
+    #: The guests who come often, and who of them eats today.
+    diners: list[Seat] = []
+    #: The first of them by name and whether anybody eats with the owner: what the carta showed when a home
+    #: had one guest. Kept for a page loaded before diners had profiles.
+    guest: str = ""
+    guest_eats: bool = False
+    #: The meals each dish was weighed for (the owner's, and one for each guest who eats), and what they
+    #: come to in the portions a recipe is written for.
+    meals: int = 1
+    portions: float = 1
     season: list[str]
     dishes: list[Dish]
     #: Kept for the screen built on the hand-written sample. The carta is no longer one.
@@ -147,11 +163,13 @@ def _at_home(
     catalogue: Catalogue,
     beliefs: Mapping[str, Belief],
     stand_ins: StandIns | None = None,
+    avoid: Collection[str] = (),
 ) -> _Home:
     """How much of a dish is at home for that many portions.
 
     An ingredient is at home when the food itself is, or when something that can stand in for it in this
-    recipe is. What the dish uses as an ingredient in its own right does not also stand in for another.
+    recipe is. What the dish uses as an ingredient in its own right does not also stand in for another, and
+    nothing that those who eat it avoid stands in for anything.
     """
     amounts = {food_id: belief.amount for food_id, belief in beliefs.items()}
     spoken_for = needed(version, portions, serves, catalogue)
@@ -161,7 +179,7 @@ def _at_home(
     stood_in: list[tuple[Food, Taken]] = []
     for ingredient, food in counted(version, catalogue):
         wanted = (in_its_unit(ingredient, food) or 0) * portions / serves
-        found = cover(ingredient, food, wanted, catalogue, amounts, stand_ins, spoken_for)
+        found = cover(ingredient, food, wanted, catalogue, amounts, stand_ins, spoken_for, avoid)
         weighs = MAIN_WEIGHS if ingredient.role == "main" else 1
         weight += weighs
         covered += weighs * found.share
@@ -192,17 +210,27 @@ def weigh(
     beliefs: Mapping[str, Belief],
     month: int,
     *,
-    with_the_guest: float = WITH_THE_GUEST,
     stand_ins: StandIns | None = None,
+    avoid: Collection[str] = (),
+    if_guests: tuple[bool, float, Collection[str]] | None = None,
 ) -> Weighed:
-    """Weigh a dish for that many portions. `with_the_guest` is how many it would take if the guest turned up."""
+    """Weigh a dish for that many portions, in the version asked for.
+
+    `avoid` is what those who eat it cannot or will not eat. `if_guests` describes the table should every
+    guest turn up: the version all of them can eat, the portions it would take and what they avoid. A dish
+    that could be cooked for that table with what is at home is ready for the guests.
+    """
     version = recipe.version(vegetarian)
-    home = _at_home(version, recipe.serves, portions, catalogue, beliefs, stand_ins)
+    home = _at_home(version, recipe.serves, portions, catalogue, beliefs, stand_ins, avoid)
     hurried = [(food, belief) for food, belief in home.there if hurry(food, belief)]
     urgent = min(hurried, key=lambda pair: pair[1].days_left or 0) if hurried else None
     in_season = [pair for pair in counted(version, catalogue) if pair[1].in_season(month)]
     seasonal = max(in_season, key=lambda pair: (pair[0].role == "main", _grams(*pair)))[1] if in_season else None
-    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, with_the_guest, catalogue, beliefs, stand_ins)
+    guest_ready = False
+    if if_guests is not None:
+        theirs, many, they_avoid = if_guests
+        with_them = _at_home(recipe.version(theirs), recipe.serves, many, catalogue, beliefs, stand_ins, they_avoid)
+        guest_ready = with_them.have >= COMPLETE
     return Weighed(
         recipe,
         version,
@@ -210,7 +238,7 @@ def weigh(
         home.lacking,
         urgent,
         seasonal,
-        for_two.have >= COMPLETE,
+        guest_ready,
         home.lacks_a_main,
         stood_in=home.stood_in,
     )
@@ -231,7 +259,8 @@ def _score(weighed: Weighed, cooked: Mapping[str, date], today: date) -> float:
     return score
 
 
-def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str) -> Dish:
+def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str | None) -> Dish:
+    """The dish as the carta shows it. `guest` is a guest who does not eat meat or fish, if the home has one."""
     recipe, version = weighed.recipe, weighed.version
     kind: ReasonKind = "plain"
     # What changes the dish a little is worth saying; one pasta shape for another is not.
@@ -252,7 +281,7 @@ def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], to
         reason, kind = words.in_season(weighed.seasonal), "good"
     elif recipe.id not in cooked:
         reason, kind = words.NEW, "food"
-    elif recipe.vegetarian is not None and not version.vegetarian:
+    elif recipe.vegetarian is not None and not version.vegetarian and guest:
         swapped = [into.food for swap in recipe.vegetarian.swaps for into in swap.into if into.role == "main"]
         reason = words.if_the_guest_comes(catalogue[swapped[0]], guest) if swapped else words.KNOWN
     else:
@@ -320,15 +349,21 @@ def fresh_food(food: Food, belief: Belief) -> bool:
 
 
 def _takes(
-    recipe: Recipe, catalogue: Catalogue, stock: Mapping[str, float], stand_ins: StandIns | None
+    recipe: Recipe,
+    vegetarian: bool,
+    meal: float,
+    catalogue: Catalogue,
+    stock: Mapping[str, float],
+    stand_ins: StandIns | None,
+    avoid: Collection[str],
 ) -> dict[str, float]:
-    """What one portion of a dish takes from the stock, stand-ins included. Nothing, if it cannot be made whole."""
-    version = recipe.version()
-    spoken_for = needed(version, 1, recipe.serves, catalogue)
+    """What one meal of a dish takes from the stock, stand-ins included. Nothing, if it cannot be made whole."""
+    version = recipe.version(vegetarian)
+    spoken_for = needed(version, meal, recipe.serves, catalogue)
     takes: dict[str, float] = {}
     for ingredient, food in counted(version, catalogue):
-        wanted = (in_its_unit(ingredient, food) or 0) / recipe.serves
-        found = cover(ingredient, food, wanted, catalogue, stock, stand_ins, spoken_for)
+        wanted = (in_its_unit(ingredient, food) or 0) * meal / recipe.serves
+        found = cover(ingredient, food, wanted, catalogue, stock, stand_ins, spoken_for, avoid)
         if not found.whole:
             return {}
         if found.own > 0:
@@ -339,13 +374,23 @@ def _takes(
 
 
 def autonomy(
-    dishes: Sequence[Recipe], catalogue: Catalogue, beliefs: Mapping[str, Belief], stand_ins: StandIns | None = None
+    dishes: Sequence[Recipe],
+    catalogue: Catalogue,
+    beliefs: Mapping[str, Belief],
+    stand_ins: StandIns | None = None,
+    *,
+    meal: float = 1.0,
+    vegetarian: Collection[str] = (),
+    avoid: Collection[str] = (),
 ) -> tuple[int, int, int]:
     """How many days of meals the home holds: in all, counting on fresh food, and from the pantry and freezer.
 
-    Meals are cooked one portion at a time from what is believed to be there, what spoils first going first,
-    until nothing more can be made. No dish counts more than a couple of times, so a sack of lentils is not
-    a fortnight of good eating.
+    Meals are cooked one at a time from what is believed to be there, what spoils first going first, until
+    nothing more can be made. No dish counts more than a couple of times, so a sack of lentils is not a
+    fortnight of good eating.
+
+    `meal` is what one meal of the owner's comes to in the portions a recipe is written for. `vegetarian`
+    names the dishes the owner eats in their vegetarian version, and `avoid` is what the owner does not eat.
     """
     stock = {food_id: belief.amount for food_id, belief in beliefs.items() if belief.amount > 0}
     times: Counter[str] = Counter()
@@ -353,7 +398,8 @@ def autonomy(
     while fresh + pantry < MEALS_A_DAY * 14:
         possible = []
         for recipe in dishes:
-            takes = _takes(recipe, catalogue, stock, stand_ins) if times[recipe.id] < REPEATS else {}
+            again = times[recipe.id] < REPEATS
+            takes = _takes(recipe, recipe.id in vegetarian, meal, catalogue, stock, stand_ins, avoid) if again else {}
             if takes:
                 used = [(catalogue[food_id], beliefs[food_id]) for food_id in takes if food_id in beliefs]
                 last_days = [belief.days_left for _, belief in used if belief.days_left is not None]
@@ -371,46 +417,77 @@ def autonomy(
     return days, fresh_days, days - fresh_days
 
 
+def days_for(
+    owner: Diner,
+    dishes: Sequence[Recipe],
+    catalogue: Catalogue,
+    beliefs: Mapping[str, Belief],
+    stand_ins: StandIns | None = None,
+) -> tuple[int, int, int]:
+    """The days of carta the home holds for its owner: what they can eat, cooked at their own size of meal."""
+    avoid = at_table([owner], ()).avoid(catalogue)
+    theirs = {recipe.id: flag for recipe in dishes if (flag := version_for(recipe, avoid)) is not None}
+    return autonomy(
+        [recipe for recipe in dishes if recipe.id in theirs],
+        catalogue,
+        beliefs,
+        stand_ins,
+        meal=owner.appetite,
+        vegetarian=[recipe_id for recipe_id, flag in theirs.items() if flag],
+        avoid=avoid,
+    )
+
+
 def compose(
     *,
     library: Library,
     catalogue: Catalogue,
     beliefs: Mapping[str, Belief],
     today: date,
-    guest: str,
-    guest_eats: bool = False,
+    diners: Sequence[Diner],
+    eating: Collection[uuid.UUID] = (),
+    meals: int = 1,
     kitchen: frozenset[str] | None = None,
     cooked: Mapping[str, date] | None = None,
-    portions: int = 1,
     stand_ins: StandIns | None = None,
 ) -> Carta:
     """The carta for today.
 
+    `diners` is everybody who eats at this home, the owner among them, and `eating` names the guests who eat
+    today. Every dish comes in the version the whole table can eat, without what anybody at it avoids, and is
+    weighed for what the table eats: `meals` of the owner's, and one for each guest. A dish nobody at the
+    table could eat is left out.
+
     `kitchen` is the equipment the home has; a dish that needs anything else is left out. `cooked` is the last
-    day each recipe was made. `portions` is how many the household cooks at a time: a dish is weighed for
-    those, and when the guest eats every dish is vegetarian and is weighed for one more. `stand_ins` is what
-    can take the place of a food a recipe asks for.
+    day each recipe was made. `stand_ins` is what can take the place of a food a recipe asks for.
     """
     cooked = cooked or {}
-    dishes = [
+    table, everybody = at_table(diners, eating), at_table(diners)
+    avoid, they_avoid = table.avoid(catalogue), everybody.avoid(catalogue)
+    served = table.portions(table.seats(meals))
+    with_everybody = everybody.portions(everybody.seats(meals))
+    mains = [
         recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
     ]
+    suited = {recipe.id: (recipe, version) for recipe in mains if (version := version_for(recipe, avoid)) is not None}
     pantry_known = any(belief.standing != "assumed" for belief in beliefs.values())
-    with_the_guest = portions + 1
-    served = with_the_guest if guest_eats else portions
-    weighed = [
-        weigh(
-            recipe,
-            guest_eats,
-            served,
-            catalogue,
-            beliefs,
-            today.month,
-            with_the_guest=with_the_guest,
-            stand_ins=stand_ins,
+    weighed = []
+    for recipe, vegetarian in suited.values():
+        theirs = version_for(recipe, they_avoid) if everybody.guests else None
+        if_guests = (theirs, with_everybody, they_avoid) if theirs is not None else None
+        weighed.append(
+            weigh(
+                recipe,
+                vegetarian,
+                served,
+                catalogue,
+                beliefs,
+                today.month,
+                stand_ins=stand_ins,
+                avoid=avoid,
+                if_guests=if_guests,
+            )
         )
-        for recipe in dishes
-    ]
     for one in weighed:
         one.score = _score(one, cooked, today)
     ranked = sorted(weighed, key=lambda one: (-one.score, one.recipe.id))
@@ -426,19 +503,23 @@ def compose(
         key=lambda one: (not one.soon, one.urgent[1].days_left or 0 if one.soon and one.urgent else 0, -one.score)
     )
 
-    days, fresh_days, pantry_days = autonomy(dishes, catalogue, beliefs, stand_ins)
+    # The days the home holds are the owner's: what they can cook for themselves, at their own size of meal.
+    days, fresh_days, pantry_days = days_for(at_table(diners, ()).owner, mains, catalogue, beliefs, stand_ins)
     seasonal = sorted(
         (food for food in catalogue if food.in_season(today.month)), key=lambda f: (len(f.season), f.name)
     )
+    without_meat = next((guest.name for guest in everybody.guests if guest.diet in ("vegan", "vegetarian")), None)
     return Carta(
         day=today,
         days=days,
         fresh_days=fresh_days,
         pantry_days=pantry_days,
-        guest=guest,
-        guest_eats=guest_eats,
+        diners=[Seat(id=guest.id, name=guest.name, eats=guest in table.guests) for guest in everybody.guests],
+        guest=everybody.guests[0].name if everybody.guests else "",
+        guest_eats=bool(table.guests),
+        meals=table.seats(meals),
         portions=served,
         season=[words.one_of(food) for food in seasonal[:4]],
-        dishes=[_dish(one, catalogue, cooked, today, guest) for one in chosen],
+        dishes=[_dish(one, catalogue, cooked, today, without_meat) for one in chosen],
         pantry_known=pantry_known,
     )

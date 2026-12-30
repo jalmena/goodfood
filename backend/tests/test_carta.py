@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import MakeClient
+from conftest import GUEST, HOST, MakeClient, believed
 from goodfood.beliefs import Belief
 from goodfood.carta import Carta, autonomy, compose
 from goodfood.catalogue import Catalogue, load_catalogue
@@ -28,29 +28,29 @@ def library(foods: Catalogue) -> Library:
 
 def at_home(foods: Catalogue, today: date, stock: dict[str, Any]) -> dict[str, Belief]:
     """Beliefs for food somebody has seen at home. A food maps to its amount, or to (amount, days left, days since)."""
-    beliefs = {}
-    for food_id, said in stock.items():
-        amount, left, since = said if isinstance(said, tuple) else (said, None, None)
-        food = foods[food_id]
-        if left is None and food.keeps is not None and not isinstance(said, tuple):
-            left = food.keeps
-        beliefs[food_id] = Belief(
-            food_id=food_id,
-            amount=amount,
-            level="plenty",
-            confidence=1.0,
-            place=food.place,
-            until=today + timedelta(days=left) if left is not None else None,
-            days_left=left,
-            since=today - timedelta(days=since) if since is not None else None,
-            standing="seen",
-        )
-    return beliefs
+    return believed(foods, stock, today)
 
 
-def carta(foods: Catalogue, library: Library, today: date, stock: dict[str, Any], **more: Any) -> Carta:
+def carta(
+    foods: Catalogue,
+    library: Library,
+    today: date,
+    stock: dict[str, Any],
+    *,
+    guest_eats: bool = False,
+    portions: int = 1,
+    **more: Any,
+) -> Carta:
+    """The carta of a home with one guest. `portions` is how many meals the owner cooks at a time."""
     return compose(
-        library=library, catalogue=foods, beliefs=at_home(foods, today, stock), today=today, guest="Ana", **more
+        library=library,
+        catalogue=foods,
+        beliefs=at_home(foods, today, stock),
+        today=today,
+        diners=more.pop("diners", (HOST, GUEST)),
+        eating=[GUEST.id] if guest_eats else [],
+        meals=portions,
+        **more,
     )
 
 

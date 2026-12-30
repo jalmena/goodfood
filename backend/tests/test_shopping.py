@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from conftest import MakeClient
+from conftest import GUEST, HOST, MakeClient
 from goodfood import pantry, shopping, words
 from goodfood.catalogue import Catalogue, load_catalogue
 from goodfood.recipes import Library, load_library
@@ -44,7 +44,7 @@ def only(library: Library, *dishes: str) -> Library:
 
 
 def listed(db: Session, foods: Catalogue, library: Library, now: datetime = NOW, **more: Any) -> ShoppingList:
-    return shopping.look(db, library, foods, now, MADRID, guest="Ana", **more)
+    return shopping.look(db, library, foods, now, MADRID, diners=more.pop("diners", (HOST, GUEST)), **more)
 
 
 def lines(a_list: ShoppingList) -> dict[str, Any]:
