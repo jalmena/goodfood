@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import MakeClient
+from conftest import GUEST, HOST, MakeClient, believed
 from goodfood.beliefs import Belief
 from goodfood.carta import Carta, autonomy, compose
 from goodfood.catalogue import Catalogue, load_catalogue
@@ -146,25 +146,17 @@ def test_what_a_dish_uses_itself_does_not_also_stand_in(foods: Catalogue, stand_
 
 def at_home(foods: Catalogue, stock: dict[str, Any], today: date = SUMMER) -> dict[str, Belief]:
     """Beliefs for food seen at home. A food maps to its amount, or to (amount, days left)."""
-    beliefs = {}
-    for food_id, said in stock.items():
-        amount, left = said if isinstance(said, tuple) else (said, foods[food_id].keeps)
-        beliefs[food_id] = Belief(
-            food_id=food_id,
-            amount=amount,
-            level="some",
-            confidence=1.0,
-            place=foods[food_id].place,
-            until=today + timedelta(days=left) if left is not None else None,
-            days_left=left,
-            standing="seen",
-        )
-    return beliefs
+    return believed(foods, stock, today)
 
 
 def carta(foods: Catalogue, library: Library, stand_ins: StandIns | None, stock: dict[str, Any]) -> Carta:
     return compose(
-        library=library, catalogue=foods, beliefs=at_home(foods, stock), today=SUMMER, guest="Ana", stand_ins=stand_ins
+        library=library,
+        catalogue=foods,
+        beliefs=at_home(foods, stock),
+        today=SUMMER,
+        diners=(HOST, GUEST),
+        stand_ins=stand_ins,
     )
 
 

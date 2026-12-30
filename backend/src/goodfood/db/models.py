@@ -118,3 +118,26 @@ class Preference(Base):
     name: Mapped[str] = mapped_column(String(32), primary_key=True)
     value: Mapped[Any] = mapped_column(JSON)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class DinerRow(Base):
+    """Somebody who eats at this home: the owner, or a guest who comes often (see goodfood.diners)."""
+
+    __tablename__ = "diners"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    name: Mapped[str] = mapped_column(String(40))
+    #: "owner" or "guest". There is one owner.
+    kind: Mapped[str] = mapped_column(String(8))
+    #: Their way of eating, as the catalogue names them: vegan, vegetarian, pescatarian or omnivore.
+    diet: Mapped[str] = mapped_column(String(16))
+    #: How much they eat, against the portion a recipe is written for.
+    appetite: Mapped[float]
+    #: What they want from their food: health, maintain, lose or gain.
+    goal: Mapped[str] = mapped_column(String(16))
+    allergies: Mapped[list[str]] = mapped_column(JSON)
+    dislikes: Mapped[list[str]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    #: A guest who no longer comes. The row stays: dishes cooked with them still name them.
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

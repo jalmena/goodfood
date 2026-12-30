@@ -5,10 +5,11 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 
-from goodfood import account, kitchen
+from goodfood import account, diners, kitchen
 from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
 from goodfood.db.session import DbSession
+from goodfood.diners import Diner
 from goodfood.recipes import Library
 from goodfood.standins import StandIns
 
@@ -45,7 +46,16 @@ def get_zone(request: Request) -> tzinfo:
     return zone
 
 
+def get_diners(request: Request, db: DbSession) -> list[Diner]:
+    """Who eats at this home, the owner first. Their profiles are made the first time they are asked for."""
+    owner = account.owner(db)
+    settings: Settings = request.app.state.settings
+    name = owner.name if owner is not None else "goodfood"
+    return diners.everyone(db, request.app.state.clock(), owner_name=name, first_guest=settings.sample_guest)
+
+
 Foods = Annotated[Catalogue, Depends(get_catalogue)]
+Diners = Annotated[list[Diner], Depends(get_diners)]
 Recipes = Annotated[Library, Depends(get_library)]
 Swaps = Annotated[StandIns, Depends(get_stand_ins)]
 AppSettings = Annotated[Settings, Depends(get_settings)]

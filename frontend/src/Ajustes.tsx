@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchFoods, fetchKitchen, keepFood, tellKitchen, type Food, type Kitchen, type Place } from "./api";
+import {
+  fetchDiners,
+  fetchFoods,
+  fetchKitchen,
+  keepFood,
+  tellKitchen,
+  type Diner,
+  type Food,
+  type Kitchen,
+  type Place,
+} from "./api";
 import { Said, type Saying } from "./Said";
 import { capital, es, fold } from "./strings";
 
@@ -81,11 +91,28 @@ function Kept({
   );
 }
 
-/** What is this household's own. For now, where it keeps each food. */
+/** A diner, as the settings list them: the name leads to the profile, and a line says what it holds. */
+function Person({ diner }: { diner: Diner }) {
+  const g = es.diners;
+  const said = g.summary(g.diets[diner.diet] ?? "", g.appetites[String(diner.appetite)] ?? "", g.goals[diner.goal] ?? "");
+  return (
+    <li className="shelf">
+      <div className="shelf-row">
+        <Link className="shelf-name is-undated" to={`/ajustes/comensal/${diner.id}`}>
+          {diner.name}
+        </Link>
+        <span className="shelf-note">{said}</span>
+      </div>
+    </li>
+  );
+}
+
+/** What is this household's own: who eats in it, how it cooks and shops, and where it keeps each food. */
 export function Ajustes() {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["foods"], queryFn: () => fetchFoods() });
   const kitchen = useQuery({ queryKey: ["kitchen"], queryFn: fetchKitchen });
+  const diners = useQuery({ queryKey: ["diners"], queryFn: fetchDiners });
   const [open, setOpen] = useState<string>();
   const [text, setText] = useState("");
   const [saying, setSaying] = useState<Saying>();
@@ -148,6 +175,22 @@ export function Ajustes() {
         {es.dish.back}
       </Link>
       <h1>{s.title}</h1>
+      {diners.data && (
+        <section>
+          <h2>{es.diners.title}</h2>
+          <p className="lead">{es.diners.lead}</p>
+          <ul className="shelves is-plain">
+            {diners.data.map((diner) => (
+              <Person key={diner.id} diner={diner} />
+            ))}
+          </ul>
+          <p className="actions">
+            <Link className="button is-quiet" to="/ajustes/comensal/nuevo">
+              {es.diners.add}
+            </Link>
+          </p>
+        </section>
+      )}
       {kitchen.data && (
         <>
           <section>
