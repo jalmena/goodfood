@@ -79,7 +79,7 @@ def _food(foods: Foods, food_id: str) -> Food:
 
 @router.get("/pantry")
 def look(db: DbSession, foods: Foods, now: Now, zone: Zone) -> list[Item]:
-    """What goodfood believes is at home, what spoils first coming first in each place."""
+    """What goodfood believes is at home, place by place and by name, and after it what every kitchen has."""
     return pantry.look(db, foods, now, zone)
 
 

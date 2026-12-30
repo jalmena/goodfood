@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from goodfood import events
 from goodfood.beliefs import Belief, derive
-from goodfood.catalogue import Catalogue, Food
+from goodfood.catalogue import Catalogue, Food, alphabetical
 from goodfood.events import Level, Place
 
 #: A belief in words: at or above each figure.
@@ -25,6 +25,8 @@ HURRY_SHARE = 0.3
 HURRY_DAYS = (2, 4)
 #: Food whose window closed with no news is still shown for this many days, so it can be asked about.
 ASK_FOR_DAYS = 7
+#: The places of a kitchen, in the order the pantry goes through them.
+PLACES: tuple[Place, ...] = ("fridge", "freezer", "pantry")
 
 Sureness = Literal["sure", "likely", "doubtful"]
 
@@ -73,7 +75,9 @@ def believed(db: Session, catalogue: Catalogue, now: datetime, zone: tzinfo) -> 
 def look(db: Session, catalogue: Catalogue, now: datetime, zone: tzinfo) -> list[Item]:
     """Everything worth showing: what is there, and what stopped being counted on lately without anybody saying.
 
-    What spoils first comes first, place by place.
+    It comes as the pantry is shown: what is counted place by place, then what every kitchen is assumed to have
+    as one list, and each of those by name, because a food is looked up by what it is called. How long each one
+    has left, and whether it is worth hurrying for, travels with it.
     """
     today = now.astimezone(zone).date()
     items = []
@@ -81,17 +85,13 @@ def look(db: Session, catalogue: Catalogue, now: datetime, zone: tzinfo) -> list
         asked_about = belief.lapsed is not None and (today - belief.lapsed).days <= ASK_FOR_DAYS
         if belief.amount > 0 or asked_about:
             items.append(_item(catalogue[food_id], belief))
-    places = ("fridge", "freezer", "pantry")
-    return sorted(
-        items,
-        key=lambda item: (
-            places.index(item.belief.place),
-            item.food.staple,
-            item.belief.days_left is None,
-            item.belief.days_left or 0,
-            item.food.name,
-        ),
-    )
+    return sorted(items, key=_its_turn)
+
+
+def _its_turn(item: Item) -> tuple[bool, int, str]:
+    """Where an item goes in the list: see `look`."""
+    place = 0 if item.food.staple else PLACES.index(item.belief.place)
+    return item.food.staple, place, alphabetical(item.food.name)
 
 
 def one(db: Session, catalogue: Catalogue, food: Food, now: datetime, zone: tzinfo) -> Item:
