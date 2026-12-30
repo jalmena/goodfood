@@ -57,6 +57,23 @@ def carta(foods: Catalogue, library: Library, today: date, stock: dict[str, Any]
 DAL = {"red-lentils": 500, "spinach": 300, "crushed-tomato": 400, "basmati-rice": 1000, "onion": 3, "lemon": 2}
 HAKE = {"hake": (400, 2, 0), "vegetable-stock": 1000, "frozen-peas": 1000}
 ROAST = {"chicken-thigh": (500, 1, 1), "potato": 2000, "lemon": 2}
+#: What a kitchen holds when the fresh food is gone: tins, jars, pasta, rice, eggs and a few onions.
+CUPBOARD = {
+    "macaroni": 500,
+    "soup-noodles": 500,
+    "basmati-rice": 1000,
+    "chickpeas": 400,
+    "cooked-lentils": 400,
+    "canned-tuna": 3,
+    "canned-sardines": 3,
+    "canned-mussels": 3,
+    "fried-tomato": 800,
+    "olives": 200,
+    "cooking-cream": 200,
+    "onion": 6,
+    "egg": 12,
+    "lemon": 2,
+}
 
 
 def test_a_kitchen_nobody_described_has_no_carta_yet(foods: Catalogue, library: Library) -> None:
@@ -99,6 +116,43 @@ def test_a_dish_says_what_it_lacks_and_shows_how_much_of_it_is_there(foods: Cata
     assert dal.have == 0.75  # the lentils count for three, each of the other five for one
     assert (dal.reason, dal.reason_kind, dal.soon) == ("Faltan espinacas y limones", "plain", False)
     assert dal.missing == ["espinacas", "limones"]
+
+
+def _built_on(library: Library, menu: Carta) -> list[str]:
+    """The main ingredients of every dish on a carta, one after another."""
+    return [
+        ingredient.food
+        for dish in menu.dishes
+        for ingredient in library[dish.id].version().ingredients
+        if ingredient.role == "main"
+    ]
+
+
+def test_a_cupboard_with_no_fresh_food_still_makes_a_whole_carta(foods: Catalogue, library: Library) -> None:
+    menu = carta(foods, library, SUMMER, CUPBOARD)
+    assert len(menu.dishes) == 6
+    assert [(dish.name, dish.missing) for dish in menu.dishes if dish.have < 1] == []
+    assert sum(dish.guest_ready for dish in menu.dishes) >= 2
+    assert menu.days >= 3
+
+
+def test_a_dish_that_only_needs_cooking_goes_before_one_that_needs_a_trip_to_the_shop(
+    foods: Catalogue, library: Library
+) -> None:
+    # The fried rice would be the only dish of its cuisine on this carta, and it lacks its peas and its soy sauce.
+    menu = carta(foods, library, SUMMER, CUPBOARD)
+    assert "Arroz frito con huevo y guisantes" not in [dish.name for dish in menu.dishes]
+    assert sum(library[dish.id].family == "spanish" for dish in menu.dishes) > 2  # more than the usual couple
+
+
+def test_a_short_carta_is_not_built_twice_on_the_same_food(
+    foods: Catalogue, library: Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("goodfood.carta.MOST", 3)
+    menu = carta(foods, library, SUMMER, CUPBOARD)
+    assert len(menu.dishes) == 3
+    built_on = _built_on(library, menu)
+    assert len(built_on) == len(set(built_on)), built_on  # with one tin of chickpeas, one dish that needs it
 
 
 def test_a_dish_that_is_mostly_missing_only_fills_a_short_carta(foods: Catalogue, library: Library) -> None:
