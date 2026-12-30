@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from goodfood.catalogue import load_catalogue
+from goodfood.plates import load_plates
 
 CIQUAL = Path(__file__).resolve().parents[1] / "sources" / "ciqual" / "ciqual-2020.csv"
 
@@ -49,6 +50,19 @@ def test_every_protein_in_the_catalogue_is_the_one_the_table_gives(table: dict[i
         assert food.protein_g == float(written.replace(",", ".")), (food.id, table[food.ciqual]["name"])
         checked += 1
     assert checked >= 90
+
+
+def test_every_plate_read_whole_from_the_table_has_the_protein_the_table_gives(
+    table: dict[int, dict[str, str]],
+) -> None:
+    checked = 0
+    for plate in load_plates(load_catalogue()):
+        if plate.ciqual is not None:
+            written = table[plate.ciqual]["protein"]
+            assert plate.protein_g == float(written.replace(",", ".")), (plate.id, table[plate.ciqual]["name"])
+            checked += 1
+    assert checked >= 20
+    assert table[25031]["name"] == "Paëlla" and table[22510]["name"].startswith("Spanish-style tortilla")
 
 
 def test_the_food_of_the_table_is_the_food_as_it_is_bought(table: dict[int, dict[str, str]]) -> None:
