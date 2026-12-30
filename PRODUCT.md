@@ -43,7 +43,7 @@ The home screen is *la carta de casa*: an open menu of dishes for the coming day
 The inventory is a belief with a level of confidence, not a ledger. The gestures below are the ones the owner said they would really do.
 
 What comes in:
-- A first walk through the kitchen, done once: goodfood shows the usual foods zone by zone (fridge, freezer, pantry) and the owner taps what is there. What is not tapped is not at home.
+- A walk through the kitchen: goodfood shows the usual foods zone by zone (fridge, freezer, cupboards) and the owner taps what is there. The first walk starts from nothing; any later one starts from what goodfood already believes, so only what has changed needs a tap.
 - Ticking the shopping list while shopping. What is ticked is at home.
 - A scan of the paper receipt, read on the server, which corrects quantities and brings prices. It comes from the home scanner, which has a button of its own for goodfood, or as a photo from the phone.
 - Dictating the greengrocer haul ("tomates, calabacines y un kilo de naranjas"), transcribed on the server.
@@ -52,6 +52,9 @@ What goes out:
 - One tap when a dish from the carta is cooked.
 - The rhythm of past purchases, which says how fast staples are used.
 - Time: perishable food that nobody confirmed is assumed gone when its window closes.
+
+Where things are kept:
+- The catalogue proposes a usual place for each food. Where a household really keeps it is the household's to say, food by food, in the settings: goodfood then asks about it in that zone and gives it the shelf life it has there.
 
 Keeping it honest:
 - A one-minute review before shopping, showing only what is doubtful and what would change a decision.

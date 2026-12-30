@@ -57,6 +57,7 @@ piece = 150
 one = "cebolla"
 many = "cebollas"
 pack = 6
+elsewhere = { fridge = 60 }
 source = "foodkeeper"
 source_row = 294
 
@@ -72,6 +73,7 @@ piece = 50
 one = "cabeza de ajo"
 many = "cabezas de ajo"
 pack = 3
+elsewhere = { fridge = 14 }
 source = "foodkeeper"
 source_row = 285
 
@@ -83,6 +85,7 @@ place = "pantry"
 keeps = 60
 unit = "g"
 pack = 2000
+elsewhere = { fridge = 14 }
 source = "foodkeeper"
 source_row = 297
 
@@ -110,6 +113,7 @@ piece = 300
 one = "calabacín"
 many = "calabacines"
 pack = 2
+elsewhere = { pantry = 5 }
 source = "foodkeeper"
 source_row = 302
 
@@ -125,6 +129,7 @@ piece = 300
 one = "berenjena"
 many = "berenjenas"
 pack = 1
+elsewhere = { pantry = 1 }
 source = "foodkeeper"
 source_row = 284
 
@@ -214,6 +219,7 @@ one = "alcachofa"
 many = "alcachofas"
 pack = 6
 season = [12, 1, 2, 3, 4, 5]
+elsewhere = { pantry = 2 }
 source = "foodkeeper"
 source_row = 270
 
@@ -323,6 +329,7 @@ piece = 80
 one = "cebolleta"
 many = "cebolletas"
 pack = 3
+elsewhere = { pantry = 30 }
 source = "foodkeeper"
 source_row = 295
 
@@ -335,6 +342,7 @@ keeps = 21
 freezes = 180
 unit = "g"
 pack = 100
+elsewhere = { pantry = 5 }
 source = "foodkeeper"
 source_row = 286
 
@@ -382,6 +390,7 @@ place = "fridge"
 keeps = 21
 unit = "g"
 pack = 50
+elsewhere = { pantry = 14 }
 source = "foodkeeper"
 source_row = 506
 
@@ -412,6 +421,7 @@ one = "limón"
 many = "limones"
 pack = 4
 season = [11, 12, 1, 2, 3, 4, 5]
+elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
 
@@ -426,6 +436,7 @@ piece = 70
 one = "lima"
 many = "limas"
 pack = 3
+elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
 
@@ -441,6 +452,7 @@ one = "naranja"
 many = "naranjas"
 pack = 8
 season = [11, 12, 1, 2, 3, 4, 5]
+elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
 
@@ -456,6 +468,7 @@ one = "mandarina"
 many = "mandarinas"
 pack = 10
 season = [10, 11, 12, 1, 2, 3, 4]
+elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
 
@@ -471,6 +484,7 @@ one = "manzana"
 many = "manzanas"
 pack = 6
 season = [9, 10, 11, 12, 1, 2, 3]
+elsewhere = { pantry = 21 }
 source = "foodkeeper"
 source_row = 248
 
@@ -850,6 +864,7 @@ source_row = 338
 
 [pasta]
 name = "pasta"
+retired = true
 article = "la"
 group = "grain"
 place = "pantry"
@@ -943,6 +958,7 @@ piece = 25
 one = "tortilla de maíz"
 many = "tortillas de maíz"
 pack = 12
+elsewhere = { fridge = 90 }
 source = "foodkeeper"
 source_row = 553
 
@@ -957,6 +973,7 @@ keeps = 120
 unit = "g"
 pack = 200
 contains = ["nuts"]
+elsewhere = { fridge = 240 }
 source = "foodkeeper"
 source_row = 438
 
@@ -969,6 +986,7 @@ keeps = 28
 unit = "g"
 pack = 200
 contains = ["nuts"]
+elsewhere = { fridge = 360 }
 source = "foodkeeper"
 source_row = 446
 
@@ -981,6 +999,7 @@ keeps = 28
 unit = "g"
 pack = 200
 contains = ["peanuts"]
+elsewhere = { fridge = 360 }
 source = "foodkeeper"
 source_row = 442
 
@@ -1200,3 +1219,600 @@ unit = "g"
 pack = 40
 source = "foodkeeper"
 source_row = 472
+
+# More of what a kitchen holds, asked for by the first household after walking through its own.
+
+# Vegetables
+
+[chard]
+name = "acelgas"
+article = "las"
+group = "vegetable"
+place = "fridge"
+keeps = 14
+unit = "g"
+pack = 500
+season = [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]
+source = "foodkeeper"
+source_row = 550
+
+# Pasta, by its shapes. The filled ones are the fresh kind, kept cold; what they are filled with varies.
+
+[macaroni]
+name = "macarrones"
+article = "los"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+contains = ["gluten"]
+source = "foodkeeper"
+source_row = 335
+
+[fusilli]
+name = "espirales"
+article = "las"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+contains = ["gluten"]
+source = "foodkeeper"
+source_row = 335
+
+[spaghetti]
+name = "espaguetis"
+article = "los"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+contains = ["gluten"]
+source = "foodkeeper"
+source_row = 335
+
+[soup-noodles]
+name = "fideos"
+article = "los"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+contains = ["gluten"]
+source = "foodkeeper"
+source_row = 335
+
+[ravioli]
+name = "raviolis"
+article = "los"
+group = "grain"
+place = "fridge"
+keeps = 14
+unit = "g"
+pack = 250
+contains = ["gluten", "eggs", "milk"]
+diet = "omnivore"
+varies = true
+
+[tortellini]
+name = "tortelinis"
+article = "los"
+group = "grain"
+place = "fridge"
+keeps = 14
+unit = "g"
+pack = 250
+contains = ["gluten", "eggs", "milk"]
+diet = "omnivore"
+varies = true
+
+# Cured and cooked meat
+
+[serrano-ham]
+name = "jamón serrano"
+article = "el"
+group = "meat"
+place = "fridge"
+keeps = 90
+freezes = 30
+unit = "g"
+pack = 100
+diet = "omnivore"
+source = "foodkeeper"
+source_row = 675
+
+[cooked-ham]
+name = "jamón cocido"
+article = "el"
+group = "meat"
+place = "fridge"
+keeps = 14
+freezes = 60
+unit = "g"
+pack = 150
+diet = "omnivore"
+source = "foodkeeper"
+source_row = 515
+
+[frankfurters]
+name = "salchichas"
+article = "las"
+group = "meat"
+place = "fridge"
+keeps = 14
+freezes = 60
+unit = "g"
+pack = 250
+diet = "omnivore"
+source = "foodkeeper"
+source_row = 98
+
+[cured-loin]
+name = "lomo curado"
+article = "el"
+group = "meat"
+place = "fridge"
+keeps = 120
+unit = "g"
+pack = 800
+diet = "omnivore"
+
+# Dairy, and what stands in for it
+
+[processed-cheese]
+name = "queso fundido"
+article = "el"
+group = "dairy"
+place = "fridge"
+keeps = 28
+unit = "g"
+pack = 200
+contains = ["milk"]
+diet = "vegetarian"
+source = "foodkeeper"
+source_row = 6
+
+[sliced-cheese]
+name = "queso en lonchas"
+article = "el"
+group = "dairy"
+place = "fridge"
+keeps = 28
+freezes = 180
+unit = "g"
+pack = 200
+contains = ["milk"]
+diet = "vegetarian"
+source = "foodkeeper"
+source_row = 3
+source_column = "Refrigerate_After_Opening"
+
+[cooking-cream]
+name = "nata para cocinar"
+article = "la"
+group = "dairy"
+place = "pantry"
+keeps = 120
+unit = "ml"
+pack = 200
+contains = ["milk"]
+diet = "vegetarian"
+
+[margarine]
+name = "margarina"
+article = "la"
+group = "oil"
+place = "fridge"
+keeps = 180
+freezes = 360
+unit = "g"
+pack = 250
+varies = true
+source = "foodkeeper"
+source_row = 26
+
+[soy-drink]
+name = "leche de soja"
+article = "la"
+group = "drink"
+place = "pantry"
+keeps = 270
+unit = "ml"
+pack = 1000
+contains = ["soy"]
+
+# Dried legumes
+
+[dried-beans]
+name = "alubias secas"
+article = "las"
+group = "legume"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+protein = true
+source = "foodkeeper"
+source_row = 333
+
+[dried-chickpeas]
+name = "garbanzos secos"
+article = "los"
+group = "legume"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+protein = true
+source = "foodkeeper"
+source_row = 333
+
+[dried-lentils]
+name = "lentejas secas"
+article = "las"
+group = "legume"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 500
+protein = true
+source = "foodkeeper"
+source_row = 334
+
+# Bread, by its kinds, and cereal
+
+[sliced-bread]
+name = "pan de molde"
+article = "el"
+group = "bread"
+place = "pantry"
+keeps = 18
+freezes = 150
+unit = "g"
+pack = 450
+contains = ["gluten"]
+source = "foodkeeper"
+source_row = 195
+
+[hot-dog-bun]
+name = "pan de perritos"
+article = "el"
+group = "bread"
+place = "pantry"
+keeps = 18
+freezes = 150
+unit = "piece"
+piece = 50
+one = "pan de perrito"
+many = "panes de perrito"
+pack = 6
+contains = ["gluten"]
+source = "foodkeeper"
+source_row = 195
+
+[breakfast-cereal]
+name = "cereales"
+article = "los"
+group = "grain"
+place = "pantry"
+keeps = 360
+unit = "g"
+pack = 500
+contains = ["gluten"]
+varies = true
+source = "foodkeeper"
+source_row = 374
+
+# Tins, jars and packets
+
+[packet-meal]
+name = "sobres de comida preparada"
+article = "los"
+group = "prepared"
+place = "pantry"
+keeps = 365
+unit = "piece"
+piece = 80
+one = "sobre de comida preparada"
+many = "sobres de comida preparada"
+pack = 3
+diet = "omnivore"
+varies = true
+source = "foodkeeper"
+source_row = 396
+
+[fried-onion]
+name = "cebolla frita"
+article = "la"
+group = "condiment"
+place = "pantry"
+keeps = 180
+unit = "g"
+pack = 150
+contains = ["gluten"]
+varies = true
+
+[fried-tomato]
+name = "tomate frito"
+article = "el"
+group = "condiment"
+place = "pantry"
+keeps = 540
+unit = "g"
+pack = 400
+source = "foodkeeper"
+source_row = 373
+
+[olives]
+name = "aceitunas"
+article = "las"
+group = "condiment"
+place = "pantry"
+keeps = 540
+unit = "g"
+pack = 200
+source = "foodkeeper"
+source_row = 352
+
+[canned-mussels]
+name = "mejillones en lata"
+article = "los"
+group = "fish"
+place = "pantry"
+keeps = 1825
+unit = "piece"
+piece = 70
+one = "lata de mejillones"
+many = "latas de mejillones"
+pack = 3
+contains = ["molluscs"]
+diet = "pescatarian"
+source = "fda"
+
+[canned-sardines]
+name = "sardinas en lata"
+article = "las"
+group = "fish"
+place = "pantry"
+keeps = 1825
+unit = "piece"
+piece = 85
+one = "lata de sardinas"
+many = "latas de sardinas"
+pack = 3
+contains = ["fish"]
+diet = "pescatarian"
+protein = true
+source = "fda"
+
+# Breakfast
+
+[biscuits]
+name = "galletas"
+article = "las"
+group = "sweet"
+place = "pantry"
+keeps = 180
+unit = "g"
+pack = 400
+contains = ["gluten"]
+diet = "vegetarian"
+varies = true
+source = "foodkeeper"
+source_row = 200
+
+[muffins]
+name = "magdalenas"
+article = "las"
+group = "sweet"
+place = "pantry"
+keeps = 30
+unit = "g"
+pack = 400
+contains = ["gluten", "eggs"]
+diet = "vegetarian"
+varies = true
+
+[cocoa-powder]
+name = "cacao en polvo"
+article = "el"
+group = "sweet"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 400
+source = "foodkeeper"
+source_row = 217
+source_column = "Pantry_After_Opening"
+
+[jam]
+name = "mermelada"
+article = "la"
+group = "sweet"
+place = "pantry"
+keeps = 540
+unit = "g"
+pack = 350
+source = "foodkeeper"
+source_row = 347
+
+[chocolate-spread]
+name = "crema de cacao"
+article = "la"
+group = "sweet"
+place = "pantry"
+keeps = 365
+unit = "g"
+pack = 400
+contains = ["nuts", "milk"]
+diet = "vegetarian"
+
+[coffee]
+name = "café"
+article = "el"
+group = "drink"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 250
+source = "foodkeeper"
+source_row = 541
+
+[tea]
+name = "infusiones"
+article = "las"
+group = "drink"
+place = "pantry"
+keeps = 1080
+unit = "g"
+pack = 40
+source = "foodkeeper"
+source_row = 410
+
+[orange-juice]
+name = "zumo de naranja"
+article = "el"
+group = "drink"
+place = "pantry"
+keeps = 540
+unit = "ml"
+pack = 1000
+source = "foodkeeper"
+source_row = 373
+
+# More spices and dried herbs
+
+[hot-paprika]
+name = "pimentón picante"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 1095
+unit = "g"
+pack = 75
+source = "foodkeeper"
+source_row = 238
+
+[garlic-powder]
+name = "ajo en polvo"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 1460
+unit = "g"
+pack = 50
+source = "foodkeeper"
+source_row = 474
+
+[curry-powder]
+name = "curri en polvo"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 1095
+unit = "g"
+pack = 40
+varies = true
+source = "foodkeeper"
+source_row = 238
+
+[nutmeg]
+name = "nuez moscada"
+article = "la"
+group = "spice"
+place = "pantry"
+keeps = 1460
+unit = "g"
+pack = 30
+source = "foodkeeper"
+source_row = 476
+
+[ground-ginger]
+name = "jengibre molido"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 1095
+unit = "g"
+pack = 30
+source = "foodkeeper"
+source_row = 238
+
+[cloves]
+name = "clavo"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 1460
+unit = "g"
+pack = 20
+source = "foodkeeper"
+source_row = 237
+
+[thyme]
+name = "tomillo"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 15
+source = "foodkeeper"
+source_row = 236
+
+[rosemary]
+name = "romero"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 15
+source = "foodkeeper"
+source_row = 236
+
+[dried-basil]
+name = "albahaca seca"
+article = "la"
+group = "spice"
+place = "pantry"
+keeps = 360
+unit = "g"
+pack = 15
+source = "foodkeeper"
+source_row = 508
+
+[dried-parsley]
+name = "perejil seco"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 10
+source = "foodkeeper"
+source_row = 236
+
+[herbes-de-provence]
+name = "hierbas provenzales"
+article = "las"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 20
+source = "foodkeeper"
+source_row = 236
+
+[food-colouring]
+name = "colorante alimentario"
+article = "el"
+group = "spice"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 20

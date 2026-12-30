@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchFoods, tellReview, type Food, type Place } from "./api";
+import { fetchFoods, fetchPantry, tellReview, type Food, type Place } from "./api";
 import { Egg, YOLK } from "./Egg";
 import { capital, es } from "./strings";
 
@@ -34,6 +34,15 @@ export function Repaso() {
     queryFn: () => fetchFoods(),
     staleTime: Infinity,
   });
+  // What goodfood already believes is there comes marked, so a second walk only says what has changed.
+  const pantry = useQuery({ queryKey: ["pantry"], queryFn: fetchPantry });
+  const known = useMemo(() => {
+    const there: Record<string, Mark> = {};
+    for (const item of pantry.data ?? []) {
+      if (item.belief.amount > 0 && !item.food.staple) there[item.food.id] = item.belief.level === "low" ? "low" : "some";
+    }
+    return there;
+  }, [pantry.data]);
   const [step, setStep] = useState(0);
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [saving, setSaving] = useState(false);
@@ -42,7 +51,8 @@ export function Repaso() {
   const place = PLACES[step] ?? "pantry";
   const last = step === PLACES.length - 1;
   const here = (data ?? []).filter((food) => food.place === place && !food.staple);
-  const marked = Object.entries(marks).filter(([, mark]) => mark !== "none");
+  const markOf = (foodId: string): Mark => marks[foodId] ?? known[foodId] ?? "none";
+  const marked = Object.entries(marks).filter(([foodId, mark]) => mark !== (known[foodId] ?? "none"));
 
   function move(to: number) {
     setStep(to);
@@ -53,7 +63,7 @@ export function Repaso() {
     setFailed(false);
     setSaving(true);
     try {
-      await tellReview(marked.map(([food_id, mark]) => ({ food_id, level: mark === "low" ? "low" : "some" })));
+      await tellReview(marked.map(([food_id, level]) => ({ food_id, level })));
       await Promise.all(["pantry", "carta", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
       void navigate("/");
     } catch {
@@ -62,14 +72,14 @@ export function Repaso() {
     }
   }
 
-  if (!data) {
+  if (!data || !pantry.data) {
     return (
-      <main className="page" aria-busy={isPending}>
+      <main className="page" aria-busy={isPending || pantry.isPending}>
         <h1>{r.title}</h1>
-        {isError ? (
+        {isError || pantry.isError ? (
           <div className="state">
             <p role="alert">{es.pantry.error}</p>
-            <button type="button" className="button" onClick={() => void refetch()}>
+            <button type="button" className="button" onClick={() => void Promise.all([refetch(), pantry.refetch()])}>
               {es.carta.retry}
             </button>
           </div>
@@ -87,6 +97,12 @@ export function Repaso() {
     <main className="page">
       <h1>{r.title}</h1>
       <p className="lead">{r.lead}</p>
+      <p className="lead">
+        {r.elsewhere}{" "}
+        <Link className="text-link" to="/ajustes">
+          {r.settings}
+        </Link>
+      </p>
       <div className="zone">
         <h2>{es.pantry.places[place]}</h2>
         <p>{r.step(step + 1, PLACES.length)}</p>
@@ -100,7 +116,7 @@ export function Repaso() {
             <h3>{r.groups[group]}</h3>
             <div className="chips">
               {foods.map((food) => {
-                const mark = marks[food.id] ?? "none";
+                const mark = markOf(food.id);
                 return (
                   <Chip key={food.id} food={food} mark={mark} onTap={() => setMarks({ ...marks, [food.id]: NEXT[mark] })} />
                 );

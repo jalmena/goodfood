@@ -27,6 +27,8 @@ export const es = {
     title: "Despensa",
     lead: "Lo que creo que hay en casa. Toca cualquier cosa para corregirme.",
     places: { fridge: "Nevera", freezer: "Congelador", pantry: "Armarios" } satisfies Record<Place, string>,
+    to: { fridge: "a la nevera", freezer: "al congelador", pantry: "a los armarios" } satisfies Record<Place, string>,
+    inPlace: { fridge: "la nevera", freezer: "el congelador", pantry: "los armarios" } satisfies Record<Place, string>,
     basics: "Lo básico",
     basicsNote: "Doy por hecho que lo tienes. Avísame cuando se acabe.",
     levels: { none: "No queda", low: "Queda poco", some: "Hay", plenty: "Hay mucho" } satisfies Record<Level, string>,
@@ -50,7 +52,9 @@ export const es = {
   },
   review: {
     title: "Repaso de la cocina",
-    lead: "Toca lo que tienes. Un toque, hay. Otro, queda poco. Otro más, lo quito.",
+    lead: "Toca lo que tienes. Un toque, hay. Otro, queda poco. Otro más, lo quito. Lo que ya me contaste sale marcado.",
+    elsewhere: "¿Guardas algo en otra zona?",
+    settings: "Cámbialo en ajustes",
     step: (n: number, of: number) => `${n} de ${of}`,
     little: "poco",
     groups: {
@@ -65,18 +69,19 @@ export const es = {
       grain: "Arroz, pasta y cereales",
       bread: "Pan",
       nut: "Frutos secos",
-      oil: "Aceite",
+      oil: "Aceites y grasas",
       condiment: "Salsas y botes",
       spice: "Especias",
       sweet: "Dulce",
+      drink: "Bebidas",
       prepared: "Preparados",
     } as Record<string, string>,
     state: { none: "no hay", some: "hay", low: "queda poco" } as Record<string, string>,
     back: "Atrás",
     next: (place: string) => `Sigue: ${place.toLowerCase()}`,
     save: "Guardar el repaso",
-    chosen: (n: number) => (n === 1 ? "1 cosa marcada" : `${n} cosas marcadas`),
-    nothing: "Marca al menos una cosa para guardar.",
+    chosen: (n: number) => (n === 1 ? "1 cambio" : `${n} cambios`),
+    nothing: "Toca algo para cambiarlo.",
     error: "No he podido guardar el repaso. Inténtalo otra vez.",
   },
   dish: {
@@ -110,6 +115,22 @@ export const es = {
     moved: (name: string, place: string) => `Apuntado: ${name}, ${place.toLowerCase()}.`,
     cooked: "Apuntado. La despensa ya ha descontado lo que llevaba.",
     reviewed: (n: number) => (n === 1 ? "Repaso guardado: 1 cosa." : `Repaso guardado: ${n} cosas.`),
+  },
+  settings: {
+    title: "Ajustes",
+    places: "Dónde guardas cada cosa",
+    placesLead: "Yo propongo un sitio para cada cosa. Si tú la guardas en otro, dímelo: te preguntaré por ella allí y le daré el plazo que tiene allí.",
+    find: "Buscar",
+    findHint: "cebollas, pan, huevos",
+    nothing: "No conozco nada con ese nombre.",
+    usually: (place: string) => `Lo habitual es guardarlo en ${place}.`,
+    whereIs: (name: string) => `Dónde guardas ${name}`,
+    moved: (name: string, place: string) => `Apuntado: ${name}, ${place}.`,
+    failed: "No he podido apuntarlo. Inténtalo otra vez.",
+    link: "Ajustes",
+    fromPantry: "Dónde guardo cada cosa",
+    loading: "Abriendo los ajustes",
+    error: "No he podido traer los ajustes. El servidor no responde.",
   },
   account: {
     claimTitle: "Esta goodfood aún no es de nadie",
@@ -151,4 +172,13 @@ export function listed(words: string[]): string {
 /** A name as it opens a sentence: "espinacas" as "Espinacas". */
 export function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Lower case and without accents, to compare what somebody typed with a name. */
+export function fold(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
 }

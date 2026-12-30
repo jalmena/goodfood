@@ -179,10 +179,11 @@ def _believe(food: Food, history: Sequence[LoggedEvent], today: date, zone: tzin
 
 
 def _until(food: Food, place: Place, day: date) -> date | None:
-    """The last day to count on food that came to that place on that day."""
-    if place == "freezer" and food.place != "freezer":
-        return day + timedelta(days=food.freezes or FROZEN_DAYS)
-    return day + timedelta(days=food.keeps) if food.keeps else None
+    """The last day to count on food that came to that place on that day. Food with no shelf life has none."""
+    days = food.window(place)
+    if days is None and place == "freezer" and food.place != "freezer":
+        days = FROZEN_DAYS
+    return day + timedelta(days=days) if days else None
 
 
 def _spoils_first(lot: _Lot) -> tuple[bool, date]:
