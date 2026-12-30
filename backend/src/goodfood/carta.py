@@ -83,6 +83,8 @@ class Carta(BaseModel):
     pantry_days: int
     guest: str
     guest_eats: bool
+    #: The portions each dish was weighed for: what the household cooks at a time, and one more with the guest.
+    portions: int = 1
     season: list[str]
     dishes: list[Dish]
     #: Kept for the screen built on the hand-written sample. The carta is no longer one.
@@ -92,7 +94,7 @@ class Carta(BaseModel):
 
 
 @dataclass
-class _Weighed:
+class Weighed:
     recipe: Recipe
     version: Version
     have: float
@@ -112,15 +114,15 @@ class _Weighed:
         return self.urgent is not None and self.have >= NEARLY
 
 
-def _counted(version: Version, catalogue: Catalogue) -> list[tuple[Ingredient, Food]]:
+def counted(version: Version, catalogue: Catalogue) -> list[tuple[Ingredient, Food]]:
     """The ingredients a dish is "at home" by: measured, not optional, not seasoning and not a staple."""
-    counted = []
+    found = []
     for ingredient in version.ingredients:
         food = catalogue[ingredient.food]
         measured = ingredient.amount is not None and not ingredient.optional and ingredient.role != "seasoning"
         if measured and not food.staple:
-            counted.append((ingredient, food))
-    return counted
+            found.append((ingredient, food))
+    return found
 
 
 def _at_home(
@@ -133,7 +135,7 @@ def _at_home(
     weight = covered = 0.0
     lacking: list[tuple[int, Food]] = []
     there: list[tuple[Food, Belief]] = []
-    for ingredient, food in _counted(version, catalogue):
+    for ingredient, food in counted(version, catalogue):
         wanted = (in_its_unit(ingredient, food) or 0) * portions / serves
         belief = beliefs.get(food.id)
         share = min(1.0, belief.amount / wanted) if belief is not None and wanted > 0 else 0.0
@@ -154,20 +156,28 @@ def _grams(ingredient: Ingredient, food: Food) -> float:
     return (ingredient.amount or 0) * (food.piece or 1 if ingredient.unit == "piece" else 1)
 
 
-def _weigh(
-    recipe: Recipe, vegetarian: bool, portions: float, catalogue: Catalogue, beliefs: Mapping[str, Belief], month: int
-) -> _Weighed:
+def weigh(
+    recipe: Recipe,
+    vegetarian: bool,
+    portions: float,
+    catalogue: Catalogue,
+    beliefs: Mapping[str, Belief],
+    month: int,
+    *,
+    with_the_guest: float = WITH_THE_GUEST,
+) -> Weighed:
+    """Weigh a dish for that many portions. `with_the_guest` is how many it would take if the guest turned up."""
     version = recipe.version(vegetarian)
     have, lacking, there, lacks_a_main = _at_home(version, recipe.serves, portions, catalogue, beliefs)
     hurried = [(food, belief) for food, belief in there if hurry(food, belief)]
     urgent = min(hurried, key=lambda pair: pair[1].days_left or 0) if hurried else None
-    in_season = [pair for pair in _counted(version, catalogue) if pair[1].in_season(month)]
+    in_season = [pair for pair in counted(version, catalogue) if pair[1].in_season(month)]
     seasonal = max(in_season, key=lambda pair: (pair[0].role == "main", _grams(*pair)))[1] if in_season else None
-    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, WITH_THE_GUEST, catalogue, beliefs)[0]
-    return _Weighed(recipe, version, have, lacking, urgent, seasonal, for_two >= COMPLETE, lacks_a_main)
+    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, with_the_guest, catalogue, beliefs)[0]
+    return Weighed(recipe, version, have, lacking, urgent, seasonal, for_two >= COMPLETE, lacks_a_main)
 
 
-def _score(weighed: _Weighed, cooked: Mapping[str, date], today: date) -> float:
+def _score(weighed: Weighed, cooked: Mapping[str, date], today: date) -> float:
     score = weighed.have * 3
     if weighed.soon and weighed.urgent is not None:
         score += 2 + max(0, 3 - (weighed.urgent[1].days_left or 0)) * 0.5
@@ -182,7 +192,7 @@ def _score(weighed: _Weighed, cooked: Mapping[str, date], today: date) -> float:
     return score
 
 
-def _dish(weighed: _Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str) -> Dish:
+def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str) -> Dish:
     recipe, version = weighed.recipe, weighed.version
     kind: ReasonKind = "plain"
     if weighed.soon and weighed.urgent is not None:
@@ -216,11 +226,12 @@ def _dish(weighed: _Weighed, catalogue: Catalogue, cooked: Mapping[str, date], t
     )
 
 
-def _mains(version: Version) -> set[str]:
+def mains(version: Version) -> set[str]:
+    """The foods a dish is built on."""
     return {ingredient.food for ingredient in version.ingredients if ingredient.role == "main"}
 
 
-def _pick(worthy: list[_Weighed], everything: list[_Weighed]) -> list[_Weighed]:
+def _pick(worthy: list[Weighed], everything: list[Weighed]) -> list[Weighed]:
     """The best dishes that are also varied, with dishes for a vegetarian guest always among them.
 
     `worthy` are the dishes that earn a place; `everything` is every dish, best first. One dish is taken at a
@@ -232,14 +243,14 @@ def _pick(worthy: list[_Weighed], everything: list[_Weighed]) -> list[_Weighed]:
     When too few of the picked ones could feed the guest, the best that could are added: the carta grows
     before it hides a dish that would use up food about to spoil.
     """
-    picked: list[_Weighed] = []
+    picked: list[Weighed] = []
     families: Counter[str | None] = Counter()
     built_on: Counter[str] = Counter()
 
-    def turn(one: _Weighed) -> tuple[int, bool, int, float, str]:
+    def turn(one: Weighed) -> tuple[int, bool, int, float, str]:
         ready = 0 if one.soon else 1 if one.have >= COMPLETE else 2
         crowded = families[one.recipe.family] >= PER_FAMILY
-        repeated = sum(built_on[food] > 0 for food in _mains(one.version))
+        repeated = sum(built_on[food] > 0 for food in mains(one.version))
         return ready, crowded, repeated, -one.score, one.recipe.id
 
     left = list(worthy)
@@ -248,7 +259,7 @@ def _pick(worthy: list[_Weighed], everything: list[_Weighed]) -> list[_Weighed]:
         left.remove(best)
         picked.append(best)
         families[best.recipe.family] += 1
-        built_on.update(_mains(best.version))
+        built_on.update(mains(best.version))
     for weighed in everything:
         if sum(one.guest_ready for one in picked) >= GUEST_READY:
             break
@@ -257,7 +268,8 @@ def _pick(worthy: list[_Weighed], everything: list[_Weighed]) -> list[_Weighed]:
     return picked
 
 
-def _fresh(food: Food, belief: Belief) -> bool:
+def fresh_food(food: Food, belief: Belief) -> bool:
+    """Whether it is fresh food: it keeps for a couple of weeks at most and is not in the freezer."""
     return belief.place != "freezer" and food.keeps is not None and food.keeps <= FRESH_DAYS
 
 
@@ -276,12 +288,14 @@ def autonomy(dishes: list[Recipe], catalogue: Catalogue, beliefs: Mapping[str, B
         for recipe in dishes:
             takes = {
                 food.id: (in_its_unit(ingredient, food) or 0) / recipe.serves
-                for ingredient, food in _counted(recipe.version(), catalogue)
+                for ingredient, food in counted(recipe.version(), catalogue)
             }
             if times[recipe.id] < REPEATS and takes and all(stock.get(f, 0) >= a * COMPLETE for f, a in takes.items()):
                 used = [(catalogue[food_id], beliefs[food_id]) for food_id in takes]
                 last_days = [belief.days_left for _, belief in used if belief.days_left is not None]
-                possible.append((min(last_days, default=10_000), recipe, takes, any(_fresh(*pair) for pair in used)))
+                possible.append(
+                    (min(last_days, default=10_000), recipe, takes, any(fresh_food(*pair) for pair in used))
+                )
         if not possible:
             break
         _, recipe, takes, is_fresh = min(possible, key=lambda option: (option[0], option[1].id))
@@ -304,24 +318,30 @@ def compose(
     guest_eats: bool = False,
     kitchen: frozenset[str] | None = None,
     cooked: Mapping[str, date] | None = None,
+    portions: int = 1,
 ) -> Carta:
     """The carta for today.
 
     `kitchen` is the equipment the home has; a dish that needs anything else is left out. `cooked` is the last
-    day each recipe was made. When the guest eats, every dish is vegetarian and is weighed for two.
+    day each recipe was made. `portions` is how many the household cooks at a time: a dish is weighed for
+    those, and when the guest eats every dish is vegetarian and is weighed for one more.
     """
     cooked = cooked or {}
     dishes = [
         recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
     ]
     pantry_known = any(belief.standing != "assumed" for belief in beliefs.values())
-    portions = 2 if guest_eats else 1
-    weighed = [_weigh(recipe, guest_eats, portions, catalogue, beliefs, today.month) for recipe in dishes]
+    with_the_guest = portions + 1
+    served = with_the_guest if guest_eats else portions
+    weighed = [
+        weigh(recipe, guest_eats, served, catalogue, beliefs, today.month, with_the_guest=with_the_guest)
+        for recipe in dishes
+    ]
     for one in weighed:
         one.score = _score(one, cooked, today)
     ranked = sorted(weighed, key=lambda one: (-one.score, one.recipe.id))
 
-    chosen: list[_Weighed] = []
+    chosen: list[Weighed] = []
     if pantry_known:
         worthy = [
             one for one in ranked if one.have >= ENOUGH and len(one.lacking) <= LACKING_AT_MOST and not one.lacks_a_main
@@ -343,6 +363,7 @@ def compose(
         pantry_days=pantry_days,
         guest=guest,
         guest_eats=guest_eats,
+        portions=served,
         season=[words.one_of(food) for food in seasonal[:4]],
         dishes=[_dish(one, catalogue, cooked, today, guest) for one in chosen],
         pantry_known=pantry_known,

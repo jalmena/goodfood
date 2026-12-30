@@ -156,6 +156,14 @@ h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--
 .choice:active { transform: translateY(1px); }
 .choice[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
 
+/* The shopping list: a line is ticked by its name. What waits is the outline of an egg; what is in the basket steps back. */
+.shelf.is-wanted .egg-white { fill: none; stroke: var(--color-muted); stroke-width: 2.5; }
+.shelf.is-bought .shelf-name, .shelf.is-bought .shelf-days { color: var(--color-muted); }
+.shelf.is-bought .shelf-name { text-decoration: line-through; text-decoration-thickness: 1px; }
+a.shelf-name { text-decoration: none; }
+.offers { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs) var(--space-lg) 0; }
+.editor-note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
+
 /* What was just written down, and its way back. It rides above the tabs. */
 .said { position: sticky; bottom: calc(var(--tabs-height) + var(--space-xs)); z-index: var(--z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-lg) var(--space-sm) 0; padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-3); font-size: var(--text-sm); }
 

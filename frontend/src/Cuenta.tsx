@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { claimAccount, fetchAccount, Refused, signIn, type Account } from "./api";
+import { keepAccount, lastAccount } from "./outbox";
 import { Top } from "./Carta";
 import { es } from "./strings";
 
@@ -139,10 +140,25 @@ export function Gate({ children }: { children: ReactNode }) {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["account"],
-    queryFn: fetchAccount,
+    // With no way through to the server, the door opens for whoever was signed in on this phone: what is
+    // behind it then is only what the phone itself kept. The server still asks for the session at every step.
+    queryFn: async () => {
+      try {
+        const account = await fetchAccount();
+        keepAccount(account);
+        return account;
+      } catch (error) {
+        const known = lastAccount();
+        if (error instanceof Refused || !known?.signed_in) throw error;
+        return known;
+      }
+    },
     staleTime: Infinity,
   });
-  const enter = (account: Account) => client.setQueryData(["account"], account);
+  const enter = (account: Account) => {
+    keepAccount(account);
+    client.setQueryData(["account"], account);
+  };
 
   if (!data) {
     return (

@@ -32,6 +32,14 @@ Receipts arrive as files in `inbox/`, which the home shares on its network so th
 
 Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
 
+## The shopping list
+
+The list is worked out like the carta, each time it is asked for. goodfood counts the days of carta the home holds, picks the dishes worth a trip (fresh ones first while fresh days are short, varied as the carta is), and lists what they lack: under the greengrocer what is sold loose, by the piece or by weight, and under the supermarket everything else, rounded up to packs. It adds what the household has had and is short of, and a jar of pulses when too little is at home for a vegetarian guest nobody expected.
+
+Only the owner's word is stored: the lines they wrote, which may be anything at all, and the proposals they turned down. A tick is a purchase in the event log, so what is ticked is at home at once and a slip is undone like any other event.
+
+Every change to the list is put or deleted, never posted blind, so it can be repeated without harm. The page keeps the last list it was given and whatever it could not send, and sends it when it finds the server again: a shop is where the list is needed and where the connection is worst.
+
 ## Models
 
 None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model exists and is off by default. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
@@ -49,10 +57,12 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | --- | --- | --- |
 | 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
 | 1 | Foods, recipes, beliefs and a real carta | Done: the pantry and its walk through the kitchen, twenty-two recipes, the dish page, and the carta worked out from them |
-| 2 | The shopping list, and ticking it | Planned |
+| 2 | The shopping list, and ticking it | Done: the list made for the coming days, split by shop and in sold sizes, ticked on a phone with or without a connection |
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Planned |
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
+
+The household says two things about itself in the settings: where it keeps each food, and how many portions it cooks at a time, which is what a dish opens at and what the carta weighs it for.
 
 Described above and not built yet: diners with their own profiles (the guest is still named in a setting), the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.

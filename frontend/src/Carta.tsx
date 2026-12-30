@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchCarta, signOut, type Account, type Carta as CartaData, type Dish } from "./api";
 import { Egg } from "./Egg";
+import { forget, listOrCopy } from "./outbox";
 import { dayLine, es, listed } from "./strings";
 
 const t = es.carta;
@@ -17,11 +18,12 @@ export function Top({ day }: { day?: string }) {
 }
 
 /** A row of the menu. Its name is the link to the dish, and the whole row is its target. */
-function DishRow({ dish, vegetarian }: { dish: Dish; vegetarian: boolean }) {
+function DishRow({ dish, guest }: { dish: Dish; guest?: number }) {
+  // With the guest at the table the dish opens vegetarian and for one portion more, as the carta weighed it.
   return (
     <li className="dish">
       <Egg have={dish.have} size={34} />
-      <Link className="dish-name" to={vegetarian ? `/plato/${dish.id}?vegetariano=1` : `/plato/${dish.id}`}>
+      <Link className="dish-name" to={guest ? `/plato/${dish.id}?vegetariano=1&raciones=${guest}` : `/plato/${dish.id}`}>
         {dish.name}
       </Link>
       <span className="dish-time">{t.minutes(dish.hands_on_min)}</span>
@@ -33,14 +35,14 @@ function DishRow({ dish, vegetarian }: { dish: Dish; vegetarian: boolean }) {
   );
 }
 
-function Dishes({ title, dishes, vegetarian }: { title: string; dishes: Dish[]; vegetarian: boolean }) {
+function Dishes({ title, dishes, guest }: { title: string; dishes: Dish[]; guest?: number }) {
   if (dishes.length === 0) return null;
   return (
     <section>
       <h2>{title}</h2>
       <ul className="dishes">
         {dishes.map((dish) => (
-          <DishRow key={dish.id} dish={dish} vegetarian={vegetarian} />
+          <DishRow key={dish.id} dish={dish} guest={guest} />
         ))}
       </ul>
     </section>
@@ -57,6 +59,7 @@ function Session() {
     try {
       await signOut();
     } finally {
+      forget();
       client.setQueryData<Account>(["account"], (known) => known && { ...known, signed_in: false, name: null });
       client.removeQueries({ predicate: (query) => query.queryKey[0] !== "account" });
     }
@@ -71,6 +74,20 @@ function Session() {
       <button type="button" className="quiet-button is-muted" onClick={() => void leave()}>
         {es.account.signOut}
       </button>
+    </p>
+  );
+}
+
+/** When the home is running out, the carta says so and leads to the list, which is already made. */
+function Trip() {
+  const { data } = useQuery({ queryKey: ["shopping"], queryFn: listOrCopy });
+  if (!data?.list.worth) return null;
+  return (
+    <p className="range-note">
+      {data.list.call}{" "}
+      <Link className="text-link" to="/compra">
+        {t.seeList}
+      </Link>
     </p>
   );
 }
@@ -145,6 +162,8 @@ export function Carta() {
     );
   }
 
+  const forGuest = carta.guest_eats ? carta.portions : undefined;
+
   return (
     <main className="carta">
       <h1 className="visually-hidden">{es.tabs.carta}</h1>
@@ -160,6 +179,7 @@ export function Carta() {
             ))}
           </div>
           <p className="range-note">{t.split(carta.fresh_days, carta.pantry_days)}</p>
+          <Trip />
         </div>
       </div>
 
@@ -187,8 +207,8 @@ export function Carta() {
         <p className="note">{t.empty}</p>
       ) : (
         <>
-          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} vegetarian={carta.guest_eats} />
-          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} vegetarian={carta.guest_eats} />
+          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} guest={forGuest} />
+          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} guest={forGuest} />
           <p className="note">{t.handsOn}</p>
           <p className="note">{t.season(listed(carta.season))}</p>
         </>
