@@ -6,6 +6,9 @@ once, and from then on goodfood asks about them there and gives them the shelf l
 A recipe is written for a number of portions, and a household cooks its own: one, for somebody who eats
 alone most days. That number is what a dish opens at and what the carta weighs a dish for, with one more
 when the guest eats.
+
+A household also shops its own way: some go every few days and some once a week. The days of carta a trip
+is made for is what the shopping list plans towards.
 """
 
 from datetime import datetime
@@ -21,6 +24,10 @@ from goodfood.events import Place
 #: The portions a household cooks at a time until it says otherwise, and the most it may say.
 PORTIONS = 1
 MOST_PORTIONS = 8
+#: The days of carta a shopping trip is made for until the household says otherwise, and what it may say.
+HORIZON = 7
+SHORTEST_HORIZON = 3
+LONGEST_HORIZON = 10
 
 
 def moved(db: Session) -> dict[str, Place]:
@@ -48,20 +55,41 @@ def keep(db: Session, food: Food, place: Place, now: datetime) -> None:
     db.flush()
 
 
+def _said(db: Session, name: str, lowest: int, highest: int, otherwise: int) -> int:
+    """A number the household has said, when it has said one that makes sense."""
+    kept = db.get(Preference, name)
+    said = kept.value if kept is not None else None
+    return said if isinstance(said, int) and not isinstance(said, bool) and lowest <= said <= highest else otherwise
+
+
+def _say(db: Session, name: str, value: int, now: datetime) -> None:
+    kept = db.get(Preference, name)
+    if kept is None:
+        db.add(Preference(name=name, value=value, updated_at=now))
+    else:
+        kept.value, kept.updated_at = value, now
+    db.flush()
+
+
 def portions(db: Session) -> int:
     """How many portions this household cooks at a time, when nobody says otherwise for a dish."""
-    kept = db.get(Preference, "portions")
-    said = kept.value if kept is not None else None
-    return said if isinstance(said, int) and 1 <= said <= MOST_PORTIONS else PORTIONS
+    return _said(db, "portions", 1, MOST_PORTIONS, PORTIONS)
 
 
 def cook_for(db: Session, count: int, now: datetime) -> None:
     """Say how many portions this household cooks at a time."""
     if not 1 <= count <= MOST_PORTIONS:
         raise ValueError(f"a household cooks from 1 to {MOST_PORTIONS} portions at a time")
-    kept = db.get(Preference, "portions")
-    if kept is None:
-        db.add(Preference(name="portions", value=count, updated_at=now))
-    else:
-        kept.value, kept.updated_at = count, now
-    db.flush()
+    _say(db, "portions", count, now)
+
+
+def horizon(db: Session) -> int:
+    """How many days of carta this household shops for in one trip."""
+    return _said(db, "horizon", SHORTEST_HORIZON, LONGEST_HORIZON, HORIZON)
+
+
+def shop_for(db: Session, days: int, now: datetime) -> None:
+    """Say how many days of carta a shopping trip is made for."""
+    if not SHORTEST_HORIZON <= days <= LONGEST_HORIZON:
+        raise ValueError(f"a trip is made for {SHORTEST_HORIZON} to {LONGEST_HORIZON} days of carta")
+    _say(db, "horizon", days, now)

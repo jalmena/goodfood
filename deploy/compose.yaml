@@ -9,7 +9,7 @@ name: goodfood
 
 services:
   goodfood:
-    image: ghcr.io/jalmena/goodfood:0.7.0
+    image: ghcr.io/jalmena/goodfood:0.7.1
     container_name: goodfood
     restart: unless-stopped
     ports:
@@ -75,7 +75,7 @@ x-casaos:
   category: Home
   # Served by GitHub, not by goodfood, so the card keeps its picture when the app is down.
   icon: https://raw.githubusercontent.com/jalmena/goodfood/main/brand/logo/favicon.svg
-  version: "0.7.0"
+  version: "0.7.1"
   title:
     en_us: goodfood
   tagline:

@@ -30,9 +30,10 @@ from goodfood.ids import uuid7
 from goodfood.recipes import Library, Recipe, in_its_unit, needed
 from goodfood.standins import StandIns, cover
 
-#: Days of carta a trip is made for, and how many of them should count on fresh food.
-HORIZON = 5
-FRESH = 3
+#: Days of carta a trip is made for, unless the household says otherwise.
+HORIZON = 7
+#: The share of those days that should count on fresh food. More would spoil before it is cooked.
+FRESH_SHARE = 0.55
 #: With this many days of carta or fewer, a trip is worth making.
 RUNNING_LOW = 2
 #: A dish turned down is not proposed again for this many days.
@@ -98,6 +99,11 @@ class ShoppingList(BaseModel):
     lines: list[Line]
     #: Whether goodfood has been told anything about this kitchen. Until then it has nothing to make a list from.
     pantry_known: bool
+
+
+def fresh_days_wanted(horizon: int) -> int:
+    """How many of the days a trip is made for should count on fresh food: about half, and never fewer than two."""
+    return max(2, round(horizon * FRESH_SHARE))
 
 
 def shop_of(food: Food) -> Shop:
@@ -199,6 +205,7 @@ def plan(
     cooked: Mapping[str, date],
     turned_down: frozenset[str] = frozenset(),
     stand_ins: StandIns | None = None,
+    horizon: int = HORIZON,
 ) -> list[Weighed]:
     """The dishes worth shopping for: as many as bring the carta up to what a trip is made for.
 
@@ -207,7 +214,8 @@ def plan(
     than a couple of one cuisine, and a dish built on something the home cannot already cook before another
     one on the same chickpeas.
     """
-    wanted = min(MOST, max(HORIZON - days, FRESH - fresh_days, 0))
+    fresh = fresh_days_wanted(horizon)
+    wanted = min(MOST, max(horizon - days, fresh - fresh_days, 0))
     weighed = [
         weigh(recipe, False, recipe.serves, catalogue, beliefs, today.month, stand_ins=stand_ins) for recipe in dishes
     ]
@@ -217,7 +225,7 @@ def plan(
             built_on.update(mains(one.version))
     left = [one for one in weighed if one.have < COMPLETE and one.recipe.id not in turned_down]
     families: Counter[str | None] = Counter()
-    fresh_wanted = max(0, FRESH - fresh_days)
+    fresh_wanted = max(0, fresh - fresh_days)
     picked: list[Weighed] = []
 
     def turn(one: Weighed) -> tuple[bool, bool, int, float, str]:
@@ -360,8 +368,9 @@ def look(
     guest: str,
     kitchen: frozenset[str] | None = None,
     stand_ins: StandIns | None = None,
+    horizon: int = HORIZON,
 ) -> ShoppingList:
-    """The shopping list as it stands now."""
+    """The shopping list as it stands now. `horizon` is how many days of carta the household shops for."""
     today = now.astimezone(zone).date()
     log = events.live(db)
     beliefs = derive(log, catalogue, now, zone)
@@ -388,6 +397,7 @@ def look(
             cooked=cooked,
             turned_down=no_dishes,
             stand_ins=stand_ins,
+            horizon=horizon,
         )
         for food_id, asked in _asked(planned, catalogue, beliefs, stand_ins).items():
             if food_id not in no_foods:
