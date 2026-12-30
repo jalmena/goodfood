@@ -228,18 +228,20 @@ def plan(
     portions: float = MEALS_A_DAY,
     vegetarian: Collection[str] = (),
     avoid: Collection[str] = (),
+    more: int = 0,
 ) -> list[Weighed]:
     """The dishes worth shopping for: as many as bring the carta up to what a trip is made for.
 
     Each one is a day of carta: it is bought for `portions`, which is a day of the owner's meals in the
     portions a recipe is written for. `vegetarian` names the dishes the owner eats in their vegetarian
-    version, and `avoid` is what the owner does not eat. While the home is short of fresh
+    version, and `avoid` is what the owner does not eat. `more` asks for that many dishes beyond what the
+    days alone call for. While the home is short of fresh
     days, dishes cooked with fresh food go first. After that the plan is varied the way the carta is: no more
     than a couple of one cuisine, and a dish built on something the home cannot already cook before another
     one on the same chickpeas.
     """
     fresh = fresh_days_wanted(horizon)
-    wanted = min(MOST, max(horizon - days, fresh - fresh_days, 0))
+    wanted = min(MOST, max(horizon - days, fresh - fresh_days, 0) + more)
     weighed = [
         weigh(
             recipe, recipe.id in vegetarian, portions, catalogue, beliefs, today.month, stand_ins=stand_ins, avoid=avoid
@@ -421,10 +423,29 @@ def look(
     days, fresh_days, _ = days_for(owner, dishes, catalogue, beliefs, stand_ins)
     no_foods, no_dishes = _refused(db, log, now)
 
+    def propose(planned: Sequence[Weighed]) -> dict[str, Line]:
+        """What goodfood would put on the list for those dishes, with what is running out and the guest's jar."""
+        lines: dict[str, Line] = {}
+        for food_id, asked in _asked(planned, catalogue, beliefs, stand_ins, a_day, avoid).items():
+            if food_id not in no_foods:
+                lines[food_id] = _line(asked.food, to_bring(asked.food, asked.short), "dish", dishes=asked.dishes)
+        for food, reason in _running_out(catalogue, beliefs):
+            if food.id not in lines and food.id not in no_foods:
+                lines[food.id] = _line(food, food.pack, "restock", reason=reason)
+        # A jar is kept for a guest who eats no meat or fish, when the home has one: they come without notice.
+        guest = next((one.name for one in diners if one.kind == "guest" and one.diet in ("vegan", "vegetarian")), None)
+        coming = {line.key: line.amount or 0 for line in lines.values()}
+        spare = _for_the_guest(library, catalogue, beliefs, coming) if guest else None
+        if guest and spare is not None and spare.id not in lines and spare.id not in no_foods:
+            lines[spare.id] = _line(spare, spare.pack, "guest", reason=words.for_the_guest(guest))
+        return lines
+
     planned: list[Weighed] = []
     lines: dict[str, Line] = {}
-    if pantry_known:
-        planned = plan(
+    # The plan is made for the days the home is short of, and then checked against its own count: dishes
+    # share what they are made of, so a dish more is added until the trip really gives the days it is for.
+    for more in range(MOST + 1 if pantry_known else 0):
+        longer = plan(
             dishes,
             catalogue,
             beliefs,
@@ -438,19 +459,13 @@ def look(
             portions=a_day,
             vegetarian=without_meat,
             avoid=avoid,
+            more=more,
         )
-        for food_id, asked in _asked(planned, catalogue, beliefs, stand_ins, a_day, avoid).items():
-            if food_id not in no_foods:
-                lines[food_id] = _line(asked.food, to_bring(asked.food, asked.short), "dish", dishes=asked.dishes)
-        for food, reason in _running_out(catalogue, beliefs):
-            if food.id not in lines and food.id not in no_foods:
-                lines[food.id] = _line(food, food.pack, "restock", reason=reason)
-        # A jar is kept for a guest who eats no meat or fish, when the home has one: they come without notice.
-        guest = next((one.name for one in diners if one.kind == "guest" and one.diet in ("vegan", "vegetarian")), None)
-        coming = {line.key: line.amount or 0 for line in lines.values()}
-        spare = _for_the_guest(library, catalogue, beliefs, coming) if guest else None
-        if guest and spare is not None and spare.id not in lines and spare.id not in no_foods:
-            lines[spare.id] = _line(spare, spare.pack, "guest", reason=words.for_the_guest(guest))
+        if more and len(longer) == len(planned):
+            break  # there is no other dish to add
+        planned, lines = longer, propose(longer)
+        if days_for(owner, dishes, catalogue, _after(beliefs, list(lines.values()), today), stand_ins)[0] >= horizon:
+            break
 
     # What the owner wrote down goes on whatever goodfood thinks, and their word is the one that stands.
     for item in db.scalars(

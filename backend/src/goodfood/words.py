@@ -170,8 +170,9 @@ def to_buy(food: Food, amount: float) -> str:
     """How much to bring home, as a shopping list says it: "6", "3 latas", "800 g", "1,5 kg"."""
     if food.unit == "piece":
         number = max(1, round(amount))
-        container = (food.one if number == 1 else food.many) or ""
-        word = container.split(" de ")[0] if " de " in container else ""
+        # "3 latas" of tuna says something the name does not; "12 tortillas" of tortillas would say it twice.
+        holds = [(form or "").split(" de ")[0] for form in (food.one, food.many) if " de " in (form or "")]
+        word = holds[0 if number == 1 else -1] if holds and food.name.split()[0] not in holds else ""
         return f"{number} {word}".strip()
     if amount >= 1000:
         big = amount / 1000

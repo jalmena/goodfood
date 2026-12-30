@@ -174,6 +174,8 @@ def test_amounts_read_as_a_shopping_list_says_them(foods: Catalogue) -> None:
         ("carrot", 1250): "1,25 kg",
         ("milk", 6000): "6 l",
         ("cooking-cream", 200): "200 ml",
+        ("corn-tortilla", 12): "12",  # the name already says what they are
+        ("hot-dog-bun", 6): "6",
     }
     assert {key: words.to_buy(foods[key[0]], key[1]) for key in reads} == reads
 
@@ -353,6 +355,17 @@ def test_what_does_not_make_sense_is_refused(
 ) -> None:
     answer = kitchen.request(method, path, json=body)
     assert answer.status_code == status, answer.text
+
+
+def test_a_dish_more_is_planned_when_the_dishes_share_what_they_are_made_of(
+    db: Session, foods: Catalogue, library: Library
+) -> None:
+    # Three days of carta wanted and one at home. Two dishes would do, if both did not want the one jar of
+    # chickpeas the home holds: the list counts again with what it would buy, and plans until the days are there.
+    see(db, foods, "chickpeas", "spinach", "crushed-tomato")
+    made = listed(db, foods, library, horizon=3)
+    assert made.days == 1 and made.days_after >= 3
+    assert len(made.dishes) >= 2
 
 
 def test_the_household_says_how_many_days_it_shops_for(kitchen: TestClient) -> None:
