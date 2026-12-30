@@ -37,7 +37,8 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 
 ## Accounts and safety
 
-- One local account, claimed on the first visit; no open registration.
+- One local account, claimed on the first visit; no open registration. The password is kept as an argon2 hash and a session as the SHA-256 of a token that lives only in the browser's cookie.
+- A request that changes anything is accepted only from goodfood's own pages, which the browser itself vouches for.
 - Requests are accepted only for private addresses and for hostnames the operator lists, which blocks DNS rebinding.
 - An encrypted backup is written every night inside the data directory and read back every week.
 
@@ -53,4 +54,4 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
 
-Described above and not built yet: the local account, diners with their own profiles (the guest is still named in a setting), and the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`.
+Described above and not built yet: diners with their own profiles (the guest is still named in a setting), the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.

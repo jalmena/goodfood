@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, String, Uuid
+from sqlalchemy import JSON, Boolean, ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from goodfood.db.base import Base
@@ -38,3 +38,30 @@ class Event(Base):
     #: For an undo: the group it takes back.
     undoes: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
     detail: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+
+
+class Account(Base):
+    """The one account of this goodfood (see goodfood.account)."""
+
+    __tablename__ = "accounts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    name: Mapped[str] = mapped_column(String(40))
+    #: The argon2 hash of the password. The password itself is never stored.
+    password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    #: Always true and unique, so the table cannot hold a second account even if two visitors claim at once.
+    only: Mapped[bool] = mapped_column(Boolean, default=True, unique=True)
+
+
+class AuthSession(Base):
+    """A signed-in browser. The token is in its cookie; here is only the token's SHA-256."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    last_seen_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)

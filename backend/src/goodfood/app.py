@@ -6,12 +6,14 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from goodfood import __version__
-from goodfood.api import carta, dishes, foods, pantry
+from goodfood.account import Attempts
+from goodfood.api import account, carta, dishes, foods, pantry
+from goodfood.api.deps import require_account
 from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
 from goodfood.db.engine import database_answers, make_engine, make_session_factory
@@ -57,6 +59,40 @@ class HostGuard:
         await self.app(scope, receive, send)
 
 
+class SameSite:
+    """Refuse a request that changes something when it comes from another site's page.
+
+    A page on the internet can make the visitor's browser send requests here, cookie included. The browser
+    says where a request comes from (Sec-Fetch-Site, or Origin in older ones), and only our own pages may
+    change anything. A client that is not a browser sends neither header and is let through: it has no cookie
+    of ours unless somebody gave it one.
+    """
+
+    UNSAFE = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["method"] in self.UNSAFE and scope["path"].startswith("/api/"):
+            headers = {name: value.decode("latin-1") for name, value in scope["headers"]}
+            site = headers.get(b"sec-fetch-site")
+            origin = headers.get(b"origin")
+            if site is not None:
+                ours = site in ("same-origin", "none")
+            elif origin is not None:
+                ours = origin.split("://", 1)[-1].lower() == headers.get(b"host", "").lower()
+            else:
+                ours = True
+            if not ours:
+                refusal = JSONResponse(
+                    {"detail": "That request did not come from goodfood's own pages."}, status_code=403
+                )
+                await refusal(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
 def create_app(settings: Settings | None = None, clock: Callable[[], datetime] = utcnow) -> FastAPI:
     """Build the application. `clock` says what time it is, so a test can set the date."""
     settings = settings or Settings()
@@ -85,6 +121,8 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     app.state.catalogue = catalogue
     app.state.library = library
     app.state.clock = clock
+    app.state.attempts = Attempts()
+    app.add_middleware(SameSite)
     app.add_middleware(HostGuard, allowed=settings.hostnames)
 
     @app.get("/healthz", include_in_schema=False)
@@ -94,8 +132,9 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
         body = {"status": "ok" if database else "degraded", "version": __version__, "database": database}
         return JSONResponse(body, status_code=200 if database else 503)
 
+    app.include_router(account.router)
     for module in (carta, dishes, foods, pantry):
-        app.include_router(module.router)
+        app.include_router(module.router, dependencies=[Depends(require_account)])
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():
         _serve_frontend(app, settings.static_dir.resolve())

@@ -3,10 +3,12 @@
 from datetime import datetime, tzinfo
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, HTTPException, Request
 
+from goodfood import account
 from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
+from goodfood.db.session import DbSession
 from goodfood.recipes import Library
 
 
@@ -41,3 +43,9 @@ Recipes = Annotated[Library, Depends(get_library)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 Now = Annotated[datetime, Depends(get_now)]
 Zone = Annotated[tzinfo, Depends(get_zone)]
+
+
+def require_account(request: Request, db: DbSession, now: Now) -> None:
+    """Let the request through only with a good session. Everything but the account's own routes asks for it."""
+    if account.find_session(db, request.cookies.get(account.COOKIE), now) is None:
+        raise HTTPException(status_code=401, detail="Sign in first.")
