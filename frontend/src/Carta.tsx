@@ -18,12 +18,12 @@ export function Top({ day }: { day?: string }) {
 }
 
 /** A row of the menu. Its name is the link to the dish, and the whole row is its target. */
-function DishRow({ dish, guest }: { dish: Dish; guest?: number }) {
-  // With the guest at the table the dish opens vegetarian and for one portion more, as the carta weighed it.
+function DishRow({ dish, guests }: { dish: Dish; guests: string[] }) {
+  // With guests at the table the dish opens for all of them, as the carta weighed it: the server knows how.
   return (
     <li className="dish">
       <Egg have={dish.have} size={34} />
-      <Link className="dish-name" to={guest ? `/plato/${dish.id}?vegetariano=1&raciones=${guest}` : `/plato/${dish.id}`}>
+      <Link className="dish-name" to={guests.length ? `/plato/${dish.id}?con=${guests.join(",")}` : `/plato/${dish.id}`}>
         {dish.name}
       </Link>
       <span className="dish-time">{t.minutes(dish.hands_on_min)}</span>
@@ -35,14 +35,14 @@ function DishRow({ dish, guest }: { dish: Dish; guest?: number }) {
   );
 }
 
-function Dishes({ title, dishes, guest }: { title: string; dishes: Dish[]; guest?: number }) {
+function Dishes({ title, dishes, guests }: { title: string; dishes: Dish[]; guests: string[] }) {
   if (dishes.length === 0) return null;
   return (
     <section>
       <h2>{title}</h2>
       <ul className="dishes">
         {dishes.map((dish) => (
-          <DishRow key={dish.id} dish={dish} guest={guest} />
+          <DishRow key={dish.id} dish={dish} guests={guests} />
         ))}
       </ul>
     </section>
@@ -93,12 +93,13 @@ function Trip() {
 }
 
 export function Carta() {
-  const [guestEats, setGuestEats] = useState(false);
+  // The guests who eat today, by their id.
+  const [eating, setEating] = useState<string[]>([]);
   const [shown, setShown] = useState<CartaData>();
   const [failed, setFailed] = useState(false);
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
-    queryKey: ["carta", guestEats],
-    queryFn: () => fetchCarta(guestEats),
+    queryKey: ["carta", eating],
+    queryFn: () => fetchCarta(eating),
     placeholderData: keepPreviousData,
   });
 
@@ -111,7 +112,7 @@ export function Carta() {
   useEffect(() => {
     if (isError && shown) {
       setFailed(true);
-      setGuestEats(shown.guest_eats);
+      setEating(shown.diners.filter((seat) => seat.eats).map((seat) => seat.id));
     }
   }, [isError, shown]);
 
@@ -162,7 +163,7 @@ export function Carta() {
     );
   }
 
-  const forGuest = carta.guest_eats ? carta.portions : undefined;
+  const atTable = carta.diners.filter((seat) => seat.eats).map((seat) => seat.id);
 
   return (
     <main className="carta">
@@ -183,20 +184,22 @@ export function Carta() {
         </div>
       </div>
 
-      <label className="guest">
-        {t.guestEats(carta.guest)}
-        <input
-          className="switch"
-          type="checkbox"
-          role="switch"
-          name="guest"
-          checked={guestEats}
-          onChange={(event) => {
-            setFailed(false);
-            setGuestEats(event.target.checked);
-          }}
-        />
-      </label>
+      {carta.diners.map((seat) => (
+        <label key={seat.id} className="guest">
+          {t.guestEats(seat.name)}
+          <input
+            className="switch"
+            type="checkbox"
+            role="switch"
+            name={`guest-${seat.id}`}
+            checked={eating.includes(seat.id)}
+            onChange={(event) => {
+              setFailed(false);
+              setEating(event.target.checked ? [...eating, seat.id] : eating.filter((id) => id !== seat.id));
+            }}
+          />
+        </label>
+      ))}
       {failed && (
         <p className="alert" role="alert">
           {t.error}
@@ -207,8 +210,8 @@ export function Carta() {
         <p className="note">{t.empty}</p>
       ) : (
         <>
-          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} guest={forGuest} />
-          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} guest={forGuest} />
+          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} guests={atTable} />
+          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} guests={atTable} />
           <p className="note">{t.handsOn}</p>
           <p className="note">{t.season(listed(carta.season))}</p>
         </>

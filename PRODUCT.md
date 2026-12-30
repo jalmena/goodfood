@@ -93,6 +93,8 @@ Keeping it honest:
 ## Diners
 
 - The owner and their guests each have a profile, editable in the app: name, way of eating, allergies and intolerances, dislikes. Habitual guests are kept; an occasional one can be added on the spot.
+- A profile also says how much somebody eats, against the portion a recipe is written for, and what they want from their food: to eat well, to stay as they are, to lose fat or to gain muscle. A portion is then a meal at the size of whoever eats it: a dish opens with one for each diner at the table, and the carta, the days it counts and the shopping list are worked out for what they really eat.
+- A dish comes in the version everybody at the table can eat, without anything any of them is allergic to or would rather not find on the plate. A dish that cannot be cooked that way is not offered.
 - Diners appear by name ("Hoy come Ana"), never by a pronoun.
 - Allergies are hard limits, enforced by rules and never left to a language model.
 - A safety pantry of long-life vegetarian protein, so an unplanned guest is always covered.

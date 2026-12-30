@@ -29,7 +29,8 @@ services:
       # What the kitchen has (comma-separated): hob, blender, microwave, forced-air, crisp, grill, steamer.
       # A dish that needs anything else stays off the carta. Left out, the kitchen is taken to have all of it.
       # GOODFOOD_KITCHEN: "hob, blender, microwave"
-      # The name of the habitual guest, shown on the switch that makes the carta vegetarian for two.
+      # A guest who comes often and eats no meat or fish, to start with one. It is read once, the first time
+      # the application is opened; after that, diners are added and changed in its settings.
       # GOODFOOD_SAMPLE_GUEST: "Ana"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]

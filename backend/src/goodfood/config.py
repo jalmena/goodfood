@@ -26,8 +26,9 @@ class Settings(BaseSettings):
     static_dir: Path | None = None
     #: Comma-separated public hostnames the server answers to, besides private addresses and localhost.
     allowed_hosts: str = ""
-    #: The habitual guest's name, until diners are stored in the database.
-    sample_guest: str = "Ana"
+    #: The name of a guest who comes often and eats vegetarian, to start with one. It is read once, the first
+    #: time the diners are asked for; after that, diners are whoever the owner says in the application.
+    sample_guest: str | None = None
     #: Bring the database up to date when the server starts.
     auto_migrate: bool = True
     #: The household's time zone, by its name (Europe/Madrid). Empty: the TZ of the system, or UTC.
