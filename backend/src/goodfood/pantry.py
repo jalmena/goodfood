@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from goodfood import events
 from goodfood.beliefs import Belief, derive
 from goodfood.catalogue import Catalogue, Food, alphabetical
-from goodfood.events import Level, Place
+from goodfood.events import Level, Place, Source
 
 #: A belief in words: at or above each figure.
 SURE_FROM = 0.8
@@ -126,15 +126,19 @@ def bought(
     amount: float | None = None,
     place: Place | None = None,
     on: date | None = None,
+    source: Source = "hand",
 ) -> uuid.UUID:
-    """It came home, today unless another day is given. A day in the future is refused."""
+    """It came home, today unless another day is given. A day in the future is refused.
+
+    `source` is how goodfood heard of it: said by hand, or ticked on the shopping list.
+    """
     at = now
     if on is not None:
         if on > now.astimezone(zone).date():
             raise ValueError("food cannot have come home on a day that has not arrived")
         if on < now.astimezone(zone).date():
             at = datetime.combine(on, time(12), tzinfo=zone)
-    return events.record(db, "acquired", "hand", food_id=food.id, at=at, amount=amount, place=place).group_id
+    return events.record(db, "acquired", source, food_id=food.id, at=at, amount=amount, place=place).group_id
 
 
 def moved(db: Session, food: Food, now: datetime, *, place: Place, amount: float | None = None) -> uuid.UUID:

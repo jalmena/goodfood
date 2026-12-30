@@ -1,6 +1,6 @@
 // Every word the interface shows, in one place, so a second language is one more object.
 
-import type { Level, Place } from "./api";
+import type { Level, Place, Shop } from "./api";
 
 export const es = {
   tabs: { label: "Secciones", carta: "Carta", despensa: "Despensa", compra: "Compra", semana: "Semana" },
@@ -19,6 +19,7 @@ export const es = {
     unknown: "Todavía no sé qué hay en tu cocina. Cuéntamelo y la carta se llena sola.",
     tell: "Repasar la cocina",
     empty: "Con lo que hay en casa no sale ningún plato. Toca ir a comprar.",
+    seeList: "Ver la lista",
     loading: "Preparando la carta",
     error: "No he podido traer la carta. El servidor no responde.",
     retry: "Volver a intentarlo",
@@ -84,6 +85,33 @@ export const es = {
     nothing: "Toca algo para cambiarlo.",
     error: "No he podido guardar el repaso. Inténtalo otra vez.",
   },
+  shopping: {
+    title: "Compra",
+    unknown: "Todavía no sé qué hay en tu cocina. Cuéntamelo y te traigo la lista hecha.",
+    review: "Repasar la cocina",
+    shops: { greengrocer: "Frutería", supermarket: "Súper", other: "Otras cosas" } satisfies Record<Shop, string>,
+    add: "Añadir algo",
+    addHint: "leche, pilas, papel de horno",
+    asWritten: (text: string) => `Apuntar «${text}»`,
+    nothing: "No hay nada que comprar.",
+    after: (days: number) =>
+      days === 1 ? "Con todo comprado tendrás carta para 1 día." : `Con todo comprado tendrás carta para ${days} días.`,
+    dishes: "Para cocinar estos días",
+    edit: "Retocar la lista",
+    done: "Listo",
+    editLead: "Toca una línea para quitarla o para decirme que ya lo tienes.",
+    about: (name: string) => `Qué hacer con ${name}`,
+    askedBy: (dishes: string) => `Para ${dishes}.`,
+    notThis: "No lo compro",
+    haveIt: "Ya lo tengo",
+    remove: "Quitar",
+    notThisDish: "No me apetece",
+    offline: "Sin conexión con casa. Lo que marques se guarda aquí y se envía al volver.",
+    unsent: (count: number) => (count === 1 ? "Queda 1 cambio por enviar." : `Quedan ${count} cambios por enviar.`),
+    loading: "Haciendo la lista",
+    error: "No he podido traer la lista. El servidor no responde.",
+    failed: "No he podido apuntarlo. Inténtalo otra vez.",
+  },
   dish: {
     back: "Volver a la carta",
     work: (handsOn: number, total: number) =>
@@ -115,9 +143,15 @@ export const es = {
     moved: (name: string, place: string) => `Apuntado: ${name}, ${place.toLowerCase()}.`,
     cooked: "Apuntado. La despensa ya ha descontado lo que llevaba.",
     reviewed: (n: number) => (n === 1 ? "Repaso guardado: 1 cosa." : `Repaso guardado: ${n} cosas.`),
+    listed: (name: string) => `Apuntado en la lista: ${name}.`,
+    unlisted: (name: string) => `Fuera de la lista: ${name}.`,
+    atHome: (name: string) => `Apuntado: ya hay ${name} en casa.`,
   },
   settings: {
     title: "Ajustes",
+    portions: "Raciones",
+    portionsLead: "Con cuántas abro cada receta y para cuántas miro si hay bastante en casa. Cuando come alguien más, cuento una más.",
+    portionsSaid: (count: number) => (count === 1 ? "Apuntado: 1 ración." : `Apuntado: ${count} raciones.`),
     places: "Dónde guardas cada cosa",
     placesLead: "Yo propongo un sitio para cada cosa. Si tú la guardas en otro, dímelo: te preguntaré por ella allí y le daré el plazo que tiene allí.",
     find: "Buscar",
@@ -150,7 +184,6 @@ export const es = {
     signOut: "Cerrar sesión",
   },
   later: {
-    compra: "Aquí estará la lista, hecha cuando compense ir.",
     semana: "Aquí estará la brújula de tu semana.",
     notYet: "Todavía no está construida.",
   },

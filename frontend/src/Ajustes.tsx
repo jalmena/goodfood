@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchFoods, keepFood, type Food, type Place } from "./api";
+import { fetchFoods, fetchKitchen, keepFood, tellKitchen, type Food, type Place } from "./api";
 import { Said, type Saying } from "./Said";
 import { capital, es, fold } from "./strings";
 
 const s = es.settings;
 const p = es.pantry;
 const PLACES: Place[] = ["fridge", "freezer", "pantry"];
+/** The most portions a household may say it cooks at a time. The server holds the same line. */
+const MOST_PORTIONS = 8;
 
 /** One food and where it is kept. Its name opens the three places it can go to. */
 function Kept({
@@ -52,10 +54,23 @@ function Kept({
 export function Ajustes() {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["foods"], queryFn: () => fetchFoods() });
+  const kitchen = useQuery({ queryKey: ["kitchen"], queryFn: fetchKitchen });
   const [open, setOpen] = useState<string>();
   const [text, setText] = useState("");
   const [saying, setSaying] = useState<Saying>();
   const [failed, setFailed] = useState(false);
+
+  async function cookFor(count: number) {
+    setFailed(false);
+    try {
+      client.setQueryData(["kitchen"], await tellKitchen({ portions: count }));
+      setSaying({ text: s.portionsSaid(count) });
+      // How many portions are cooked changes what every dish opens at and what the carta weighs it for.
+      await Promise.all(["carta", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    } catch {
+      setFailed(true);
+    }
+  }
 
   async function move(food: Food, place: Place) {
     setFailed(false);
@@ -102,6 +117,34 @@ export function Ajustes() {
         {es.dish.back}
       </Link>
       <h1>{s.title}</h1>
+      {kitchen.data && (
+        <section>
+          <h2>{s.portions}</h2>
+          <p className="lead">{s.portionsLead}</p>
+          <div className="portions" role="group" aria-label={s.portions}>
+            <span>{s.portions}</span>
+            <button
+              type="button"
+              className="round"
+              aria-label={es.dish.fewer}
+              disabled={kitchen.data.portions <= 1}
+              onClick={() => void cookFor(kitchen.data.portions - 1)}
+            >
+              −
+            </button>
+            <output aria-live="polite">{kitchen.data.portions}</output>
+            <button
+              type="button"
+              className="round"
+              aria-label={es.dish.more}
+              disabled={kitchen.data.portions >= MOST_PORTIONS}
+              onClick={() => void cookFor(kitchen.data.portions + 1)}
+            >
+              +
+            </button>
+          </div>
+        </section>
+      )}
       <h2>{s.places}</h2>
       <p className="lead">{s.placesLead}</p>
 

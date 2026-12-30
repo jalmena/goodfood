@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from goodfood import events
+from goodfood import events, kitchen
 from goodfood.api.deps import AppSettings, Foods, Now, Recipes, Zone
 from goodfood.beliefs import derive
 from goodfood.carta import Carta, compose
@@ -29,4 +29,5 @@ def carta(
         guest_eats=guest,
         kitchen=settings.equipment,
         cooked=cooked,
+        portions=kitchen.portions(db),
     )

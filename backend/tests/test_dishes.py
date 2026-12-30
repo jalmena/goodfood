@@ -32,7 +32,7 @@ def pantry(kitchen: TestClient) -> dict[str, float]:
 
 
 def test_a_dish_reads_as_a_cook_would_write_it(kitchen: TestClient) -> None:
-    hake = dish(kitchen, "hake-in-green-sauce")
+    hake = dish(kitchen, "hake-in-green-sauce", portions=2)  # the two portions it is written for
     assert (hake["name"], hake["portions"], hake["hands_on_min"], hake["total_min"]) == (
         "Merluza en salsa verde",
         2,
@@ -54,6 +54,20 @@ def test_a_dish_reads_as_a_cook_would_write_it(kitchen: TestClient) -> None:
     assert hake["cooked_here"] is False
 
 
+def test_a_dish_opens_at_what_the_household_cooks_at_a_time(kitchen: TestClient) -> None:
+    alone = dish(kitchen, "hake-in-green-sauce")  # one portion, until the household says otherwise
+    assert alone["portions"] == 1 and lines(alone)[0] == "200 g de merluza, en lomos, con su piel"
+
+    assert kitchen.get("/api/v1/kitchen").json() == {"portions": 1}
+    assert kitchen.put("/api/v1/kitchen", json={"portions": 2}).json() == {"portions": 2}
+    both = dish(kitchen, "hake-in-green-sauce")
+    assert both["portions"] == 2 and lines(both)[0] == "400 g de merluza, en lomos, con su piel"
+    assert dish(kitchen, "hake-in-green-sauce", portions=1)["portions"] == 1  # asking still has the last word
+
+    assert kitchen.put("/api/v1/kitchen", json={"portions": 0}).status_code == 422
+    assert kitchen.put("/api/v1/kitchen", json={"portions": 9}).status_code == 422
+
+
 def test_a_dish_is_scaled_to_the_portions_asked_for(kitchen: TestClient) -> None:
     assert lines(dish(kitchen, "hake-in-green-sauce", portions=1))[:4] == [
         "200 g de merluza, en lomos, con su piel",
@@ -67,7 +81,7 @@ def test_a_dish_is_scaled_to_the_portions_asked_for(kitchen: TestClient) -> None
 
 
 def test_the_vegetarian_version_is_its_own_dish(kitchen: TestClient) -> None:
-    beans = dish(kitchen, "hake-in-green-sauce", vegetarian="true")
+    beans = dish(kitchen, "hake-in-green-sauce", vegetarian="true", portions=2)
     assert (beans["name"], beans["vegetarian"], beans["other"]) == (
         "Alubias blancas en salsa verde",
         True,
@@ -97,16 +111,16 @@ def test_a_dish_marks_what_is_at_home_and_what_the_label_must_settle(kitchen: Te
     def have(page: dict[str, Any]) -> dict[str, str]:
         return {line["food_id"]: line["have"] for line in page["ingredients"]}
 
-    nothing = have(dish(kitchen, "green-curry-with-broccoli"))
+    nothing = have(dish(kitchen, "green-curry-with-broccoli", portions=2))
     assert (nothing["chicken-breast"], nothing["olive-oil"], nothing["salt"]) == ("none", "uncounted", "uncounted")
 
     kitchen.post("/api/v1/pantry/chicken-breast/bought", json={"amount": 200})
     kitchen.post("/api/v1/pantry/broccoli/bought", json={})
-    some = have(dish(kitchen, "green-curry-with-broccoli"))
-    assert (some["chicken-breast"], some["broccoli"]) == ("some", "all")  # 200 g of the 300 it asks for
-    assert have(dish(kitchen, "green-curry-with-broccoli", portions=1))["chicken-breast"] == "all"
+    some = have(dish(kitchen, "green-curry-with-broccoli", portions=2))
+    assert (some["chicken-breast"], some["broccoli"]) == ("some", "all")  # 200 g of the 300 it asks for, for two
+    assert have(dish(kitchen, "green-curry-with-broccoli"))["chicken-breast"] == "all"  # and enough for one
 
-    curry = dish(kitchen, "green-curry-with-broccoli")
+    curry = dish(kitchen, "green-curry-with-broccoli", portions=2)
     paste = next(line for line in curry["ingredients"] if line["food_id"] == "green-curry-paste")
     assert paste["check_label"] is True and paste["text"] == "2 cucharadas de pasta de curri verde"
 
@@ -116,7 +130,7 @@ def test_cooking_a_dish_takes_its_food_from_the_pantry_and_can_be_taken_back(kit
     kitchen.post("/api/v1/pantry/artichoke/bought", json={"amount": 6})
     kitchen.post("/api/v1/pantry/lemon/bought", json={"amount": 2})
 
-    made = kitchen.post("/api/v1/dishes/artichokes-with-egg/cooked", json={})
+    made = kitchen.post("/api/v1/dishes/artichokes-with-egg/cooked", json={"portions": 2})
     assert made.status_code == 200
     after = pantry(kitchen)
     assert (after["egg"], after["lemon"]) == (8, 1.5) and "artichoke" not in after
@@ -131,7 +145,7 @@ def test_cooking_a_dish_takes_its_food_from_the_pantry_and_can_be_taken_back(kit
 def test_cooking_for_one_takes_half_and_an_optional_ingredient_counts_only_if_it_was_there(kitchen: TestClient) -> None:
     for food, amount in {"chicken-breast": 300, "broccoli": 1, "coconut-milk": 400, "lime": 2}.items():
         kitchen.post(f"/api/v1/pantry/{food}/bought", json={"amount": amount})
-    kitchen.post("/api/v1/dishes/green-curry-with-broccoli/cooked", json={"portions": 1})
+    kitchen.post("/api/v1/dishes/green-curry-with-broccoli/cooked", json={})  # one portion is what this home cooks
     after = pantry(kitchen)
     assert (after["chicken-breast"], after["broccoli"], after["coconut-milk"]) == (150, 0.5, 200)
     assert after["lime"] == 1.75  # the lime is optional and was at home, so goodfood takes it as used

@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from goodfood import dishes, events
+from goodfood import dishes, events, kitchen
 from goodfood.api.deps import Foods, Now, Recipes, Zone
 from goodfood.beliefs import derive
 from goodfood.db.session import DbSession
@@ -20,7 +20,7 @@ MOST_PORTIONS = 12
 
 
 class Cooked(BaseModel):
-    """The dish was cooked. Without a number, the portions it is written for."""
+    """The dish was cooked. Without a number, the portions this household cooks at a time."""
 
     portions: float | None = Field(default=None, gt=0, le=MOST_PORTIONS)
     vegetarian: bool = False
@@ -50,8 +50,13 @@ def read(
     vegetarian: bool = False,
     portions: Annotated[float | None, Query(gt=0, le=MOST_PORTIONS)] = None,
 ) -> Page:
-    """The dish as the cook reads it, for the portions asked for, with what is at home marked."""
+    """The dish as the cook reads it, with what is at home marked.
+
+    It is for the portions asked for. When none are, it is for what this household cooks at a time, which is
+    seldom what the recipe happens to be written for.
+    """
     recipe = _recipe(recipes, dish_id)
+    portions = portions or kitchen.portions(db)
     log = events.live(db)
     cooked_here = any(event.kind == "cooked" and event.recipe_id == dish_id for event in log)
     beliefs = derive(log, foods, now, zone)
@@ -63,5 +68,6 @@ def cooked(dish_id: str, said: Cooked, db: DbSession, foods: Foods, recipes: Rec
     """It was cooked: the pantry gives up what the dish took."""
     recipe = _recipe(recipes, dish_id)
     beliefs = derive(events.live(db), foods, now, zone)
-    group = dishes.cook(db, recipe, foods, beliefs, now, vegetarian=said.vegetarian, portions=said.portions)
+    served = said.portions or kitchen.portions(db)
+    group = dishes.cook(db, recipe, foods, beliefs, now, vegetarian=said.vegetarian, portions=served)
     return Made(group_id=group)

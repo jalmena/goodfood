@@ -75,3 +75,46 @@ class KeptPlace(Base):
     food_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     place: Mapped[str] = mapped_column(String(16))
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class ShoppingItem(Base):
+    """A line the owner wrote on the shopping list: a food of the catalogue, or anything else, in words.
+
+    What goodfood itself proposes for the list is worked out each time and is not stored (see goodfood.shopping).
+    """
+
+    __tablename__ = "shopping_items"
+
+    #: The page that adds a line names it, so adding it again after a lost connection adds nothing.
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    food_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    #: What to buy, when it is not a food goodfood knows: "papel de horno".
+    text: Mapped[str | None] = mapped_column(String(80))
+    #: In the food's own unit. Empty: what usually comes home at once.
+    amount: Mapped[float | None]
+    added_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    bought_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class ShoppingRefusal(Base):
+    """Something goodfood proposed for the list and the owner turned down: a food to restock, or a dish to shop for."""
+
+    __tablename__ = "shopping_refusals"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    food_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    recipe_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    refused_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    #: When the owner changed their mind. A refusal is never deleted.
+    lifted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Preference(Base):
+    """One thing this household has said about how it cooks, by name: how many portions it makes at a time."""
+
+    __tablename__ = "preferences"
+
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+    value: Mapped[Any] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

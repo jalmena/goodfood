@@ -1,7 +1,11 @@
-"""The kitchen: what is this household's own about it. For now, where it keeps each food.
+"""The kitchen: what is this household's own about it. Where it keeps each food, and how many portions it cooks.
 
 The catalogue says where a food is usually kept. A household that keeps its onions in the fridge says so
 once, and from then on goodfood asks about them there and gives them the shelf life they have there.
+
+A recipe is written for a number of portions, and a household cooks its own: one, for somebody who eats
+alone most days. That number is what a dish opens at and what the carta weighs a dish for, with one more
+when the guest eats.
 """
 
 from datetime import datetime
@@ -11,8 +15,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from goodfood.catalogue import Catalogue, Food
-from goodfood.db.models import KeptPlace
+from goodfood.db.models import KeptPlace, Preference
 from goodfood.events import Place
+
+#: The portions a household cooks at a time until it says otherwise, and the most it may say.
+PORTIONS = 1
+MOST_PORTIONS = 8
 
 
 def moved(db: Session) -> dict[str, Place]:
@@ -37,4 +45,23 @@ def keep(db: Session, food: Food, place: Place, now: datetime) -> None:
         db.add(KeptPlace(food_id=food.id, place=place, updated_at=now))
     else:
         row.place, row.updated_at = place, now
+    db.flush()
+
+
+def portions(db: Session) -> int:
+    """How many portions this household cooks at a time, when nobody says otherwise for a dish."""
+    kept = db.get(Preference, "portions")
+    said = kept.value if kept is not None else None
+    return said if isinstance(said, int) and 1 <= said <= MOST_PORTIONS else PORTIONS
+
+
+def cook_for(db: Session, count: int, now: datetime) -> None:
+    """Say how many portions this household cooks at a time."""
+    if not 1 <= count <= MOST_PORTIONS:
+        raise ValueError(f"a household cooks from 1 to {MOST_PORTIONS} portions at a time")
+    kept = db.get(Preference, "portions")
+    if kept is None:
+        db.add(Preference(name="portions", value=count, updated_at=now))
+    else:
+        kept.value, kept.updated_at = count, now
     db.flush()

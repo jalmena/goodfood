@@ -34,7 +34,8 @@ export function Plato() {
   const [params] = useSearchParams();
   const vegetarian = params.get("vegetariano") === "1";
   const client = useQueryClient();
-  const [portions, setPortions] = useState<number>();
+  // The carta says for how many when the guest eats; otherwise the server opens it at what this home cooks.
+  const [portions, setPortions] = useState<number | undefined>(Number(params.get("raciones")) || undefined);
   const [saying, setSaying] = useState<Saying>();
   const [failed, setFailed] = useState(false);
   const { data: page, isPending, isError, refetch } = useQuery({
