@@ -61,21 +61,35 @@ def test_a_shelf_life_said_to_come_from_foodkeeper_is_what_the_file_says(product
         assert food.keeps == longest(product, food.source_column or COLUMN[food.place]), food.id
         if food.freezes is not None:
             assert food.freezes == longest(product, "Freeze"), food.id
+        for place, days in food.elsewhere.items():  # the other place it may be kept in, from the same product
+            assert days == longest(product, COLUMN[place]), (food.id, place)
 
 
 def test_what_is_still_an_estimate_is_known_and_short() -> None:
-    """These are the foods FoodKeeper does not cover in the form the catalogue has them. The list only shrinks."""
+    """The foods FoodKeeper does not cover in the form the catalogue has them, each with why.
+
+    A food joins this list on purpose, with its reason, or it does not join the catalogue.
+    """
     estimates = sorted(food.id for food in load_catalogue() if food.keeps is not None and food.source is None)
     assert estimates == [
         "avocado",  # the file speaks of ripe ones in the fridge; here they ripen on the counter
         "banana",  # the same
+        "chocolate-spread",  # the file lists it and gives no time
+        "cooking-cream",  # the file has cream that is kept cold; this one waits in a carton
         "couscous",
+        "cured-loin",  # a whole dry-cured loin; the file has dry sausage only once sliced
         "feta",
+        "food-colouring",
         "fresh-cheese",
+        "fried-onion",
         "green-curry-paste",  # the file has red curry paste, which is another product
         "mozzarella",  # the file has it shredded, not fresh
+        "muffins",  # the file's are bakery muffins of a few days; these come wrapped and keep for weeks
         "pumpkin",  # the file speaks of whole ones; here it is bought cut
+        "ravioli",  # the file has fresh pasta made at home, of a day or two; these come packed
         "rice-noodles",
+        "soy-drink",  # the file gives it once opened, not how long the carton keeps
         "tomato",  # the file gives no time for them out of the freezer
+        "tortellini",  # as the ravioli
         "vegetable-stock",  # the file gives it once opened, not how long the carton keeps
     ]

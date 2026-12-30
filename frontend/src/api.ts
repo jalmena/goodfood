@@ -44,6 +44,8 @@ export interface Food {
   keeps: number | null;
   freezes: number | null;
   staple: boolean;
+  /** Where the catalogue keeps it, when this household keeps it somewhere else. */
+  usual: Place | null;
 }
 
 export interface Belief {
@@ -151,6 +153,9 @@ export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
 /** The whole catalogue, or the foods whose name has the text. */
 export const fetchFoods = (text?: string) =>
   ask<Food[]>(text ? `/api/v1/foods?q=${encodeURIComponent(text)}` : "/api/v1/foods");
+
+/** Say where this household keeps a food. */
+export const keepFood = (foodId: string, place: Place) => ask<Food>(`/api/v1/foods/${foodId}/place`, { place }, "PUT");
 
 export const tellSeen = (foodId: string, level: Level) => ask<Change>(`/api/v1/pantry/${foodId}/seen`, { level });
 

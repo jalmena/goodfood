@@ -5,16 +5,17 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 
-from goodfood import account
+from goodfood import account, kitchen
 from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
 from goodfood.db.session import DbSession
 from goodfood.recipes import Library
 
 
-def get_catalogue(request: Request) -> Catalogue:
+def get_catalogue(request: Request, db: DbSession) -> Catalogue:
+    """The catalogue as this household keeps it: each food in the place it says it keeps it."""
     catalogue: Catalogue = request.app.state.catalogue
-    return catalogue
+    return kitchen.its_catalogue(db, catalogue)
 
 
 def get_library(request: Request) -> Library:

@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Ajustes } from "./Ajustes";
 import { onSignedOut, Refused, type Account } from "./api";
 import { Carta } from "./Carta";
 import { Gate } from "./Cuenta";
@@ -46,6 +47,7 @@ function Shell() {
         <Route path="/plato/:id" element={<Plato />} />
         <Route path="/despensa" element={<Despensa />} />
         <Route path="/despensa/repaso" element={<Repaso />} />
+        <Route path="/ajustes" element={<Ajustes />} />
         <Route path="/compra" element={<Later title={es.tabs.compra} what={es.later.compra} />} />
         <Route path="/semana" element={<Later title={es.tabs.semana} what={es.later.semana} />} />
       </Routes>

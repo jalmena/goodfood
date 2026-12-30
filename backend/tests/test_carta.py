@@ -186,7 +186,7 @@ def test_the_kitchen_decides_which_dishes_are_possible(foods: Catalogue, library
 
 
 def test_the_season_line_names_what_has_the_shortest_season_first(foods: Catalogue, library: Library) -> None:
-    assert carta(foods, library, SUMMER, DAL).season == ["judías verdes", "pera"]
+    assert carta(foods, library, SUMMER, DAL).season == ["judías verdes", "pera", "acelgas"]
     assert len(carta(foods, library, WINTER, DAL).season) == 4
 
 
