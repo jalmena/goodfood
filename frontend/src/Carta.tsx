@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { fetchCarta, type Carta as CartaData, type Dish } from "./api";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchCarta, signOut, type Account, type Carta as CartaData, type Dish } from "./api";
 import { Egg } from "./Egg";
 import { dayLine, es, listed } from "./strings";
 
 const t = es.carta;
 
-function Top({ day }: { day?: string }) {
+export function Top({ day }: { day?: string }) {
   return (
     <header className="top">
       <img className="logo" src="/brand/goodfood.svg" alt="goodfood" width="349" height="141" />
@@ -44,6 +44,31 @@ function Dishes({ title, dishes, vegetarian }: { title: string; dishes: Dish[]; 
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Whose session this is, and the way out of it. It closes every screen it is on, quietly. */
+function Session() {
+  const client = useQueryClient();
+  const account = client.getQueryData<Account>(["account"]);
+  if (!account?.name) return null;
+
+  async function leave() {
+    try {
+      await signOut();
+    } finally {
+      client.setQueryData<Account>(["account"], (known) => known && { ...known, signed_in: false, name: null });
+      client.removeQueries({ predicate: (query) => query.queryKey[0] !== "account" });
+    }
+  }
+
+  return (
+    <p className="note quiet">
+      {es.account.signedInAs(account.name)}{" "}
+      <button type="button" className="quiet-button is-muted" onClick={() => void leave()}>
+        {es.account.signOut}
+      </button>
+    </p>
   );
 }
 
@@ -112,6 +137,7 @@ export function Carta() {
             {t.tell}
           </Link>
         </div>
+        <Session />
       </main>
     );
   }
@@ -164,6 +190,7 @@ export function Carta() {
           <p className="note">{t.season(listed(carta.season))}</p>
         </>
       )}
+      <Session />
     </main>
   );
 }
