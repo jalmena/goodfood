@@ -1,0 +1,90 @@
+name = "Fideos a la cazuela con mejillones"
+family = "spanish"
+serves = 2
+hands_on = 15
+total = 25
+needs = ["hob"]
+technique = "Tostar el fideo. Rehogado en el aceite hasta que toma color avellana, aguanta mejor la cocción y sabe a fruto seco. Es el paso que separa unos fideos a la cazuela de una sopa espesa."
+
+[[ingredients]]
+food = "soup-noodles"
+amount = 200
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "canned-mussels"
+amount = 2
+unit = "piece"
+role = "main"
+cut = "con su líquido"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "picada fina"
+
+[[ingredients]]
+food = "fried-tomato"
+amount = 100
+unit = "g"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "lemon"
+amount = 0.5
+unit = "piece"
+optional = true
+cut = "en gajos"
+
+[[ingredients]]
+food = "olive-oil"
+text = "3 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Calienta el aceite en una cazuela baja o una sartén amplia y tuesta los fideos a fuego medio, removiendo sin parar, 3 o 4 minutos, hasta que tomen color avellana. Sácalos a un plato."
+
+[[steps]]
+text = "En la misma cazuela, pocha la cebolla y el ajo 5 minutos, con un hilo más de aceite si hace falta. Aparta del fuego, añade el pimentón, remueve y echa el tomate frito."
+
+[[steps]]
+text = "Vuelve al fuego y añade los fideos, el líquido de las latas, sal y agua caliente hasta cubrirlos justo. Cuece a fuego medio y sin tapar unos 8 minutos, hasta que no quede caldo y el fideo esté tierno. Si se seca antes, añade un chorro de agua caliente."
+
+[[steps]]
+text = "Reparte los mejillones por encima, apaga y deja reposar 3 minutos tapado con un paño. Sirve con el limón si tienes."
+
+[vegetarian]
+name = "Fideos a la cazuela con garbanzos"
+
+[[vegetarian.swaps]]
+out = "canned-mussels"
+into = [{ food = "chickpeas", amount = 200, unit = "g", role = "main", cut = "escurridos y enjuagados" }]
+
+[[vegetarian.steps]]
+text = "Calienta el aceite en una cazuela baja o una sartén amplia y tuesta los fideos a fuego medio, removiendo sin parar, 3 o 4 minutos, hasta que tomen color avellana. Sácalos a un plato."
+
+[[vegetarian.steps]]
+text = "En la misma cazuela, pocha la cebolla y el ajo 5 minutos, con un hilo más de aceite si hace falta. Aparta del fuego, añade el pimentón, remueve y echa el tomate frito."
+
+[[vegetarian.steps]]
+text = "Vuelve al fuego y añade los fideos, los garbanzos, sal y agua caliente hasta cubrirlos justo. Cuece a fuego medio y sin tapar unos 8 minutos, hasta que no quede caldo y el fideo esté tierno. Si se seca antes, añade un chorro de agua caliente."
+
+[[vegetarian.steps]]
+text = "Apaga y deja reposar 3 minutos tapado con un paño. Sirve con el limón si tienes."

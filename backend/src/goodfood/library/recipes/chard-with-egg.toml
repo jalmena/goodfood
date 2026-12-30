@@ -1,0 +1,63 @@
+name = "Acelgas rehogadas con huevo"
+family = "spanish"
+serves = 2
+hands_on = 15
+total = 25
+needs = ["hob"]
+technique = "La penca y la hoja de la acelga no se hacen a la vez. Sepáralas: las pencas, en trozos, van primero y piden unos ocho minutos; las hojas entran al final y están en tres."
+
+[[ingredients]]
+food = "chard"
+amount = 500
+unit = "g"
+role = "main"
+cut = "con las pencas y las hojas por separado"
+
+[[ingredients]]
+food = "egg"
+amount = 4
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "en tiras"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "3 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "vinegar"
+text = "un chorrito de vinagre"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Lava las acelgas. Corta las pencas en trozos de 2 cm y las hojas en tiras anchas, y tenlas por separado."
+
+[[steps]]
+text = "En una sartén amplia con tapa, pocha la cebolla y el ajo en el aceite a fuego medio, 5 minutos. Añade las pencas con una pizca de sal, tapa y rehoga 8 minutos, removiendo alguna vez."
+
+[[steps]]
+text = "Aparta del fuego, espolvorea el pimentón y remueve. Añade las hojas y el vinagre, y vuelve al fuego 3 minutos, hasta que bajen."
+
+[[steps]]
+text = "Haz un hueco para cada huevo, cáscalos dentro, sálalos y tapa. Cuece a fuego suave 4 minutos. Están cuando la clara ha cuajado y la yema todavía tiembla."

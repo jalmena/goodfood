@@ -66,7 +66,7 @@ food = "salt"
 text = "sal"
 
 [[steps]]
-text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+text = "Enjuaga el arroz y ponlo en un cazo con el doble de su peso en agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
 
 [[steps]]
 text = "Mezcla en un vaso la soja, la miel, el jengibre y el ajo. Seca muy bien el salmón con papel y sálalo apenas."
@@ -88,7 +88,7 @@ out = "salmon"
 into = [{ food = "tofu", amount = 250, unit = "g", role = "main", cut = "en cuatro láminas gruesas" }]
 
 [[vegetarian.steps]]
-text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+text = "Enjuaga el arroz y ponlo en un cazo con el doble de su peso en agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
 
 [[vegetarian.steps]]
 text = "Mezcla en un vaso la soja, la miel, el jengibre y el ajo. Aprieta el tofu entre papel para sacarle el agua: cuanto más seco, mejor se dora."

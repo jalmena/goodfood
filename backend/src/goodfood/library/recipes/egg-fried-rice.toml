@@ -1,0 +1,64 @@
+name = "Arroz frito con huevo y guisantes"
+family = "asian"
+serves = 2
+hands_on = 15
+total = 45
+needs = ["hob"]
+technique = "El arroz frito se hace con arroz frío. Recién cocido suelta vapor y se apelmaza; extendido en un plato y enfriado, mejor de la víspera en la nevera, el grano se seca y se fríe suelto en la sartén muy caliente."
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "egg"
+amount = 4
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "frozen-peas"
+amount = 100
+unit = "g"
+
+[[ingredients]]
+food = "onion"
+amount = 0.5
+unit = "piece"
+cut = "picada fina"
+
+[[ingredients]]
+food = "soy-sauce"
+amount = 30
+unit = "ml"
+shown = { amount = 2, one = "cucharada de salsa de soja", many = "cucharadas de salsa de soja" }
+
+[[ingredients]]
+food = "garlic"
+amount = 5
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas finas"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Lava el arroz y cuécelo en un cazo con el doble de su peso en agua y sal: cuando hierva, tapa, fuego al mínimo, 10 minutos. Extiéndelo en un plato grande y déjalo enfriar del todo, unos 20 minutos; en la nevera va más rápido. Con arroz cocido de la víspera, sáltate este paso."
+
+[[steps]]
+text = "Bate los huevos con una pizca de sal. En una sartén amplia y bien caliente, con una cucharada de aceite, cuájalos removiendo medio minuto y sácalos todavía jugosos."
+
+[[steps]]
+text = "En la misma sartén, a fuego fuerte y con el resto del aceite, saltea la cebolla y el ajo 2 minutos. Añade los guisantes sin descongelar y saltea 2 minutos más."
+
+[[steps]]
+text = "Echa el arroz frío, deshaz los grumos con la espátula y saltea 3 minutos sin dejar de mover. Riega con la soja por el borde de la sartén, devuelve el huevo y mezcla. Está cuando el grano salta suelto y huele a tostado."

@@ -1,0 +1,101 @@
+name = "Ensalada de garbanzos con sardinas"
+family = "spanish"
+serves = 2
+hands_on = 10
+total = 15
+needs = ["hob"]
+technique = "Una vinagreta se monta en orden. La sal se disuelve en el vinagre o en el limón, nunca en el aceite: primero el ácido con la sal, después el aceite poco a poco y batiendo, unas tres partes por una."
+
+[[ingredients]]
+food = "chickpeas"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridos y enjuagados"
+
+[[ingredients]]
+food = "canned-sardines"
+amount = 2
+unit = "piece"
+role = "main"
+cut = "escurridas"
+
+[[ingredients]]
+food = "onion"
+amount = 0.5
+unit = "piece"
+cut = "en tiras muy finas"
+
+[[ingredients]]
+food = "olives"
+amount = 60
+unit = "g"
+
+[[ingredients]]
+food = "tomato"
+amount = 2
+unit = "piece"
+optional = true
+cut = "en dados"
+
+[[ingredients]]
+food = "lemon"
+amount = 0.5
+unit = "piece"
+cut = "en zumo"
+
+[[ingredients]]
+food = "oregano"
+text = "media cucharadita de orégano"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "3 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "vinegar"
+text = "1 cucharada de vinagre"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[ingredients]]
+food = "black-pepper"
+text = "pimienta negra"
+
+[[steps]]
+text = "En un cuenco grande, disuelve una pizca de sal en el zumo de limón y el vinagre. Añade la cebolla y déjala 10 minutos: pierde fuerza y queda crujiente."
+
+[[steps]]
+text = "Vierte el aceite poco a poco, batiendo con un tenedor, hasta que el aliño espese un poco. Añade el orégano."
+
+[[steps]]
+text = "Incorpora los garbanzos y las aceitunas, y el tomate si tienes. Mezcla y prueba de sal."
+
+[[steps]]
+text = "Sirve con las sardinas en lomos por encima y una vuelta de pimienta."
+
+[vegetarian]
+name = "Ensalada de garbanzos con huevo duro"
+total = 20
+
+[[vegetarian.swaps]]
+out = "canned-sardines"
+into = [{ food = "egg", amount = 4, unit = "piece", role = "main" }]
+
+[[vegetarian.steps]]
+text = "Cuece los huevos 10 minutos desde que el agua rompa a hervir. Pásalos a agua fría y pélalos."
+
+[[vegetarian.steps]]
+text = "Mientras, en un cuenco grande, disuelve una pizca de sal en el zumo de limón y el vinagre. Añade la cebolla y déjala 10 minutos: pierde fuerza y queda crujiente."
+
+[[vegetarian.steps]]
+text = "Vierte el aceite poco a poco, batiendo con un tenedor, hasta que el aliño espese un poco. Añade el orégano."
+
+[[vegetarian.steps]]
+text = "Incorpora los garbanzos y las aceitunas, y el tomate si tienes. Mezcla y prueba de sal."
+
+[[vegetarian.steps]]
+text = "Sirve con los huevos en cuartos por encima y una vuelta de pimienta."
