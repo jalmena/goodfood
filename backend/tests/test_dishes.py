@@ -58,8 +58,8 @@ def test_a_dish_opens_at_what_the_household_cooks_at_a_time(kitchen: TestClient)
     alone = dish(kitchen, "hake-in-green-sauce")  # one portion, until the household says otherwise
     assert alone["portions"] == 1 and lines(alone)[0] == "200 g de merluza, en lomos, con su piel"
 
-    assert kitchen.get("/api/v1/kitchen").json() == {"portions": 1}
-    assert kitchen.put("/api/v1/kitchen", json={"portions": 2}).json() == {"portions": 2}
+    assert kitchen.get("/api/v1/kitchen").json()["portions"] == 1
+    assert kitchen.put("/api/v1/kitchen", json={"portions": 2}).json()["portions"] == 2
     both = dish(kitchen, "hake-in-green-sauce")
     assert both["portions"] == 2 and lines(both)[0] == "400 g de merluza, en lomos, con su piel"
     assert dish(kitchen, "hake-in-green-sauce", portions=1)["portions"] == 1  # asking still has the last word

@@ -1,15 +1,46 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchFoods, fetchKitchen, keepFood, tellKitchen, type Food, type Place } from "./api";
+import { fetchFoods, fetchKitchen, keepFood, tellKitchen, type Food, type Kitchen, type Place } from "./api";
 import { Said, type Saying } from "./Said";
 import { capital, es, fold } from "./strings";
 
 const s = es.settings;
 const p = es.pantry;
 const PLACES: Place[] = ["fridge", "freezer", "pantry"];
-/** The most portions a household may say it cooks at a time. The server holds the same line. */
+/** The most portions a household may say it cooks at a time, and the days a trip may be for. The server holds the same lines. */
 const MOST_PORTIONS = 8;
+const HORIZON: [number, number] = [3, 10];
+
+/** A number the household sets one step at a time. */
+function Stepper({
+  label,
+  value,
+  range: [least, most],
+  fewer,
+  more,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  range: [number, number];
+  fewer: string;
+  more: string;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="portions" role="group" aria-label={label}>
+      <span>{label}</span>
+      <button type="button" className="round" aria-label={fewer} disabled={value <= least} onClick={() => onChange(value - 1)}>
+        −
+      </button>
+      <output aria-live="polite">{value}</output>
+      <button type="button" className="round" aria-label={more} disabled={value >= most} onClick={() => onChange(value + 1)}>
+        +
+      </button>
+    </div>
+  );
+}
 
 /** One food and where it is kept. Its name opens the three places it can go to. */
 function Kept({
@@ -60,12 +91,12 @@ export function Ajustes() {
   const [saying, setSaying] = useState<Saying>();
   const [failed, setFailed] = useState(false);
 
-  async function cookFor(count: number) {
+  async function say(said: Partial<Kitchen>, heard: string) {
     setFailed(false);
     try {
-      client.setQueryData(["kitchen"], await tellKitchen({ portions: count }));
-      setSaying({ text: s.portionsSaid(count) });
-      // How many portions are cooked changes what every dish opens at and what the carta weighs it for.
+      client.setQueryData(["kitchen"], await tellKitchen(said));
+      setSaying({ text: heard });
+      // How the household cooks and shops changes what a dish opens at, what the carta weighs and what the list plans.
       await Promise.all(["carta", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
     } catch {
       setFailed(true);
@@ -118,32 +149,32 @@ export function Ajustes() {
       </Link>
       <h1>{s.title}</h1>
       {kitchen.data && (
-        <section>
-          <h2>{s.portions}</h2>
-          <p className="lead">{s.portionsLead}</p>
-          <div className="portions" role="group" aria-label={s.portions}>
-            <span>{s.portions}</span>
-            <button
-              type="button"
-              className="round"
-              aria-label={es.dish.fewer}
-              disabled={kitchen.data.portions <= 1}
-              onClick={() => void cookFor(kitchen.data.portions - 1)}
-            >
-              −
-            </button>
-            <output aria-live="polite">{kitchen.data.portions}</output>
-            <button
-              type="button"
-              className="round"
-              aria-label={es.dish.more}
-              disabled={kitchen.data.portions >= MOST_PORTIONS}
-              onClick={() => void cookFor(kitchen.data.portions + 1)}
-            >
-              +
-            </button>
-          </div>
-        </section>
+        <>
+          <section>
+            <h2>{s.portions}</h2>
+            <p className="lead">{s.portionsLead}</p>
+            <Stepper
+              label={s.portions}
+              value={kitchen.data.portions}
+              range={[1, MOST_PORTIONS]}
+              fewer={es.dish.fewer}
+              more={es.dish.more}
+              onChange={(portions) => void say({ portions }, s.portionsSaid(portions))}
+            />
+          </section>
+          <section>
+            <h2>{s.shopping}</h2>
+            <p className="lead">{s.horizonLead}</p>
+            <Stepper
+              label={s.horizon}
+              value={kitchen.data.horizon}
+              range={HORIZON}
+              fewer={s.fewerDays}
+              more={s.moreDays}
+              onChange={(horizon) => void say({ horizon }, s.horizonSaid(horizon))}
+            />
+          </section>
+        </>
       )}
       <h2>{s.places}</h2>
       <p className="lead">{s.placesLead}</p>

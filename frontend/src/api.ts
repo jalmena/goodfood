@@ -160,14 +160,16 @@ export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
 export const fetchFoods = (text?: string) =>
   ask<Food[]>(text ? `/api/v1/foods?q=${encodeURIComponent(text)}` : "/api/v1/foods");
 
-/** How this household cooks: for now, how many portions at a time. */
+/** How this household cooks and shops: how many portions at a time, and how many days of carta a trip is for. */
 export interface Kitchen {
   portions: number;
+  horizon: number;
 }
 
 export const fetchKitchen = () => ask<Kitchen>("/api/v1/kitchen");
 
-export const tellKitchen = (kitchen: Kitchen) => ask<Kitchen>("/api/v1/kitchen", kitchen, "PUT");
+/** Say one thing or both. What is not said stays as it was. */
+export const tellKitchen = (said: Partial<Kitchen>) => ask<Kitchen>("/api/v1/kitchen", said, "PUT");
 
 /** Say where this household keeps a food. */
 export const keepFood = (foodId: string, place: Place) => ask<Food>(`/api/v1/foods/${foodId}/place`, { place }, "PUT");

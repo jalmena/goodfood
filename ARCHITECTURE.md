@@ -69,6 +69,6 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
 
-The household says two things about itself in the settings: where it keeps each food, and how many portions it cooks at a time, which is what a dish opens at and what the carta weighs it for.
+The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the carta weighs it for, and how many days of carta it shops for, which is what the shopping list plans towards.
 
 Described above and not built yet: diners with their own profiles (the guest is still named in a setting), the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
