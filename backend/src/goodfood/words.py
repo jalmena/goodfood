@@ -213,9 +213,13 @@ def meals_seen(count: int) -> str:
 def protein_week(reached: int, known: int) -> str:
     if known == 0:
         return "No sé la proteína de ninguna comida todavía"
+    if known == 1:
+        return f"La comida {'llega' if reached else 'no llega'} a 20 g de proteína"
     if reached == known:
-        return "La comida llega a 20 g de proteína" if known == 1 else f"Las {known} comidas llegan a 20 g de proteína"
-    return f"{reached} de {known} comidas llegan a 20 g de proteína"
+        return f"Las {known} comidas llegan a 20 g de proteína"
+    if reached == 0:
+        return f"Ninguna de las {known} comidas llega a 20 g de proteína"
+    return f"{reached} de {known} comidas {'llega' if reached == 1 else 'llegan'} a 20 g de proteína"
 
 
 def _servings(count: int, of: str) -> str:
@@ -238,7 +242,11 @@ def vegetables_week(with_vegetables: int, with_fruit: int, meals: int) -> str:
     fruit = f" y {with_fruit} {'lleva' if with_fruit == 1 else 'llevan'} fruta" if with_fruit else ""
     if meals == 1:
         return f"La comida {'lleva' if with_vegetables else 'no lleva'} verdura{fruit}"
-    return f"{with_vegetables} de {meals} comidas llevan verdura{fruit}"
+    if with_vegetables == meals:
+        return f"Las {meals} comidas llevan verdura{fruit}"
+    if with_vegetables == 0:
+        return f"Ninguna de las {meals} comidas lleva verdura{fruit}"
+    return f"{with_vegetables} de {meals} comidas {'lleva' if with_vegetables == 1 else 'llevan'} verdura{fruit}"
 
 
 def variety_week(count: int) -> str:
@@ -247,9 +255,12 @@ def variety_week(count: int) -> str:
     return "1 vegetal distinto" if count == 1 else f"{count} vegetales distintos"
 
 
-def meat_week(count: int, red_or_processed: int) -> str:
+def meat_week(count: int, red_or_processed: int, at_most: int) -> str:
+    """How much meat the week holds, and whether that is more than the guidelines stop at."""
     said = _servings(count, "carne")
-    return f"{said}, {red_or_processed} de roja o procesada" if red_or_processed else said
+    if red_or_processed:
+        said = f"{said}, {red_or_processed} de roja o procesada"
+    return f"{said}: más de las {at_most} que se aconsejan" if count > at_most else said
 
 
 # The dish as the cook reads it.

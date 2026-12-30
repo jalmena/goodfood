@@ -172,10 +172,14 @@ class Meal(BaseModel):
 
     #: What to name to take it back, when it was written down by hand. Empty for a dish that was cooked.
     id: uuid.UUID | None = None
+    #: The group of events to take back for a dish that was cooked: the cooking, and what it took from the pantry.
+    group_id: uuid.UUID | None = None
     day: date
     name: str
     #: Eaten away from the pantry, or cooked by somebody else.
     outside: bool
+    #: Whether goodfood knows what it held. A meal known only by its name is listed and counts for nothing.
+    known: bool = True
     #: Grams of protein, by estimate. Empty when nothing is known of the meal but its name.
     protein: float | None = None
     has: list[str] = []
@@ -197,7 +201,8 @@ class Gauge(BaseModel):
     standing: Standing
     #: The one the owner's goal looks at first.
     leads: bool = False
-    #: One mark for each thing counted, from 0 to 1: how far a meal got, or a serving that is there.
+    #: One mark for each thing counted, from 0 to 1: how far a meal got, or a serving that is there. A mark
+    #: at 0 is a meal that did not get there, or a serving still wanted; a ceiling has none of those.
     marks: list[float] = []
 
 
@@ -238,12 +243,23 @@ def _cooked(log: Sequence[Event], library: Library, catalogue: Catalogue, zone: 
         mine = detail.get("mine")
         portions = float(mine) if isinstance(mine, int | float) else (event.portions or recipe.serves)
         facts = of_dish(version, portions, recipe.serves, catalogue)
-        seen.append(_Seen(_meal(None, day, version.name, False, facts), facts))
+        seen.append(_Seen(_meal(None, day, version.name, False, facts, cooked=event.group_id), facts))
     return seen
 
 
-def _meal(meal_id: uuid.UUID | None, day: date, name: str, outside: bool, facts: Facts) -> Meal:
-    return Meal(id=meal_id, day=day, name=name, outside=outside, protein=facts.protein, has=sorted(facts.has))
+def _meal(
+    meal_id: uuid.UUID | None, day: date, name: str, outside: bool, facts: Facts, cooked: uuid.UUID | None = None
+) -> Meal:
+    return Meal(
+        id=meal_id,
+        group_id=cooked,
+        day=day,
+        name=name,
+        outside=outside,
+        known=facts is not NOTHING_KNOWN,
+        protein=facts.protein,
+        has=sorted(facts.has),
+    )
 
 
 def _written_down(
@@ -334,10 +350,10 @@ def _gauges(seen: Sequence[_Seen], goal: Goal) -> list[Gauge]:
             count=meat,
             of=MEAT_AT_MOST,
             at_most=True,
-            says=words.meat_week(meat, heavy),
+            says=words.meat_week(meat, heavy, MEAT_AT_MOST),
             basis=words.MEAT_BASIS,
             standing="established",
-            marks=_marks(meat, MEAT_AT_MOST),
+            marks=[1.0] * meat,
         ),
         Gauge(
             key="variety",

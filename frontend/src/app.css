@@ -25,7 +25,7 @@ button, input { font: inherit; }
 
 /* The shell: one column the width of a phone, the tabs at its foot. */
 .app { --tabs-height: calc(50px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: 100dvh; max-width: 30rem; margin-inline: auto; }
-.carta, .later { flex: 1; padding-bottom: var(--space-lg); }
+.carta { flex: 1; padding-bottom: var(--space-lg); }
 
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-sm); padding: var(--space-lg) var(--space-lg) var(--space-sm); }
 .logo { flex: 0 1 132px; min-width: 0; height: auto; }
@@ -79,9 +79,7 @@ h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--
 .tab:active { color: var(--color-ink-2); }
 .tab[aria-current="page"] { color: var(--color-ink); background: var(--color-paper-2); border-top-color: var(--color-accent); }
 
-/* A section that is not built yet, and the states of one that is. */
-.later { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-xl) var(--space-lg); }
-.later h1 { font-size: var(--text-2xl); font-weight: 800; line-height: 1.15; }
+/* The states of a screen that is waiting for its data, or could not get it. */
 .state { display: grid; gap: var(--space-md); justify-items: start; padding: var(--space-xl) var(--space-lg); }
 .button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; text-decoration: none; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 /* 40px to the eye, 44px to the finger. */
@@ -163,6 +161,13 @@ h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--
 a.shelf-name { text-decoration: none; }
 .offers { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs) var(--space-lg) 0; }
 .editor-note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
+
+/* The week: each reading is a row of eggs, the sentence that says it and, smaller, where its yardstick comes from. */
+.reading .eggs { padding: 0 var(--space-lg); }
+.eggs .is-wanted .egg-white { fill: none; stroke: var(--color-muted); stroke-width: 2.5; }
+.reading-says { padding: var(--space-2xs) var(--space-lg) 0; }
+.reading-basis { padding: var(--space-3xs) var(--space-lg) 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-muted); }
+.add + .reading-basis { padding-top: var(--space-2xs); }
 
 /* What was just written down, and its way back. It rides above the tabs. */
 .said { position: sticky; bottom: calc(var(--tabs-height) + var(--space-xs)); z-index: var(--z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-lg) var(--space-sm) 0; padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-3); font-size: var(--text-sm); }
