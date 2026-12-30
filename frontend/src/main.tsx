@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Ajustes } from "./Ajustes";
 import { onSignedOut, Refused, type Account } from "./api";
 import { Carta } from "./Carta";
+import { Comensal } from "./Comensal";
 import { Compra } from "./Compra";
 import { Gate } from "./Cuenta";
 import { Despensa } from "./Despensa";
@@ -49,6 +50,7 @@ function Shell() {
         <Route path="/despensa" element={<Despensa />} />
         <Route path="/despensa/repaso" element={<Repaso />} />
         <Route path="/ajustes" element={<Ajustes />} />
+        <Route path="/ajustes/comensal/:id" element={<Comensal />} />
         <Route path="/compra" element={<Compra />} />
         <Route path="/semana" element={<Later title={es.tabs.semana} what={es.later.semana} />} />
       </Routes>

@@ -37,14 +37,16 @@ export function Plato() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   const vegetarian = params.get("vegetariano") === "1";
+  // The guests who eat it with the owner, by id. The carta names them when it leads here.
+  const guests = (params.get("con") ?? "").split(",").filter(Boolean);
   const client = useQueryClient();
-  // The carta says for how many when the guest eats; otherwise the server opens it at what this home cooks.
-  const [portions, setPortions] = useState<number | undefined>(Number(params.get("raciones")) || undefined);
+  // Until somebody asks for more or fewer, the server opens it with a meal for each of those who eat.
+  const [portions, setPortions] = useState<number>();
   const [saying, setSaying] = useState<Saying>();
   const [failed, setFailed] = useState(false);
   const { data: page, isPending, isError, refetch } = useQuery({
-    queryKey: ["dish", id, vegetarian, portions ?? "as written"],
-    queryFn: () => fetchDish(id, vegetarian, portions),
+    queryKey: ["dish", id, vegetarian, portions ?? "as written", guests.join(",")],
+    queryFn: () => fetchDish(id, vegetarian, portions, guests),
     placeholderData: keepPreviousData,
   });
 
@@ -53,7 +55,7 @@ export function Plato() {
   async function cooked(served: number) {
     setFailed(false);
     try {
-      const made = await tellCooked(id, vegetarian, served);
+      const made = await tellCooked(id, vegetarian, served, guests);
       setSaying({ text: es.said.cooked, groupId: made.group_id });
       await refresh();
     } catch {
@@ -111,7 +113,7 @@ export function Plato() {
         {d.work(page.hands_on_min, page.total_min)} {page.needs.length > 0 && d.needs(listed(page.needs))}
       </p>
       {!page.cooked_here && <p className="note first quiet">{d.untried}</p>}
-      {page.other && (
+      {page.other && guests.length === 0 && (
         <p className="lead">
           {page.vegetarian ? d.asWritten(page.other) : d.asVegetarian(page.other)}{" "}
           <Link className="text-link" to={vegetarian ? `/plato/${id}` : `/plato/${id}?vegetariano=1`}>
@@ -142,6 +144,7 @@ export function Plato() {
           +
         </button>
       </div>
+      {page.sized && <p className="note first">{page.sized}.</p>}
 
       <h2>{d.ingredients}</h2>
       <ul className="lines">

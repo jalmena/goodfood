@@ -32,6 +32,10 @@ Receipts arrive as files in `inbox/`, which the home shares on its network so th
 
 Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
 
+## Diners
+
+Whoever eats at the home has a profile: a way of eating, allergies, dislikes, an appetite measured against the portion a recipe is written for, and a goal. Those who sit down to a meal are a table, and everything is worked out for a table: the version of a dish all of them can eat, the foods none of it may hold, and the portions it comes to. The carta is composed for the owner and the guests switched on that day; the days the home holds and the shopping list are the owner's alone, at the size of their meals. A food somebody avoids never stands in for another.
+
 ## Stand-ins
 
 A table that ships with goodfood says which food can take the place of which: how much of it replaces the other, by weight, and what the cook does differently. It is written and checked ahead of time, like the recipes. A stand-in that leaves the dish what it is, one pasta shape for another, is taken for any ingredient; one that changes it a little, fried tomato for crushed, is taken for what goes with a dish and for its seasoning, and for a main ingredient only where the recipe accepts it by name. A recipe can also mark an ingredient as exact.
@@ -63,6 +67,7 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | --- | --- | --- |
 | 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
 | 1 | Foods, recipes, beliefs and a real carta | Done: the pantry and its walk through the kitchen, twenty-two recipes, the dish page, and the carta worked out from them |
+| 1b | Diners with profiles, and food that stands in for other food | Done: a table decides the version, the limits and the portions of every dish; a written table of stand-ins, with the recipe's last word |
 | 2 | The shopping list, and ticking it | Done: the list made for the coming days, split by shop and in sold sizes, ticked on a phone with or without a connection |
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Planned |
@@ -71,4 +76,4 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 
 The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the carta weighs it for, and how many days of carta it shops for, which is what the shopping list plans towards.
 
-Described above and not built yet: diners with their own profiles (the guest is still named in a setting), the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
+Described above and not built yet: a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.

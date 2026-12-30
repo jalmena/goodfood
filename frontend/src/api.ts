@@ -23,15 +23,42 @@ export interface Dish {
   guest_ready: boolean;
 }
 
+/** A guest who comes often, as the carta shows them: by name, with a switch for today. */
+export interface Seat {
+  id: string;
+  name: string;
+  eats: boolean;
+}
+
+export type Diet = "vegan" | "vegetarian" | "pescatarian" | "omnivore";
+export type Goal = "health" | "maintain" | "lose" | "gain";
+
+/** What can be said about somebody who eats here. */
+export interface Profile {
+  name: string;
+  diet: Diet;
+  /** How much they eat, against the portion a recipe is written for. */
+  appetite: number;
+  goal: Goal;
+  allergies: string[];
+  /** Foods they would rather not find on the plate, by id. */
+  dislikes: string[];
+}
+
+export interface Diner extends Profile {
+  id: string;
+  kind: "owner" | "guest";
+}
+
 export interface Carta {
   day: string;
   days: number;
   fresh_days: number;
   pantry_days: number;
-  guest: string;
-  guest_eats: boolean;
-  /** The portions each dish was weighed for: what the household cooks at a time, one more with the guest. */
-  portions: number;
+  /** The guests who come often, and who of them eats today. */
+  diners: Seat[];
+  /** The meals each dish was weighed for: the owner's, and one for each guest who eats. */
+  meals: number;
   season: string[];
   dishes: Dish[];
   /** Whether goodfood has been told anything about this kitchen yet. */
@@ -96,7 +123,10 @@ export interface Page {
   vegetarian: boolean;
   /** What the dish's other version is called, when it has one. */
   other: string | null;
+  /** The meals it is scaled to: one for each of those who eat, each at their own size. */
   portions: number;
+  /** What that comes to when somebody does not eat a plain portion: "Cuento para ti ración y media". */
+  sized: string | null;
   hands_on_min: number;
   total_min: number;
   needs: string[];
@@ -152,7 +182,19 @@ export const signIn = (password: string) => ask<Account>(`${ACCOUNT}/session`, {
 
 export const signOut = () => ask<void>(`${ACCOUNT}/session`, undefined, "DELETE");
 
-export const fetchCarta = (guestEats: boolean) => ask<Carta>(`/api/v1/carta?guest=${guestEats}`);
+/** `guests=a&guests=b`, as the server reads a list of the guests who eat. */
+const named = (guests: string[]) => guests.map((guest) => `guests=${encodeURIComponent(guest)}`).join("&");
+
+/** The carta for the owner and the guests who eat today. */
+export const fetchCarta = (guests: string[]) => ask<Carta>(`/api/v1/carta?${named(guests)}`);
+
+export const fetchDiners = () => ask<Diner[]>("/api/v1/diners");
+
+export const addDiner = (profile: Profile) => ask<Diner>("/api/v1/diners", profile);
+
+export const changeDiner = (id: string, profile: Profile) => ask<Diner>(`/api/v1/diners/${id}`, profile, "PUT");
+
+export const removeDiner = (id: string) => ask<void>(`/api/v1/diners/${id}`, undefined, "DELETE");
 
 export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
 
@@ -186,11 +228,14 @@ export const tellReview = (seen: { food_id: string; level: Level }[]) =>
 
 export const takeBack = (groupId: string) => ask<void>(`/api/v1/events/${groupId}/undo`, {});
 
-export const fetchDish = (id: string, vegetarian: boolean, portions?: number) =>
-  ask<Page>(`/api/v1/dishes/${id}?vegetarian=${vegetarian}${portions ? `&portions=${portions}` : ""}`);
+/** A dish for the owner and the guests who eat. Without a number of meals, one for each of them. */
+export const fetchDish = (id: string, vegetarian: boolean, portions: number | undefined, guests: string[]) =>
+  ask<Page>(
+    `/api/v1/dishes/${id}?vegetarian=${vegetarian}${portions ? `&portions=${portions}` : ""}${guests.length ? `&${named(guests)}` : ""}`,
+  );
 
-export const tellCooked = (id: string, vegetarian: boolean, portions: number) =>
-  ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions });
+export const tellCooked = (id: string, vegetarian: boolean, portions: number, guests: string[]) =>
+  ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions, guests });
 
 // The shopping list.
 
