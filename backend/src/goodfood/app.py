@@ -20,6 +20,7 @@ from goodfood.db.engine import database_answers, make_engine, make_session_facto
 from goodfood.db.migrate import upgrade_to_head
 from goodfood.db.types import utcnow
 from goodfood.recipes import load_library
+from goodfood.standins import check_recipes, load_stand_ins
 
 #: File types the frontend ships that Python's own table does not know. The container has no MIME database
 #: to fall back on, so without this a font would be served as an anonymous download.
@@ -101,6 +102,8 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     engine = make_engine(settings.database_url)
     catalogue = load_catalogue()
     library = load_library(catalogue)
+    stand_ins = load_stand_ins(catalogue)
+    check_recipes(library, stand_ins)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -120,6 +123,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     app.state.session_factory = make_session_factory(engine)
     app.state.catalogue = catalogue
     app.state.library = library
+    app.state.stand_ins = stand_ins
     app.state.clock = clock
     app.state.attempts = Attempts()
     app.add_middleware(SameSite)

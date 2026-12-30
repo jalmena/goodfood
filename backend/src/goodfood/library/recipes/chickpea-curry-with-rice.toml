@@ -28,6 +28,7 @@ cut = "picada fina"
 food = "fried-tomato"
 amount = 150
 unit = "g"
+advice = { crushed-tomato = "Échalo tal cual y cuece cinco minutos más, con una pizca de azúcar." }
 
 [[ingredients]]
 food = "cooking-cream"

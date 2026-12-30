@@ -32,6 +32,12 @@ Receipts arrive as files in `inbox/`, which the home shares on its network so th
 
 Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
 
+## Stand-ins
+
+A table that ships with goodfood says which food can take the place of which: how much of it replaces the other, by weight, and what the cook does differently. It is written and checked ahead of time, like the recipes. A stand-in that leaves the dish what it is, one pasta shape for another, is taken for any ingredient; one that changes it a little, fried tomato for crushed, is taken for what goes with a dish and for its seasoning, and for a main ingredient only where the recipe accepts it by name. A recipe can also mark an ingredient as exact.
+
+One function answers how far the home covers an ingredient, with the food itself and with its stand-ins, and everything asks it: the carta when it weighs a dish and counts the days the home holds, the dish when it marks what is at home and takes food from the pantry on being cooked, and the shopping list when it works out what is short. What a dish uses as an ingredient in its own right is not also counted as standing in for another.
+
 ## The shopping list
 
 The list is worked out like the carta, each time it is asked for. goodfood counts the days of carta the home holds, picks the dishes worth a trip (fresh ones first while fresh days are short, varied as the carta is), and lists what they lack: under the greengrocer what is sold loose, by the piece or by weight, and under the supermarket everything else, rounded up to packs. It adds what the household has had and is short of, and a jar of pulses when too little is at home for a vegetarian guest nobody expected.

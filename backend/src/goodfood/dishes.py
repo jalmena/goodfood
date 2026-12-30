@@ -16,11 +16,11 @@ from goodfood import events, words
 from goodfood.beliefs import Belief
 from goodfood.catalogue import Catalogue
 from goodfood.recipes import Recipe, in_its_unit, needed
+from goodfood.standins import COVERED, StandIns, cover
 
-#: Whether an ingredient is at home: all of it, part of it, none, or nobody keeps count (salt, a pinch of cumin).
-Have = Literal["all", "some", "none", "uncounted"]
-
-COMPLETE = 0.999
+#: Whether an ingredient is at home: all of it, part of it, none, something that can stand in for it, or nobody
+#: keeps count (salt, a pinch of cumin).
+Have = Literal["all", "some", "none", "instead", "uncounted"]
 
 
 class Line(BaseModel):
@@ -32,6 +32,8 @@ class Line(BaseModel):
     optional: bool = False
     #: Not every maker makes it alike: the label has the last word on who can eat it.
     check_label: bool = False
+    #: What to use in its place and what to do differently, when it is missing and something at home stands in.
+    instead: str | None = None
 
 
 class Stage(BaseModel):
@@ -66,23 +68,34 @@ def page(
     vegetarian: bool = False,
     portions: float | None = None,
     cooked_here: bool = False,
+    stand_ins: StandIns | None = None,
 ) -> Page:
-    """The dish for that many portions (the ones it is written for, unless told), in the version asked for."""
+    """The dish for that many portions (the ones it is written for, unless told), in the version asked for.
+
+    An ingredient that is missing while something at home can stand in for it says what to use and how.
+    """
     version = recipe.version(vegetarian)
     portions = portions or recipe.serves
     scale = portions / recipe.serves
+    amounts = {food_id: belief.amount for food_id, belief in beliefs.items()}
+    spoken_for = needed(version, portions, recipe.serves, catalogue)
     lines = []
     for ingredient in version.ingredients:
         food = catalogue[ingredient.food]
         wanted = in_its_unit(ingredient, food)
         have: Have = "uncounted"
-        if wanted is not None and not food.staple:
-            belief = beliefs.get(food.id)
-            there = belief.amount if belief is not None else 0
-            have = "all" if there >= wanted * scale * COMPLETE else "some" if there > 0 else "none"
-        elif not food.staple:
-            belief = beliefs.get(food.id)
-            have = "all" if belief is not None and belief.amount > 0 else "none"
+        instead = None
+        if not food.staple:
+            scaled = wanted * scale if wanted is not None else None
+            found = cover(ingredient, food, scaled, catalogue, amounts, stand_ins, spoken_for)
+            if found.own >= COVERED:
+                have = "all"
+            elif found.whole and found.taken:
+                have, taken = "instead", found.taken[0]
+                advice = ingredient.advice.get(taken.stand_in.use) or taken.stand_in.says
+                instead = words.use_instead(taken.food, taken.amount, advice, some_is_there=found.own > 0)
+            else:
+                have = "some" if amounts.get(food.id, 0) > 0 else "none"
         lines.append(
             Line(
                 food_id=food.id,
@@ -90,6 +103,7 @@ def page(
                 have=have,
                 optional=ingredient.optional,
                 check_label=food.varies,
+                instead=instead,
             )
         )
     others = [other for other in recipe.versions() if other.vegetarian != version.vegetarian]
@@ -120,10 +134,13 @@ def cook(
     *,
     vegetarian: bool = False,
     portions: float | None = None,
+    stand_ins: StandIns | None = None,
 ) -> uuid.UUID:
     """Record that the dish was cooked, and what it took from the pantry. One group, taken back as one.
 
-    An optional ingredient counts as used only if it was at home: goodfood cannot know, and guesses yes.
+    An optional ingredient counts as used only if it was at home: goodfood cannot know, and guesses yes. The
+    same guess is made about a stand-in: where the food a dish asks for was short and something at home could
+    take its place, that is what is taken as used.
     """
     version = recipe.version(vegetarian)
     portions = portions or recipe.serves
@@ -136,12 +153,33 @@ def cook(
         portions=portions,
         detail={"vegetarian": version.vegetarian, "name": version.name},
     )
-    optional = {ingredient.food for ingredient in version.ingredients if ingredient.optional}
-    for food_id, amount in needed(version, portions, recipe.serves, catalogue).items():
-        belief = beliefs.get(food_id)
-        if food_id in optional and (belief is None or belief.amount <= 0):
+    amounts = {food_id: belief.amount for food_id, belief in beliefs.items()}
+    spoken_for = needed(version, portions, recipe.serves, catalogue)
+
+    def used(food_id: str, amount: float, instead_of: str | None = None) -> None:
+        if amount > 0:
+            events.record(
+                db,
+                "used",
+                "cooking",
+                at=now,
+                group_id=dish.group_id,
+                food_id=food_id,
+                amount=amount,
+                recipe_id=recipe.id,
+                detail={"instead_of": instead_of} if instead_of else None,
+            )
+
+    for ingredient in version.ingredients:
+        food = catalogue[ingredient.food]
+        wanted = spoken_for.get(food.id) if ingredient.amount is not None else None
+        if wanted is None or (ingredient.optional and amounts.get(food.id, 0) <= 0):
             continue
-        events.record(
-            db, "used", "cooking", at=now, group_id=dish.group_id, food_id=food_id, amount=amount, recipe_id=recipe.id
-        )
+        found = cover(ingredient, food, wanted, catalogue, amounts, stand_ins, spoken_for)
+        if not found.taken:
+            used(food.id, wanted)
+            continue
+        used(food.id, wanted * found.own)
+        for taken in found.taken:
+            used(taken.food.id, taken.amount or 0, instead_of=food.id)
     return dish.group_id

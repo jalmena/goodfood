@@ -20,6 +20,7 @@ unit = "g"
 role = "seasoning"
 shown = { amount = 3, one = "diente de ajo", many = "dientes de ajo" }
 cut = "en láminas"
+exact = true
 
 [[ingredients]]
 food = "parsley"
@@ -28,6 +29,7 @@ unit = "g"
 role = "seasoning"
 shown = { amount = 1, one = "manojo pequeño de perejil", many = "manojos pequeños de perejil" }
 cut = "picado"
+exact = true
 
 [[ingredients]]
 food = "flour"

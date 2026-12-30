@@ -12,6 +12,7 @@ amount = 300
 unit = "g"
 role = "main"
 cut = "en tiras finas"
+accepts = ["chicken-thigh"]
 
 [[ingredients]]
 food = "red-pepper"

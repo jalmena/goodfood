@@ -69,6 +69,13 @@ class Ingredient(_Part):
     text: str | None = None
     #: What to do to it before starting: "en lomos", "picado fino".
     cut: str | None = None
+    #: Nothing stands in for it: without it this is another dish (see goodfood.standins).
+    exact: bool = False
+    #: Stand-ins the recipe takes for it by name, though they change the dish a little. A main ingredient takes
+    #: no such stand-in unless it is named here.
+    accepts: tuple[str, ...] = ()
+    #: What this dish in particular does differently with a stand-in, when the general advice does not fit.
+    advice: dict[str, str] = {}
 
     @model_validator(mode="after")
     def _measured_or_not(self) -> Self:
@@ -78,6 +85,10 @@ class Ingredient(_Part):
             raise ValueError("an ingredient that is not measured says how it reads")
         if self.text is not None and self.shown is not None:
             raise ValueError("an ingredient reads one way: by `shown` or by `text`")
+        if self.exact and (self.accepts or self.advice):
+            raise ValueError("an ingredient that is exact takes no stand-in")
+        if len(set(self.accepts)) != len(self.accepts) or self.food in self.accepts:
+            raise ValueError("a stand-in is named once, and it is another food")
         return self
 
 
