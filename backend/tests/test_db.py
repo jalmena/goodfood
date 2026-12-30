@@ -1,12 +1,18 @@
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import cast
 
 import pytest
 from alembic import command
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from conftest import MakeClient
+from conftest import OWNER, MakeClient
+from goodfood import account, events
 from goodfood.cli import main
 from goodfood.config import Settings
 from goodfood.db.engine import make_engine
@@ -60,3 +66,36 @@ def test_printing_the_schema_leaves_the_data_directory_alone(
     assert main(["openapi"]) == 0
     assert "/api/v1/carta" in json.loads(capsys.readouterr().out)["paths"]
     assert not (tmp_path / "data").exists()
+
+
+class Watched:
+    """The server, looked at each time an answer starts to leave: what is stored at that moment is kept."""
+
+    def __init__(self, app: ASGIApp, stored: Callable[[], object]) -> None:
+        self.app = app
+        self.stored = stored
+        self.seen: list[object] = []
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async def leaving(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                self.seen.append(self.stored())
+            await send(message)
+
+        await self.app(scope, receive, leaving)
+
+
+def test_what_was_said_is_stored_before_the_answer_leaves(make_client: MakeClient) -> None:
+    """A browser asks again the moment it is answered, and must not be told the story from before."""
+    app = cast(FastAPI, make_client(signed_in=False).app)
+
+    def stored() -> tuple[bool, int]:
+        with app.state.session_factory() as another:  # another connection sees only what is committed
+            return account.owner(another) is not None, len(events.live(another))
+
+    watched = Watched(app, stored)
+    client = TestClient(watched, base_url="http://127.0.0.1:8080")
+    assert client.post("/api/v1/account/claim", json=OWNER).status_code == 200
+    assert watched.seen[-1] == (True, 0)  # the owner was in the database before the browser heard of it
+    assert client.post("/api/v1/pantry/hake/bought", json={}).status_code == 200
+    assert watched.seen[-1] == (True, 1)

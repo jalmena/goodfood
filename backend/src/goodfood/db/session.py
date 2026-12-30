@@ -20,4 +20,7 @@ def get_db(request: Request) -> Iterator[Session]:
         session.close()
 
 
-DbSession = Annotated[Session, Depends(get_db)]
+#: The session ends with the handler, before the answer is sent. A browser asks again the moment it is answered,
+#: and what it has just said must be stored by then; a commit that fails must also be able to say so. Left to
+#: FastAPI's default, the commit would come after the answer had gone.
+DbSession = Annotated[Session, Depends(get_db, scope="function")]
