@@ -12,6 +12,7 @@ import { Despensa } from "./Despensa";
 import { Plato } from "./Plato";
 import { Repaso } from "./Repaso";
 import { es } from "./strings";
+import { WeekPage } from "./WeekPage";
 import "./app.css";
 
 // A refusal is an answer, not a hiccup: asking again would get the same one.
@@ -30,17 +31,6 @@ const tabs = [
   { to: "/semana", label: es.tabs.semana },
 ];
 
-/** A section that is planned and not built: it says so, and what will live there. */
-function Later({ title, what }: { title: string; what: string }) {
-  return (
-    <main className="later">
-      <h1>{title}</h1>
-      <p>{what}</p>
-      <p className="quiet">{es.later.notYet}</p>
-    </main>
-  );
-}
-
 function Shell() {
   return (
     <div className="app">
@@ -52,7 +42,7 @@ function Shell() {
         <Route path="/ajustes" element={<Ajustes />} />
         <Route path="/ajustes/comensal/:id" element={<Comensal />} />
         <Route path="/compra" element={<Compra />} />
-        <Route path="/semana" element={<Later title={es.tabs.semana} what={es.later.semana} />} />
+        <Route path="/semana" element={<WeekPage />} />
       </Routes>
       <nav className="tabs" aria-label={es.tabs.label}>
         {tabs.map((tab) => (

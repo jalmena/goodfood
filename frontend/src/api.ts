@@ -237,6 +237,65 @@ export const fetchDish = (id: string, vegetarian: boolean, portions: number | un
 export const tellCooked = (id: string, vegetarian: boolean, portions: number, guests: string[]) =>
   ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions, guests });
 
+// The week.
+
+/** One meal the week knows of. */
+export interface Meal {
+  /** What to name to take it back, when it was written down by hand. Null for a dish that was cooked. */
+  id: string | null;
+  /** The group of events to take back for a dish that was cooked. Null for a meal written down by hand. */
+  group_id: string | null;
+  day: string;
+  name: string;
+  /** Eaten away from the pantry, or cooked by somebody else. */
+  outside: boolean;
+  /** Whether goodfood knows what it held. A meal known only by its name counts for nothing. */
+  known: boolean;
+}
+
+/** One thing the week reads, against its yardstick. */
+export interface Gauge {
+  key: "protein" | "legumes" | "fish" | "vegetables" | "variety" | "meat";
+  title: string;
+  count: number;
+  of: number;
+  at_most: boolean;
+  says: string;
+  /** Where the yardstick comes from. */
+  basis: string;
+  standing: "established" | "estimated" | "disputed";
+  leads: boolean;
+  /** One mark for each thing counted, from 0 to 1. At 0 it is a meal that did not get there, or a serving still wanted. */
+  marks: number[];
+}
+
+export interface Week {
+  day: string;
+  since: string;
+  goal: Goal;
+  says: string;
+  meals: Meal[];
+  gauges: Gauge[];
+}
+
+/** Something that can be written down as eaten: an everyday plate, or one of goodfood's own dishes. */
+export interface Found {
+  kind: "plate" | "dish";
+  id: string;
+  name: string;
+  vegetarian: boolean;
+}
+
+export const fetchWeek = () => ask<Week>("/api/v1/week");
+
+export const findPlates = (text: string) => ask<Found[]>(`/api/v1/week/plates?q=${encodeURIComponent(text)}`);
+
+/** Write down a meal eaten away from the pantry. */
+export const tellAte = (said: { plate?: string; dish?: string; vegetarian?: boolean; text?: string; days_ago: number }) =>
+  ask<{ id: string }>("/api/v1/week/meals", said);
+
+export const forgetMeal = (id: string) => ask<void>(`/api/v1/week/meals/${id}`, undefined, "DELETE");
+
 // The shopping list.
 
 export type Shop = "greengrocer" | "supermarket" | "other";

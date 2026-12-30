@@ -169,6 +169,31 @@ export const es = {
     gone: "Ese comensal ya no está.",
     failed: "No he podido guardarlo. Inténtalo otra vez.",
   },
+  week: {
+    title: "Semana",
+    standing: { established: "Recomendación oficial.", estimated: "Estimación.", disputed: "En discusión." },
+    goal: (goal: string) => `Miro primero lo que pide tu objetivo: ${goal.toLowerCase()}.`,
+    changeGoal: "Cambiarlo en ajustes",
+    log: "Apuntar una comida de fuera",
+    logHint: "paella, lentejas de la yaya",
+    logNote: "Si comes fuera o te traen un táper. Cuenta para la semana y no toca la despensa.",
+    when: "Cuándo fue",
+    which: "Qué plato era",
+    daysAgo: ["Hoy", "Ayer", "Anteayer"],
+    asWritten: (text: string) => `Apuntar «${text}»`,
+    written: (name: string, daysAgo: number) =>
+      daysAgo === 0 ? `Apuntado: ${name}.` : `Apuntado: ${name}, ${daysAgo === 1 ? "ayer" : "anteayer"}.`,
+    seen: "Lo que he visto",
+    outside: "De fuera.",
+    unknown: "De fuera. No sé qué lleva.",
+    about: (name: string) => `Qué hacer con ${name}`,
+    notEaten: "No lo comí",
+    notCooked: "No lo cociné",
+    notCookedNote: "La despensa recupera lo que descontó.",
+    loading: "Mirando la semana",
+    error: "No he podido mirar la semana. El servidor no responde.",
+    failed: "No he podido apuntarlo. Inténtalo otra vez.",
+  },
   dish: {
     back: "Volver a la carta",
     work: (handsOn: number, total: number) =>
@@ -247,10 +272,6 @@ export const es = {
     signedInAs: (name: string) => `Sesión de ${name}.`,
     signOut: "Cerrar sesión",
   },
-  later: {
-    semana: "Aquí estará la brújula de tu semana.",
-    notYet: "Todavía no está construida.",
-  },
 };
 
 /** "lunes, 29 de diciembre" as the carta's date line: "Lunes 29 de diciembre". */
@@ -259,6 +280,14 @@ export function dayLine(isoDay: string): string {
     .format(new Date(`${isoDay}T12:00:00`))
     .replace(",", "");
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** How a day of the week just past reads from today: "hoy", "ayer", or its name. */
+export function dayName(isoDay: string, today: string): string {
+  const days = Math.round((Date.parse(`${today}T12:00:00`) - Date.parse(`${isoDay}T12:00:00`)) / 86_400_000);
+  if (days <= 0) return "hoy";
+  if (days === 1) return "ayer";
+  return new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(new Date(`${isoDay}T12:00:00`));
 }
 
 /** "a, b, c y d" */

@@ -13,7 +13,7 @@ The locked system. Every Hallmark run reads this first and screens share it. Cha
 - Logotype: Besley's g in egg white with a yolk in its eye, and the f, in yolk, standing behind it. The f's hook rises over the head as a quiff, its stem shows again under the head, and the g's ear is its bar. Then "ood", a round yolk on each o. Files in `brand/logo/`, built by `brand/tools/build-logo.mjs`. Never redraw it by hand or set it in a font.
 - Icon: the g and its f alone on a full aubergine square (`icono.svg`, safe for a circular mask).
 - On a ground that is not aubergine, use the plate (`goodfood-placa.svg`). On any light ground the egg whites stay white.
-- Eggs are the product's one figure. An egg seen from above stands for a dish: its yolk grows with how much of the dish is already at home. A row of eggs counts days. Nothing else is drawn.
+- Eggs are the product's one figure. An egg seen from above stands for a dish: its yolk grows with how much of the dish is already at home. A row of eggs counts days. In the week an egg is a meal or a serving: with its yolk when it got there, without it when it is still wanted. Nothing else is drawn.
 - Egg white says what is good for you, yolk says what you will fancy: a reason in ink is about using up, balance or season; a reason in yolk is about appetite or novelty.
 - Diners are shown by name, taken from their profile, never by a pronoun.
 

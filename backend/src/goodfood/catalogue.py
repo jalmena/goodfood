@@ -106,6 +106,14 @@ class Food(BaseModel):
     retired: bool = False
     #: Where the catalogue keeps it, when this household keeps it somewhere else (see Catalogue.kept).
     usual: Place | None = None
+    #: Grams of protein in 100 g (or 100 ml) of the part of it that is eaten, and the food of the ANSES-CIQUAL
+    #: table it was read from, by its code. Empty: nobody has looked it up, and it counts for nothing.
+    protein_g: float | None = Field(default=None, ge=0, le=100)
+    ciqual: int | None = Field(default=None, gt=0)
+    #: The share of what is weighed that is eaten: an egg without its shell. The table speaks of that part only.
+    edible: float = Field(default=1.0, gt=0, le=1)
+    #: What kind of meat it is, for a food that is one: the week counts red and processed meat apart.
+    meat: Literal["poultry", "red", "processed"] | None = None
     #: The product of FoodKeeper that vouches for them, by its ID in that file, and the column `keeps` was read
     #: from when it is not the one for the place the food is kept in (cheese, once it is opened).
     source_row: int | None = Field(default=None, gt=0)
@@ -130,6 +138,10 @@ class Food(BaseModel):
             )
         if self.source_column is not None and self.source_row is None:
             raise ValueError("a column is named only together with the product it belongs to")
+        if (self.protein_g is None) != (self.ciqual is None):
+            raise ValueError("a food's protein comes with the food of the table it was read from, and only so")
+        if self.meat is not None and self.group != "meat":
+            raise ValueError("only meat is a kind of meat")
         # As the catalogue ships, a shelf life elsewhere is one the source gives. A food a household has moved
         # (it has a `usual` place) carries there the one it had where it used to be.
         misplaced = self.place in self.elsewhere or "freezer" in self.elsewhere
