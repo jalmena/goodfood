@@ -7,7 +7,7 @@ a kind of ingredient, "chicken breast" or "jarred chickpeas", never a brand or a
 import re
 import tomllib
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from importlib import resources
 from pathlib import Path
 from typing import Literal, Self, get_args
@@ -32,6 +32,7 @@ Group = Literal[
     "condiment",
     "spice",
     "sweet",
+    "drink",
     "prepared",
 ]
 Unit = Literal["g", "ml", "piece"]
@@ -76,6 +77,9 @@ class Food(BaseModel):
     keeps: int | None = Field(default=None, gt=0)
     #: Days it stays good in the freezer, when it freezes well.
     freezes: int | None = Field(default=None, gt=0)
+    #: Days it stays good in the fridge or the cupboards when it is kept in the one that is not its usual place.
+    #: Only what the source says: where it is silent, the usual shelf life is taken.
+    elsewhere: dict[Place, int] = {}
     unit: Unit
     #: Grams in one piece, for food that is bought and used by the piece.
     piece: float | None = Field(default=None, gt=0)
@@ -97,6 +101,11 @@ class Food(BaseModel):
     varies: bool = False
     #: Where `keeps` and `freezes` were checked. Empty: an estimate on the cautious side, still to be checked.
     source: Source | None = None
+    #: A food the catalogue no longer offers (it was split into finer ones) and still recognises, so what a
+    #: kitchen already holds of it does not vanish.
+    retired: bool = False
+    #: Where the catalogue keeps it, when this household keeps it somewhere else (see Catalogue.kept).
+    usual: Place | None = None
     #: The product of FoodKeeper that vouches for them, by its ID in that file, and the column `keeps` was read
     #: from when it is not the one for the place the food is kept in (cheese, once it is opened).
     source_row: int | None = Field(default=None, gt=0)
@@ -121,6 +130,15 @@ class Food(BaseModel):
             )
         if self.source_column is not None and self.source_row is None:
             raise ValueError("a column is named only together with the product it belongs to")
+        # As the catalogue ships, a shelf life elsewhere is one the source gives. A food a household has moved
+        # (it has a `usual` place) carries there the one it had where it used to be.
+        misplaced = self.place in self.elsewhere or "freezer" in self.elsewhere
+        if self.elsewhere and self.usual is None and (self.source != "foodkeeper" or misplaced):
+            raise ValueError(
+                "a shelf life elsewhere comes from FoodKeeper and is for the fridge or the cupboards, not its own place"
+            )
+        if any(days <= 0 for days in self.elsewhere.values()):
+            raise ValueError("a shelf life is a positive number of days")
         return self
 
     @property
@@ -133,6 +151,14 @@ class Food(BaseModel):
 
     def in_season(self, month: int) -> bool:
         return month in self.season
+
+    def window(self, place: Place) -> int | None:
+        """Days it stays good in that place: its own, the freezer, or the other of the fridge and the cupboards."""
+        if place == self.place:
+            return self.keeps
+        if place == "freezer":
+            return self.freezes
+        return self.elsewhere.get(place, self.keeps)
 
 
 class Catalogue:
@@ -158,13 +184,37 @@ class Catalogue:
     def get(self, food_id: str) -> Food | None:
         return self._foods.get(food_id)
 
+    def offered(self) -> list[Food]:
+        """The foods a kitchen is asked about: all but the retired ones."""
+        return [food for food in self if not food.retired]
+
+    def kept(self, where: Mapping[str, Place]) -> "Catalogue":
+        """The catalogue as one household keeps it: each food it keeps somewhere else, moved there.
+
+        A moved food takes the shelf life of its new place and remembers its usual one.
+        """
+        foods = []
+        for food in self:
+            place = where.get(food.id, food.place)
+            if place == food.place:
+                foods.append(food)
+                continue
+            elsewhere = {spot: days for spot, days in food.elsewhere.items() if spot != place}
+            if food.place != "freezer" and food.keeps is not None:
+                elsewhere[food.place] = food.keeps
+            update = {"place": place, "keeps": food.window(place), "elsewhere": elsewhere, "usual": food.place}
+            if food.place == "freezer":
+                update["freezes"] = food.keeps
+            foods.append(food.model_copy(update=update))
+        return Catalogue(foods)
+
     def search(self, text: str, limit: int = 20) -> list[Food]:
         """Foods whose name has the text, ignoring case and accents. Names that begin with it come first."""
         wanted = fold(text)
         if not wanted:
             return []
-        begins = [food for food in self if _words_begin(fold(food.name), wanted)]
-        has = [food for food in self if wanted in fold(food.name) and food not in begins]
+        begins = [food for food in self.offered() if _words_begin(fold(food.name), wanted)]
+        has = [food for food in self.offered() if wanted in fold(food.name) and food not in begins]
         return (
             sorted(begins, key=lambda food: fold(food.name))[:limit]
             + sorted(has, key=lambda food: fold(food.name))[: max(0, limit - len(begins))]

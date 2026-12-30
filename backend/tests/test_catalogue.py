@@ -180,8 +180,8 @@ def test_foods_can_be_searched_over_the_api(make_client: MakeClient) -> None:
     found = make_client().get("/api/v1/foods", params={"q": "alcach"}).json()
     assert [food["id"] for food in found] == ["artichoke"]
     assert found[0]["name"] == "alcachofas" and found[0]["article"] == "las"
-    everything = make_client().get("/api/v1/foods").json()  # without a text, the whole catalogue
-    assert len(everything) == len(load_catalogue())
+    everything = make_client().get("/api/v1/foods").json()  # without a text, all a kitchen is asked about
+    assert len(everything) == len(load_catalogue().offered())
 
 
 def test_in_the_catalogue_that_ships_only_fruit_and_vegetables_have_a_season() -> None:
@@ -189,3 +189,96 @@ def test_in_the_catalogue_that_ships_only_fruit_and_vegetables_have_a_season() -
     assert [food.id for food in catalogue if food.season and food.group not in ("fruit", "vegetable")] == []
     assert catalogue["artichoke"].in_season(1) and not catalogue["artichoke"].in_season(8)
     assert catalogue["tomato"].season == ()  # on the market all year, so it gives the carta no signal
+
+
+# A food can be kept in more than one place, and a household says where it keeps its own.
+
+TWO_PLACES = """
+[onion]
+name = "cebollas"
+article = "las"
+group = "vegetable"
+place = "pantry"
+keeps = 30
+freezes = 360
+elsewhere = { fridge = 60 }
+unit = "piece"
+piece = 150
+one = "cebolla"
+many = "cebollas"
+pack = 6
+source = "foodkeeper"
+source_row = 294
+
+[egg]
+name = "huevos"
+article = "los"
+group = "egg"
+place = "fridge"
+keeps = 35
+unit = "piece"
+piece = 60
+one = "huevo"
+many = "huevos"
+pack = 12
+contains = ["eggs"]
+diet = "vegetarian"
+
+[pasta]
+name = "pasta"
+retired = true
+article = "la"
+group = "grain"
+place = "pantry"
+keeps = 730
+unit = "g"
+pack = 500
+"""
+
+
+def test_a_food_has_a_shelf_life_for_each_place_it_can_be_kept_in(tmp_path: Path) -> None:
+    onion = load_catalogue(catalogue_from(tmp_path, TWO_PLACES))["onion"]
+    assert (onion.window("pantry"), onion.window("fridge"), onion.window("freezer")) == (30, 60, 360)
+    egg = load_catalogue(catalogue_from(tmp_path, TWO_PLACES))["egg"]
+    assert (
+        egg.window("pantry") == 35
+    )  # the source is silent about eggs out of the fridge: the usual shelf life is taken
+    assert egg.window("freezer") is None
+
+
+def test_a_household_that_keeps_a_food_elsewhere_gets_it_there_with_its_shelf_life(tmp_path: Path) -> None:
+    shipped = load_catalogue(catalogue_from(tmp_path, TWO_PLACES))
+    ours = shipped.kept({"onion": "fridge", "egg": "fridge", "unicorn": "pantry"})
+    onion = ours["onion"]
+    assert (onion.place, onion.keeps, onion.usual) == ("fridge", 60, "pantry")
+    assert onion.window("pantry") == 30  # going back to the cupboard, it keeps what it kept there
+    assert ours["egg"] == shipped["egg"]  # already where it is kept: nothing changes
+    assert shipped["onion"].place == "pantry"  # the catalogue that ships is not touched
+
+    frozen = shipped.kept({"onion": "freezer"})["onion"]
+    assert (frozen.place, frozen.keeps, frozen.usual) == ("freezer", 360, "pantry")
+
+
+def test_a_retired_food_is_still_known_and_no_longer_offered(tmp_path: Path) -> None:
+    catalogue = load_catalogue(catalogue_from(tmp_path, TWO_PLACES))
+    assert "pasta" in catalogue and catalogue["pasta"].retired
+    assert [food.id for food in catalogue.offered()] == ["onion", "egg"]
+    assert catalogue.search("pasta") == []
+    moved = catalogue.kept({"egg": "pantry"})["egg"]  # a moved food remembers the shelf life of where it was
+    assert (moved.usual, moved.elsewhere) == ("fridge", {"fridge": 35})
+
+
+@pytest.mark.parametrize(
+    ("change", "wrong"),
+    [
+        ("elsewhere = { fridge = 60 }", "elsewhere = { pantry = 60 }"),  # its own place
+        ("elsewhere = { fridge = 60 }", "elsewhere = { freezer = 60 }"),  # the freezer has `freezes`
+        ("elsewhere = { fridge = 60 }", "elsewhere = { fridge = 0 }"),
+        ("elsewhere = { fridge = 60 }", "elsewhere = { cellar = 60 }"),
+        ('source = "foodkeeper"\nsource_row = 294', ""),  # only what the source says goes there
+    ],
+)
+def test_shelf_lives_elsewhere_follow_the_rules(tmp_path: Path, change: str, wrong: str) -> None:
+    assert change in TWO_PLACES
+    with pytest.raises(ValueError, match="onion"):
+        load_catalogue(catalogue_from(tmp_path, TWO_PLACES.replace(change, wrong, 1)))
