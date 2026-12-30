@@ -194,6 +194,22 @@ def test_when_the_guest_eats_every_dish_is_vegetarian_and_is_weighed_for_two(
     assert next(dish for dish in one_jar_short.dishes if dish.id == "hake-in-green-sauce").have < 1
 
 
+def test_the_carta_weighs_a_dish_for_what_the_household_cooks_and_one_more_with_the_guest(
+    foods: Catalogue, library: Library
+) -> None:
+    stock = {**DAL, "red-lentils": 100}  # lentils for one portion of dal and a little more: not for two
+    alone = next(dish for dish in carta(foods, library, SUMMER, stock).dishes if dish.id == "red-lentil-dal")
+    assert alone.have == 1 and carta(foods, library, SUMMER, stock).portions == 1
+
+    for_two = carta(foods, library, SUMMER, stock, portions=2)
+    assert for_two.portions == 2
+    assert next(dish for dish in for_two.dishes if dish.id == "red-lentil-dal").missing == ["lentejas rojas"]
+
+    with_the_guest = carta(foods, library, SUMMER, stock, guest_eats=True)
+    assert with_the_guest.portions == 2  # the cook's one, and one more
+    assert carta(foods, library, SUMMER, stock, portions=2, guest_eats=True).portions == 3
+
+
 def test_a_dish_already_cooked_says_how_it_adapts_to_the_guest_and_steps_back_for_a_few_days(
     foods: Catalogue, library: Library
 ) -> None:

@@ -30,6 +30,8 @@ export interface Carta {
   pantry_days: number;
   guest: string;
   guest_eats: boolean;
+  /** The portions each dish was weighed for: what the household cooks at a time, one more with the guest. */
+  portions: number;
   season: string[];
   dishes: Dish[];
   /** Whether goodfood has been told anything about this kitchen yet. */
@@ -154,6 +156,15 @@ export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
 /** The whole catalogue, or the foods whose name has the text. */
 export const fetchFoods = (text?: string) =>
   ask<Food[]>(text ? `/api/v1/foods?q=${encodeURIComponent(text)}` : "/api/v1/foods");
+
+/** How this household cooks: for now, how many portions at a time. */
+export interface Kitchen {
+  portions: number;
+}
+
+export const fetchKitchen = () => ask<Kitchen>("/api/v1/kitchen");
+
+export const tellKitchen = (kitchen: Kitchen) => ask<Kitchen>("/api/v1/kitchen", kitchen, "PUT");
 
 /** Say where this household keeps a food. */
 export const keepFood = (foodId: string, place: Place) => ask<Food>(`/api/v1/foods/${foodId}/place`, { place }, "PUT");

@@ -83,6 +83,8 @@ class Carta(BaseModel):
     pantry_days: int
     guest: str
     guest_eats: bool
+    #: The portions each dish was weighed for: what the household cooks at a time, and one more with the guest.
+    portions: int = 1
     season: list[str]
     dishes: list[Dish]
     #: Kept for the screen built on the hand-written sample. The carta is no longer one.
@@ -155,15 +157,23 @@ def _grams(ingredient: Ingredient, food: Food) -> float:
 
 
 def weigh(
-    recipe: Recipe, vegetarian: bool, portions: float, catalogue: Catalogue, beliefs: Mapping[str, Belief], month: int
+    recipe: Recipe,
+    vegetarian: bool,
+    portions: float,
+    catalogue: Catalogue,
+    beliefs: Mapping[str, Belief],
+    month: int,
+    *,
+    with_the_guest: float = WITH_THE_GUEST,
 ) -> Weighed:
+    """Weigh a dish for that many portions. `with_the_guest` is how many it would take if the guest turned up."""
     version = recipe.version(vegetarian)
     have, lacking, there, lacks_a_main = _at_home(version, recipe.serves, portions, catalogue, beliefs)
     hurried = [(food, belief) for food, belief in there if hurry(food, belief)]
     urgent = min(hurried, key=lambda pair: pair[1].days_left or 0) if hurried else None
     in_season = [pair for pair in counted(version, catalogue) if pair[1].in_season(month)]
     seasonal = max(in_season, key=lambda pair: (pair[0].role == "main", _grams(*pair)))[1] if in_season else None
-    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, WITH_THE_GUEST, catalogue, beliefs)[0]
+    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, with_the_guest, catalogue, beliefs)[0]
     return Weighed(recipe, version, have, lacking, urgent, seasonal, for_two >= COMPLETE, lacks_a_main)
 
 
@@ -308,19 +318,25 @@ def compose(
     guest_eats: bool = False,
     kitchen: frozenset[str] | None = None,
     cooked: Mapping[str, date] | None = None,
+    portions: int = 1,
 ) -> Carta:
     """The carta for today.
 
     `kitchen` is the equipment the home has; a dish that needs anything else is left out. `cooked` is the last
-    day each recipe was made. When the guest eats, every dish is vegetarian and is weighed for two.
+    day each recipe was made. `portions` is how many the household cooks at a time: a dish is weighed for
+    those, and when the guest eats every dish is vegetarian and is weighed for one more.
     """
     cooked = cooked or {}
     dishes = [
         recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
     ]
     pantry_known = any(belief.standing != "assumed" for belief in beliefs.values())
-    portions = 2 if guest_eats else 1
-    weighed = [weigh(recipe, guest_eats, portions, catalogue, beliefs, today.month) for recipe in dishes]
+    with_the_guest = portions + 1
+    served = with_the_guest if guest_eats else portions
+    weighed = [
+        weigh(recipe, guest_eats, served, catalogue, beliefs, today.month, with_the_guest=with_the_guest)
+        for recipe in dishes
+    ]
     for one in weighed:
         one.score = _score(one, cooked, today)
     ranked = sorted(weighed, key=lambda one: (-one.score, one.recipe.id))
@@ -347,6 +363,7 @@ def compose(
         pantry_days=pantry_days,
         guest=guest,
         guest_eats=guest_eats,
+        portions=served,
         season=[words.one_of(food) for food in seasonal[:4]],
         dishes=[_dish(one, catalogue, cooked, today, guest) for one in chosen],
         pantry_known=pantry_known,

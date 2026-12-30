@@ -2,7 +2,7 @@
 
 A personal food assistant for your own server. It knows roughly what is at home, how you want to eat and what you are training for, and it answers one question well: what is worth cooking now.
 
-It is early. Today it ships twenty-two recipes, keeps a rough picture of the pantry that its owner corrects by tapping, and works *la carta* out from both: what is worth cooking now, what would use up food about to spoil, and what each dish still lacks. It has one account, claimed by whoever visits first, so claim it as soon as it is up. The shopping list, receipts and the weekly compass are not built yet. [ARCHITECTURE.md](ARCHITECTURE.md) has the table of what is built and what is planned.
+It is early. Today it ships twenty-two recipes, keeps a rough picture of the pantry that its owner corrects by tapping, and works *la carta* out from both: what is worth cooking now, what would use up food about to spoil, and what each dish still lacks. It makes the shopping list for the coming days, split by shop, and lets it be ticked on a phone with or without a connection. It has one account, claimed by whoever visits first, so claim it as soon as it is up. Receipts and the weekly compass are not built yet. [ARCHITECTURE.md](ARCHITECTURE.md) has the table of what is built and what is planned.
 
 - [PRODUCT.md](PRODUCT.md): what it is for and the decisions behind it.
 - [DESIGN.md](DESIGN.md): the identity, locked. The logotype and the rounds that led to it are in [brand/](brand/).

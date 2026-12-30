@@ -149,6 +149,9 @@ export const es = {
   },
   settings: {
     title: "Ajustes",
+    portions: "Raciones",
+    portionsLead: "Con cuántas abro cada receta y para cuántas miro si hay bastante en casa. Cuando come alguien más, cuento una más.",
+    portionsSaid: (count: number) => (count === 1 ? "Apuntado: 1 ración." : `Apuntado: ${count} raciones.`),
     places: "Dónde guardas cada cosa",
     placesLead: "Yo propongo un sitio para cada cosa. Si tú la guardas en otro, dímelo: te preguntaré por ella allí y le daré el plazo que tiene allí.",
     find: "Buscar",

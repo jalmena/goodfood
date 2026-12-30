@@ -108,3 +108,13 @@ class ShoppingRefusal(Base):
     refused_at: Mapped[datetime] = mapped_column(UTCDateTime)
     #: When the owner changed their mind. A refusal is never deleted.
     lifted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Preference(Base):
+    """One thing this household has said about how it cooks, by name: how many portions it makes at a time."""
+
+    __tablename__ = "preferences"
+
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+    value: Mapped[Any] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
