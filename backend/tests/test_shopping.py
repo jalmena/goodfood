@@ -66,6 +66,7 @@ def test_the_list_is_made_for_dishes_that_bring_fresh_days(db: Session, foods: C
 
     assert made.fresh_days == 0 and len(made.dishes) == shopping.FRESH  # one dish for each fresh day it is short of
     assert all(dish.lacks for dish in made.dishes)  # a dish the home can already cook needs no trip
+    assert all(dish.says.startswith(("Falta ", "Faltan ")) for dish in made.dishes)
     for dish in made.dishes:
         fresh = [foods[i.food] for i in library[dish.id].version().ingredients if (foods[i.food].keeps or 99) <= 14]
         assert fresh, dish.name
@@ -74,6 +75,7 @@ def test_the_list_is_made_for_dishes_that_bring_fresh_days(db: Session, foods: C
     assert asked_for and all(set(line.dishes) <= planned and line.dishes for line in asked_for)
     assert made.days_after > made.days
     assert made.days == 2 and made.worth is True and made.says == "Te quedan 2 días de carta. Toca compra."
+    assert made.call == "Toca compra."
 
 
 def test_cupboards_that_hold_out_with_an_empty_fridge_send_the_owner_to_the_greengrocer(
@@ -84,6 +86,7 @@ def test_cupboards_that_hold_out_with_an_empty_fridge_send_the_owner_to_the_gree
     assert made.days > shopping.RUNNING_LOW and made.fresh_days == 0
     assert made.worth is True and made.says == words.nothing_fresh(made.days)
     assert "frutería" in made.says and any(line.shop == "greengrocer" for line in made.lines)
+    assert made.call == "Toca frutería."
 
 
 def test_a_home_that_holds_out_is_told_there_is_no_hurry(db: Session, foods: Catalogue, library: Library) -> None:
@@ -94,7 +97,7 @@ def test_a_home_that_holds_out_is_told_there_is_no_hurry(db: Session, foods: Cat
     made = listed(db, foods, only(library, *dishes, *cupboard))
 
     assert (made.days, made.fresh_days) == (5, 3)  # five dishes for two, three of them from fresh food
-    assert made.dishes == [] and made.worth is False and made.says == words.no_hurry(5)
+    assert made.dishes == [] and made.worth is False and made.says == words.no_hurry(5) and made.call == ""
     assert made.days_after == made.days
 
 
@@ -139,6 +142,16 @@ def test_what_is_sold_loose_comes_from_the_greengrocer(foods: Catalogue) -> None
     assert {shop_of(foods[food]) for food in supermarket} == {"supermarket"}
     kept_cold = foods.kept({"onion": "fridge"})
     assert shop_of(kept_cold["onion"]) == "greengrocer"  # where a household keeps it does not change where it is sold
+
+
+def test_what_a_dish_lacks_is_said_as_spanish_says_it(foods: Catalogue) -> None:
+    def say(*ids: str) -> str:
+        return words.lacks([foods[food] for food in ids])
+
+    assert say("salmon") == "Falta salmón"
+    assert say("egg") == "Faltan huevos"  # one thing, spoken of in the plural
+    assert say("salmon", "soy-sauce", "spinach") == "Faltan salmón, salsa de soja y espinacas"
+    assert say("coffee", "tea") == "Faltan café e infusiones"
 
 
 def test_amounts_read_as_a_shopping_list_says_them(foods: Catalogue) -> None:
@@ -230,6 +243,8 @@ def test_what_is_ticked_is_at_home_and_stays_in_sight_for_the_day(kitchen: TestC
     assert kitchen.put("/api/v1/shopping/foods/coffee/bought", json={"amount": 250}).status_code == 204
     assert at_home(kitchen, "coffee") == 250
     assert (the_list(kitchen)["coffee"]["bought"], the_list(kitchen)["coffee"]["reads"]) == (True, "250 g")
+    left = sum(not line["bought"] for line in the_list(kitchen).values())
+    assert kitchen.get("/api/v1/shopping").json()["says"] == f"Quedan {left} cosas por coger."  # a trip is under way
 
     # the phone found its connection again and repeats itself: the coffee does not come home twice
     assert kitchen.put("/api/v1/shopping/foods/coffee/bought", json={"amount": 250}).status_code == 204

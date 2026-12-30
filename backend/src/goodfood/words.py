@@ -100,6 +100,33 @@ def no_hurry(days: int) -> str:
     return f"Tienes {days_of_carta(days)}. No hace falta ir todavía; cuando vayas, esto es lo que traería."
 
 
+def left_to_get(count: int) -> str:
+    """A trip is under way: something was ticked today. "Quedan 3 cosas por coger"."""
+    if count <= 0:
+        return "Ya lo tienes todo."
+    return f"{'Queda' if count == 1 else 'Quedan'} {count} {'cosa' if count == 1 else 'cosas'} por coger."
+
+
+def _and(names: list[str]) -> str:
+    """Names in a row, as Spanish joins them: "a, b y c", and "e" before a word that begins with the sound of i."""
+    if len(names) < 2:
+        return "".join(names)
+    last = names[-1].lower()
+    joiner = "e" if last.startswith(("i", "í", "hi")) and not last.startswith("hie") else "y"
+    return f"{', '.join(names[:-1])} {joiner} {names[-1]}"
+
+
+def lacks(foods: list[Food]) -> str:
+    """What a dish lacks, each thing by its name: "Faltan salmón, salsa de soja y espinacas"."""
+    several = len(foods) > 1 or any(food.plural for food in foods)
+    return f"{'Faltan' if several else 'Falta'} {_and([food.name for food in foods])}"
+
+
+#: The same, in the two words the carta has room for.
+TIME_TO_SHOP = "Toca compra."
+TIME_FOR_THE_GREENGROCER = "Toca frutería."
+
+
 def to_buy(food: Food, amount: float) -> str:
     """How much to bring home, as a shopping list says it: "6", "3 latas", "800 g", "1,5 kg"."""
     if food.unit == "piece":

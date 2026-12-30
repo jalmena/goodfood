@@ -77,8 +77,9 @@ class Planned(BaseModel):
 
     id: str
     name: str
-    #: What it lacks, by name.
+    #: What it lacks, by name, and as a sentence: "Faltan salmón y espinacas".
     lacks: list[str]
+    says: str
 
 
 class ShoppingList(BaseModel):
@@ -87,9 +88,11 @@ class ShoppingList(BaseModel):
     days: int
     fresh_days: int
     days_after: int
-    #: Whether a trip is worth making now, and what goodfood says about it.
+    #: Whether a trip is worth making now, and what goodfood says about it: in full, and in the two words the
+    #: carta has room for, which are empty when no trip is due.
     worth: bool
     says: str
+    call: str = ""
     dishes: list[Planned]
     lines: list[Line]
     #: Whether goodfood has been told anything about this kitchen. Until then it has nothing to make a list from.
@@ -405,22 +408,30 @@ def look(
 
     ordered = sorted(lines.values(), key=lambda line: (SHOPS.index(line.shop), alphabetical(line.name)))
     days_after = autonomy(dishes, catalogue, _after(beliefs, ordered, today))[0]
-    still_to_buy = any(not line.bought for line in ordered)
+    worth = pantry_known and any(not line.bought for line in ordered) and (days <= RUNNING_LOW or fresh_days == 0)
     if days <= RUNNING_LOW:
-        says = words.time_to_shop(days)
+        says, call = words.time_to_shop(days), words.TIME_TO_SHOP
     elif fresh_days == 0:
-        says = words.nothing_fresh(days)
+        says, call = words.nothing_fresh(days), words.TIME_FOR_THE_GREENGROCER
     else:
-        says = words.no_hurry(days)
+        says, call = words.no_hurry(days), ""
+    if any(line.bought for line in ordered):  # a trip is under way: what matters now is what is left to get
+        says = words.left_to_get(sum(not line.bought for line in ordered))
     return ShoppingList(
         day=today,
         days=days,
         fresh_days=fresh_days,
         days_after=max(days, days_after),
-        worth=pantry_known and still_to_buy and (days <= RUNNING_LOW or fresh_days == 0),
+        worth=worth,
         says=says,
+        call=call if worth else "",
         dishes=[
-            Planned(id=one.recipe.id, name=one.version.name, lacks=[food.name for food in one.lacking])
+            Planned(
+                id=one.recipe.id,
+                name=one.version.name,
+                lacks=[food.name for food in one.lacking],
+                says=words.lacks(one.lacking),
+            )
             for one in planned
         ],
         lines=ordered,

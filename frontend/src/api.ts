@@ -119,7 +119,8 @@ export function onSignedOut(act: () => void) {
   whenSignedOut = act;
 }
 
-async function ask<Answer>(path: string, body?: unknown, method?: string): Promise<Answer> {
+/** Ask the server. It throws `Refused` when the server says no, and whatever `fetch` throws when it cannot be reached. */
+export async function ask<Answer>(path: string, body?: unknown, method?: string): Promise<Answer> {
   const sending = body !== undefined;
   const answer = await fetch(path, {
     method: method ?? (sending ? "POST" : "GET"),
@@ -174,3 +175,88 @@ export const fetchDish = (id: string, vegetarian: boolean, portions?: number) =>
 
 export const tellCooked = (id: string, vegetarian: boolean, portions: number) =>
   ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions });
+
+// The shopping list.
+
+export type Shop = "greengrocer" | "supermarket" | "other";
+
+/** One line of the shopping list. */
+export interface ShopLine {
+  /** The food's id, or "own:" and the id of the owner's own line when it is not a food. */
+  key: string;
+  food: Food | null;
+  name: string;
+  amount: number | null;
+  /** How much to bring, as the list says it: "3 latas", "800 g". */
+  reads: string;
+  shop: Shop;
+  why: "dish" | "restock" | "guest" | "own";
+  /** Said under the name when it is not a dish that asks for it: "Queda poco". */
+  reason: string;
+  /** The dishes that ask for it, by name. */
+  dishes: string[];
+  bought: boolean;
+  item_id: string | null;
+}
+
+/** A dish the list is made for, and what it lacks. */
+export interface Planned {
+  id: string;
+  name: string;
+  lacks: string[];
+  /** What it lacks, as a sentence: "Faltan salmón y espinacas". */
+  says: string;
+}
+
+export interface Shopping {
+  day: string;
+  days: number;
+  fresh_days: number;
+  /** Days of carta the home would hold with the list bought. */
+  days_after: number;
+  /** Whether a trip is worth making now, and what goodfood says about it: in full, and in two words. */
+  worth: boolean;
+  says: string;
+  call: string;
+  dishes: Planned[];
+  lines: ShopLine[];
+  pantry_known: boolean;
+}
+
+export const fetchShopping = () => ask<Shopping>("/api/v1/shopping");
+
+/**
+ * Something said about the list, as it travels to the server. Every one can be sent twice without harm, so
+ * the page keeps those it could not send and sends them again when it finds a way through (see outbox.ts).
+ */
+export interface Unsent {
+  method: "PUT" | "DELETE" | "POST";
+  path: string;
+  body?: unknown;
+  /** A line the owner added, as the page shows it until the server has heard of it. Never sent. */
+  shows?: ShopLine;
+}
+
+const LIST = "/api/v1/shopping";
+
+export const list = {
+  tick: (foodId: string, amount: number | null): Unsent => ({
+    method: "PUT",
+    path: `${LIST}/foods/${foodId}/bought`,
+    body: amount ? { amount } : {},
+  }),
+  untick: (foodId: string): Unsent => ({ method: "DELETE", path: `${LIST}/foods/${foodId}/bought` }),
+  tickItem: (itemId: string): Unsent => ({ method: "PUT", path: `${LIST}/items/${itemId}/bought` }),
+  untickItem: (itemId: string): Unsent => ({ method: "DELETE", path: `${LIST}/items/${itemId}/bought` }),
+  add: (line: { id: string; food_id?: string; text?: string }, shows: ShopLine): Unsent => ({
+    method: "POST",
+    path: `${LIST}/items`,
+    body: line,
+    shows,
+  }),
+  remove: (itemId: string): Unsent => ({ method: "DELETE", path: `${LIST}/items/${itemId}` }),
+  refuseFood: (foodId: string): Unsent => ({ method: "PUT", path: `${LIST}/foods/${foodId}/refused` }),
+  acceptFood: (foodId: string): Unsent => ({ method: "DELETE", path: `${LIST}/foods/${foodId}/refused` }),
+  refuseDish: (dishId: string): Unsent => ({ method: "PUT", path: `${LIST}/dishes/${dishId}/refused` }),
+  acceptDish: (dishId: string): Unsent => ({ method: "DELETE", path: `${LIST}/dishes/${dishId}/refused` }),
+};

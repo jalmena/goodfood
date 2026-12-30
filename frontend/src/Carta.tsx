@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchCarta, signOut, type Account, type Carta as CartaData, type Dish } from "./api";
 import { Egg } from "./Egg";
+import { forget, listOrCopy } from "./outbox";
 import { dayLine, es, listed } from "./strings";
 
 const t = es.carta;
@@ -57,6 +58,7 @@ function Session() {
     try {
       await signOut();
     } finally {
+      forget();
       client.setQueryData<Account>(["account"], (known) => known && { ...known, signed_in: false, name: null });
       client.removeQueries({ predicate: (query) => query.queryKey[0] !== "account" });
     }
@@ -71,6 +73,20 @@ function Session() {
       <button type="button" className="quiet-button is-muted" onClick={() => void leave()}>
         {es.account.signOut}
       </button>
+    </p>
+  );
+}
+
+/** When the home is running out, the carta says so and leads to the list, which is already made. */
+function Trip() {
+  const { data } = useQuery({ queryKey: ["shopping"], queryFn: listOrCopy });
+  if (!data?.list.worth) return null;
+  return (
+    <p className="range-note">
+      {data.list.call}{" "}
+      <Link className="text-link" to="/compra">
+        {t.seeList}
+      </Link>
     </p>
   );
 }
@@ -160,6 +176,7 @@ export function Carta() {
             ))}
           </div>
           <p className="range-note">{t.split(carta.fresh_days, carta.pantry_days)}</p>
+          <Trip />
         </div>
       </div>
 
