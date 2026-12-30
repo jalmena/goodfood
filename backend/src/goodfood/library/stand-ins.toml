@@ -1,0 +1,197 @@
+# What can stand in for what: the food a kitchen has instead of the one a recipe asks for.
+#
+# [[stand-in]] reads "for this, use that". `ratio` is grams (or millilitres) of the stand-in for each gram of what
+# it replaces; foods counted by the piece are weighed by what a piece weighs. `says` is what the cook does
+# differently, and it is shown under the ingredient that is missing.
+#
+# `grade` says how far the dish stays what it is:
+#   same   it is the same dish. Taken for any ingredient.
+#   close  it changes a little. Taken for what goes with the dish and for its seasoning; for a main ingredient
+#          only when the recipe says it accepts it.
+# A recipe can also mark an ingredient as exact, and then nothing stands in for it.
+#
+# The list is short on purpose and grows with what gets cooked: a stand-in that makes a worse dish is worse
+# than a line on the shopping list.
+
+[[stand-in]]
+for = "garlic"
+use = "garlic-powder"
+grade = "close"
+ratio = 0.15
+says = "Un cuarto de cucharadita rasa por diente. Échalo con las especias o con el líquido, no al aceite caliente: se quema."
+
+[[stand-in]]
+for = "crushed-tomato"
+use = "fried-tomato"
+grade = "close"
+ratio = 1.0
+says = "Ya lleva aceite, sal y algo de azúcar: sala menos y termina con un chorrito de vinagre."
+
+[[stand-in]]
+for = "crushed-tomato"
+use = "tomato"
+grade = "close"
+ratio = 1.25
+says = "Rállalos o pícalos finos y dales cinco minutos más de fuego, hasta que pierdan el agua."
+
+[[stand-in]]
+for = "fried-tomato"
+use = "crushed-tomato"
+grade = "close"
+ratio = 1.0
+says = "Sofríelo diez minutos con un hilo de aceite, sal y una pizca de azúcar antes de seguir."
+
+[[stand-in]]
+for = "spinach"
+use = "chard"
+grade = "close"
+ratio = 1.0
+says = "Pica finas las pencas y échalas cinco minutos antes que las hojas: tardan más."
+
+[[stand-in]]
+for = "parsley"
+use = "dried-parsley"
+grade = "close"
+ratio = 0.1
+says = "Una cucharadita de seco por cada cucharada de fresco picado. Añádelo durante la cocción, no al final."
+
+[[stand-in]]
+for = "ginger"
+use = "ground-ginger"
+grade = "close"
+ratio = 0.1
+says = "Un cuarto de cucharadita por cada trozo de 2 cm. Va con las especias, no al aceite."
+
+[[stand-in]]
+for = "lemon"
+use = "lime"
+grade = "same"
+ratio = 1.17
+says = "Dos limas por cada limón: dan menos zumo."
+
+[[stand-in]]
+for = "lime"
+use = "lemon"
+grade = "same"
+ratio = 0.86
+says = "Medio limón por cada lima."
+
+[[stand-in]]
+for = "basmati-rice"
+use = "round-rice"
+grade = "close"
+ratio = 1.0
+says = "Suelta más almidón y queda más meloso. Lávalo bien y dale 16 minutos en vez de 10."
+
+[[stand-in]]
+for = "onion"
+use = "leek"
+grade = "close"
+ratio = 1.0
+says = "Solo la parte blanca, bien lavada. Queda más suave y dulce."
+
+[[stand-in]]
+for = "onion"
+use = "spring-onion"
+grade = "close"
+ratio = 1.0
+says = "Con su parte verde. Se hace en la mitad de tiempo."
+
+[[stand-in]]
+for = "milk"
+use = "soy-drink"
+grade = "same"
+ratio = 1.0
+says = "Sin azucarar, apenas se nota el cambio."
+
+[[stand-in]]
+for = "cooking-cream"
+use = "coconut-milk"
+grade = "close"
+ratio = 1.0
+says = "Da un fondo dulce y a coco, que a un curri le sienta bien."
+
+[[stand-in]]
+for = "hot-paprika"
+use = "chilli-flakes"
+grade = "close"
+ratio = 0.5
+says = "Pica más: la mitad de lo que pondrías de pimentón."
+
+[[stand-in]]
+for = "curry-powder"
+use = "garam-masala"
+grade = "close"
+ratio = 1.0
+says = "No lleva cúrcuma: añade media cucharadita si tienes, por el color."
+
+[[stand-in]]
+for = "wheat-tortilla"
+use = "corn-tortilla"
+grade = "close"
+ratio = 1.25
+says = "Son más pequeñas: dos por cada una de trigo. Caliéntalas en la sartén sin aceite."
+
+[[stand-in]]
+for = "corn-tortilla"
+use = "wheat-tortilla"
+grade = "close"
+ratio = 0.8
+says = "Una por cada dos de maíz, cortada por la mitad."
+
+[[stand-in]]
+for = "chicken-breast"
+use = "chicken-thigh"
+grade = "close"
+ratio = 1.0
+says = "Deshuesados y en tiras. Necesitan un par de minutos más que la pechuga."
+
+[[stand-in]]
+for = "bread"
+use = "sliced-bread"
+grade = "same"
+ratio = 1.0
+says = "Tuéstalo un poco más: tiene la miga más blanda."
+
+[[stand-in]]
+for = "walnuts"
+use = "almonds"
+grade = "close"
+ratio = 1.0
+says = "Pícalas gruesas."
+
+[[stand-in]]
+for = "honey"
+use = "sugar"
+grade = "close"
+ratio = 0.8
+says = "La misma cantidad, bien disuelta. No da el brillo de la miel, pero endulza igual."
+
+[[stand-in]]
+for = "red-pepper"
+use = "green-pepper"
+grade = "close"
+ratio = 1.0
+says = "Es menos dulce: dale un par de minutos más para que se ablande."
+
+[[stand-in]]
+for = "green-pepper"
+use = "red-pepper"
+grade = "close"
+ratio = 1.0
+says = "Es más dulce y carnoso: córtalo fino."
+
+[[stand-in]]
+for = "soup-noodles"
+use = "spaghetti"
+grade = "close"
+ratio = 1.0
+says = "Pártelos en trozos de dos dedos, envueltos en un paño para que no salten."
+
+# Foods that are one another's stand-in, gram for gram, without the dish changing. `also` may stand in for
+# them and is never asked for: the plain "pasta" a kitchen still holds from before the catalogue told the
+# shapes apart.
+[[alike]]
+foods = ["macaroni", "fusilli", "spaghetti"]
+also = ["pasta"]
+says = "Mira en el paquete su tiempo de cocción."

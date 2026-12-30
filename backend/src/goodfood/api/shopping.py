@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
 from goodfood import shopping
-from goodfood.api.deps import AppSettings, Foods, Now, Recipes, Zone
+from goodfood.api.deps import AppSettings, Foods, Now, Recipes, Swaps, Zone
 from goodfood.catalogue import Food
 from goodfood.db.session import DbSession
 from goodfood.recipes import Recipe
@@ -61,9 +61,13 @@ def _dish(recipes: Recipes, dish_id: str) -> Recipe:
 
 
 @router.get("")
-def read(db: DbSession, foods: Foods, recipes: Recipes, settings: AppSettings, now: Now, zone: Zone) -> ShoppingList:
+def read(
+    db: DbSession, foods: Foods, recipes: Recipes, stand_ins: Swaps, settings: AppSettings, now: Now, zone: Zone
+) -> ShoppingList:
     """The list as it stands: what goodfood proposes, what the owner wrote and what was ticked today."""
-    return shopping.look(db, recipes, foods, now, zone, guest=settings.sample_guest, kitchen=settings.equipment)
+    return shopping.look(
+        db, recipes, foods, now, zone, guest=settings.sample_guest, kitchen=settings.equipment, stand_ins=stand_ins
+    )
 
 
 @router.put("/foods/{food_id}/bought", status_code=204)

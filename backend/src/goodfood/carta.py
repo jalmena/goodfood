@@ -11,8 +11,8 @@ vegetarian with what is at home, because the guest comes without notice.
 """
 
 from collections import Counter
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
 
@@ -22,7 +22,8 @@ from goodfood import words
 from goodfood.beliefs import Belief
 from goodfood.catalogue import Catalogue, Food
 from goodfood.pantry import hurry
-from goodfood.recipes import Ingredient, Library, Recipe, Version, diet_of, in_its_unit
+from goodfood.recipes import Ingredient, Library, Recipe, Version, diet_of, in_its_unit, needed
+from goodfood.standins import StandIns, Taken, cover
 
 ReasonKind = Literal["good", "food", "plain"]
 
@@ -108,6 +109,8 @@ class Weighed:
     #: without the cauliflower, however much tahini there is.
     lacks_a_main: bool = False
     score: float = 0.0
+    #: What it would be cooked with instead of what it asks for: the food asked for, and what stands in for it.
+    stood_in: list[tuple[Food, Taken]] = field(default_factory=list)
 
     @property
     def soon(self) -> bool:
@@ -125,30 +128,55 @@ def counted(version: Version, catalogue: Catalogue) -> list[tuple[Ingredient, Fo
     return found
 
 
-def _at_home(
-    version: Version, serves: int, portions: float, catalogue: Catalogue, beliefs: Mapping[str, Belief]
-) -> tuple[float, list[Food], list[tuple[Food, Belief]], bool]:
-    """How much of a dish is at home for that many portions, what it lacks and which of its food is there.
+@dataclass
+class _Home:
+    """How much of a dish is at home, what it lacks and which food at home it would use."""
 
-    The last value says whether one of its main ingredients is missing altogether.
+    have: float
+    lacking: list[Food]
+    there: list[tuple[Food, Belief]]
+    #: Whether one of its main ingredients is missing altogether.
+    lacks_a_main: bool
+    stood_in: list[tuple[Food, Taken]]
+
+
+def _at_home(
+    version: Version,
+    serves: int,
+    portions: float,
+    catalogue: Catalogue,
+    beliefs: Mapping[str, Belief],
+    stand_ins: StandIns | None = None,
+) -> _Home:
+    """How much of a dish is at home for that many portions.
+
+    An ingredient is at home when the food itself is, or when something that can stand in for it in this
+    recipe is. What the dish uses as an ingredient in its own right does not also stand in for another.
     """
+    amounts = {food_id: belief.amount for food_id, belief in beliefs.items()}
+    spoken_for = needed(version, portions, serves, catalogue)
     weight = covered = 0.0
     lacking: list[tuple[int, Food]] = []
     there: list[tuple[Food, Belief]] = []
+    stood_in: list[tuple[Food, Taken]] = []
     for ingredient, food in counted(version, catalogue):
         wanted = (in_its_unit(ingredient, food) or 0) * portions / serves
-        belief = beliefs.get(food.id)
-        share = min(1.0, belief.amount / wanted) if belief is not None and wanted > 0 else 0.0
+        found = cover(ingredient, food, wanted, catalogue, amounts, stand_ins, spoken_for)
         weighs = MAIN_WEIGHS if ingredient.role == "main" else 1
         weight += weighs
-        covered += weighs * share
-        if share < COMPLETE:
-            lacking.append((weighs if share > 0 else weighs + ABSENT, food))
-        if belief is not None and share > 0:
-            there.append((food, belief))
+        covered += weighs * found.share
+        if not found.whole:
+            lacking.append((weighs if found.share > 0 else weighs + ABSENT, food))
+        if found.own > 0 and food.id in beliefs:
+            there.append((food, beliefs[food.id]))
+        for taken in found.taken:
+            stood_in.append((food, taken))
+            if taken.food.id in beliefs:
+                there.append((taken.food, beliefs[taken.food.id]))
     have = covered / weight if weight else 1.0
     lacks_a_main = any(weighs >= ABSENT + MAIN_WEIGHS for weighs, _ in lacking)
-    return have, [food for _, food in sorted(lacking, key=lambda pair: -pair[0])], there, lacks_a_main
+    missing = [food for _, food in sorted(lacking, key=lambda pair: -pair[0])]
+    return _Home(have, missing, there, lacks_a_main, stood_in)
 
 
 def _grams(ingredient: Ingredient, food: Food) -> float:
@@ -165,16 +193,27 @@ def weigh(
     month: int,
     *,
     with_the_guest: float = WITH_THE_GUEST,
+    stand_ins: StandIns | None = None,
 ) -> Weighed:
     """Weigh a dish for that many portions. `with_the_guest` is how many it would take if the guest turned up."""
     version = recipe.version(vegetarian)
-    have, lacking, there, lacks_a_main = _at_home(version, recipe.serves, portions, catalogue, beliefs)
-    hurried = [(food, belief) for food, belief in there if hurry(food, belief)]
+    home = _at_home(version, recipe.serves, portions, catalogue, beliefs, stand_ins)
+    hurried = [(food, belief) for food, belief in home.there if hurry(food, belief)]
     urgent = min(hurried, key=lambda pair: pair[1].days_left or 0) if hurried else None
     in_season = [pair for pair in counted(version, catalogue) if pair[1].in_season(month)]
     seasonal = max(in_season, key=lambda pair: (pair[0].role == "main", _grams(*pair)))[1] if in_season else None
-    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, with_the_guest, catalogue, beliefs)[0]
-    return Weighed(recipe, version, have, lacking, urgent, seasonal, for_two >= COMPLETE, lacks_a_main)
+    for_two = _at_home(recipe.version(vegetarian=True), recipe.serves, with_the_guest, catalogue, beliefs, stand_ins)
+    return Weighed(
+        recipe,
+        version,
+        home.have,
+        home.lacking,
+        urgent,
+        seasonal,
+        for_two.have >= COMPLETE,
+        home.lacks_a_main,
+        stood_in=home.stood_in,
+    )
 
 
 def _score(weighed: Weighed, cooked: Mapping[str, date], today: date) -> float:
@@ -195,13 +234,20 @@ def _score(weighed: Weighed, cooked: Mapping[str, date], today: date) -> float:
 def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str) -> Dish:
     recipe, version = weighed.recipe, weighed.version
     kind: ReasonKind = "plain"
+    # What changes the dish a little is worth saying; one pasta shape for another is not.
+    changed = [(wanted, taken) for wanted, taken in weighed.stood_in if taken.stand_in.grade == "close"]
+    changes = len({taken.food.id for _, taken in changed})
     if weighed.soon and weighed.urgent is not None:
         food, belief = weighed.urgent
         came_today = belief.since == today
         reason = words.from_today(food) if came_today else words.keeps_until(food, belief.until or today, today)
-        kind = "good"
+        reason, kind = words.with_changes(reason, changes), "good"
     elif weighed.have < COMPLETE:
-        reason = words.missing(weighed.lacking)
+        reason = words.with_changes(words.missing(weighed.lacking), changes)
+    elif changed:
+        # It can be cooked, and not quite as written: that is said before anything nicer about it.
+        wanted, taken = changed[0]
+        reason = words.instead_of(taken.food, wanted, more=changes - 1)
     elif weighed.seasonal is not None:
         reason, kind = words.in_season(weighed.seasonal), "good"
     elif recipe.id not in cooked:
@@ -273,7 +319,28 @@ def fresh_food(food: Food, belief: Belief) -> bool:
     return belief.place != "freezer" and food.keeps is not None and food.keeps <= FRESH_DAYS
 
 
-def autonomy(dishes: list[Recipe], catalogue: Catalogue, beliefs: Mapping[str, Belief]) -> tuple[int, int, int]:
+def _takes(
+    recipe: Recipe, catalogue: Catalogue, stock: Mapping[str, float], stand_ins: StandIns | None
+) -> dict[str, float]:
+    """What one portion of a dish takes from the stock, stand-ins included. Nothing, if it cannot be made whole."""
+    version = recipe.version()
+    spoken_for = needed(version, 1, recipe.serves, catalogue)
+    takes: dict[str, float] = {}
+    for ingredient, food in counted(version, catalogue):
+        wanted = (in_its_unit(ingredient, food) or 0) / recipe.serves
+        found = cover(ingredient, food, wanted, catalogue, stock, stand_ins, spoken_for)
+        if not found.whole:
+            return {}
+        if found.own > 0:
+            takes[food.id] = takes.get(food.id, 0) + wanted * found.own
+        for taken in found.taken:
+            takes[taken.food.id] = takes.get(taken.food.id, 0) + (taken.amount or 0)
+    return takes
+
+
+def autonomy(
+    dishes: Sequence[Recipe], catalogue: Catalogue, beliefs: Mapping[str, Belief], stand_ins: StandIns | None = None
+) -> tuple[int, int, int]:
     """How many days of meals the home holds: in all, counting on fresh food, and from the pantry and freezer.
 
     Meals are cooked one portion at a time from what is believed to be there, what spoils first going first,
@@ -286,16 +353,12 @@ def autonomy(dishes: list[Recipe], catalogue: Catalogue, beliefs: Mapping[str, B
     while fresh + pantry < MEALS_A_DAY * 14:
         possible = []
         for recipe in dishes:
-            takes = {
-                food.id: (in_its_unit(ingredient, food) or 0) / recipe.serves
-                for ingredient, food in counted(recipe.version(), catalogue)
-            }
-            if times[recipe.id] < REPEATS and takes and all(stock.get(f, 0) >= a * COMPLETE for f, a in takes.items()):
-                used = [(catalogue[food_id], beliefs[food_id]) for food_id in takes]
+            takes = _takes(recipe, catalogue, stock, stand_ins) if times[recipe.id] < REPEATS else {}
+            if takes:
+                used = [(catalogue[food_id], beliefs[food_id]) for food_id in takes if food_id in beliefs]
                 last_days = [belief.days_left for _, belief in used if belief.days_left is not None]
-                possible.append(
-                    (min(last_days, default=10_000), recipe, takes, any(fresh_food(*pair) for pair in used))
-                )
+                is_fresh = any(fresh_food(*pair) for pair in used)
+                possible.append((min(last_days, default=10_000), recipe, takes, is_fresh))
         if not possible:
             break
         _, recipe, takes, is_fresh = min(possible, key=lambda option: (option[0], option[1].id))
@@ -319,12 +382,14 @@ def compose(
     kitchen: frozenset[str] | None = None,
     cooked: Mapping[str, date] | None = None,
     portions: int = 1,
+    stand_ins: StandIns | None = None,
 ) -> Carta:
     """The carta for today.
 
     `kitchen` is the equipment the home has; a dish that needs anything else is left out. `cooked` is the last
     day each recipe was made. `portions` is how many the household cooks at a time: a dish is weighed for
-    those, and when the guest eats every dish is vegetarian and is weighed for one more.
+    those, and when the guest eats every dish is vegetarian and is weighed for one more. `stand_ins` is what
+    can take the place of a food a recipe asks for.
     """
     cooked = cooked or {}
     dishes = [
@@ -334,7 +399,16 @@ def compose(
     with_the_guest = portions + 1
     served = with_the_guest if guest_eats else portions
     weighed = [
-        weigh(recipe, guest_eats, served, catalogue, beliefs, today.month, with_the_guest=with_the_guest)
+        weigh(
+            recipe,
+            guest_eats,
+            served,
+            catalogue,
+            beliefs,
+            today.month,
+            with_the_guest=with_the_guest,
+            stand_ins=stand_ins,
+        )
         for recipe in dishes
     ]
     for one in weighed:
@@ -352,7 +426,7 @@ def compose(
         key=lambda one: (not one.soon, one.urgent[1].days_left or 0 if one.soon and one.urgent else 0, -one.score)
     )
 
-    days, fresh_days, pantry_days = autonomy(dishes, catalogue, beliefs)
+    days, fresh_days, pantry_days = autonomy(dishes, catalogue, beliefs, stand_ins)
     seasonal = sorted(
         (food for food in catalogue if food.in_season(today.month)), key=lambda f: (len(f.season), f.name)
     )

@@ -11,6 +11,7 @@ food = "soup-noodles"
 amount = 200
 unit = "g"
 role = "main"
+accepts = ["spaghetti"]
 
 [[ingredients]]
 food = "canned-mussels"
@@ -29,6 +30,7 @@ cut = "picada fina"
 food = "fried-tomato"
 amount = 100
 unit = "g"
+advice = { crushed-tomato = "Échalo tal cual y deja que reduzca dos minutos antes de añadir el agua." }
 
 [[ingredients]]
 food = "garlic"

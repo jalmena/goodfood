@@ -11,6 +11,7 @@ food = "basmati-rice"
 amount = 150
 unit = "g"
 role = "main"
+accepts = ["round-rice"]
 
 [[ingredients]]
 food = "egg"

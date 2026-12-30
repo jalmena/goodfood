@@ -27,7 +27,8 @@ from goodfood.carta import COMPLETE, FRESH_DAYS, JUST_COOKED, MOST, PER_FAMILY, 
 from goodfood.catalogue import Catalogue, Food, alphabetical
 from goodfood.db.models import Event, ShoppingItem, ShoppingRefusal
 from goodfood.ids import uuid7
-from goodfood.recipes import Library, Recipe, in_its_unit
+from goodfood.recipes import Library, Recipe, in_its_unit, needed
+from goodfood.standins import StandIns, cover
 
 #: Days of carta a trip is made for, and how many of them should count on fresh food.
 HORIZON = 5
@@ -122,29 +123,42 @@ def to_bring(food: Food, short: float) -> float:
 
 @dataclass
 class _Asked:
-    """What the planned dishes take of one food."""
+    """What the planned dishes still lack of one food, after what is at home and what can stand in for it."""
 
     food: Food
-    amount: float = 0.0
+    short: float = 0.0
     dishes: list[str] = field(default_factory=list)
 
 
-def _asked(planned: Sequence[Weighed], catalogue: Catalogue) -> dict[str, _Asked]:
-    """What the planned dishes take, food by food, each cooked whole as it is written.
+def _asked(
+    planned: Sequence[Weighed], catalogue: Catalogue, beliefs: Mapping[str, Belief], stand_ins: StandIns | None
+) -> dict[str, _Asked]:
+    """What the planned dishes lack, food by food, each cooked whole as it is written.
+
+    The dishes are cooked one after another from what is at home, so the same tin is not counted for two of
+    them, and a food at home that can stand in for one a dish asks for is used before anything is bought.
 
     Seasoning counts here though it does not when weighing a dish: a carta can offer a curry without its
     garlic, and a shopping list that left the garlic out would be a poor list. What a dish takes without
     measuring it, a pinch or a spoonful, counts as nothing: having any of it is enough.
     """
+    stock = {food_id: belief.amount for food_id, belief in beliefs.items()}
     asked: dict[str, _Asked] = {}
     for one in planned:
+        spoken_for = needed(one.version, one.recipe.serves, one.recipe.serves, catalogue)
         for ingredient in one.version.ingredients:
             food = catalogue[ingredient.food]
             if ingredient.optional or food.staple:
                 continue
-            entry = asked.setdefault(food.id, _Asked(food))
-            entry.amount += in_its_unit(ingredient, food) or 0
-            entry.dishes.append(one.version.name)
+            wanted = in_its_unit(ingredient, food)
+            found = cover(ingredient, food, wanted, catalogue, stock, stand_ins, spoken_for)
+            stock[food.id] = max(0.0, stock.get(food.id, 0.0) - (wanted or 0) * found.own)
+            for taken in found.taken:
+                stock[taken.food.id] = max(0.0, stock.get(taken.food.id, 0.0) - (taken.amount or 0))
+            if not found.whole:
+                entry = asked.setdefault(food.id, _Asked(food))
+                entry.short += (wanted or 0) * (1 - found.share)
+                entry.dishes.append(one.version.name)
     return asked
 
 
@@ -184,6 +198,7 @@ def plan(
     fresh_days: int,
     cooked: Mapping[str, date],
     turned_down: frozenset[str] = frozenset(),
+    stand_ins: StandIns | None = None,
 ) -> list[Weighed]:
     """The dishes worth shopping for: as many as bring the carta up to what a trip is made for.
 
@@ -193,7 +208,9 @@ def plan(
     one on the same chickpeas.
     """
     wanted = min(MOST, max(HORIZON - days, FRESH - fresh_days, 0))
-    weighed = [weigh(recipe, False, recipe.serves, catalogue, beliefs, today.month) for recipe in dishes]
+    weighed = [
+        weigh(recipe, False, recipe.serves, catalogue, beliefs, today.month, stand_ins=stand_ins) for recipe in dishes
+    ]
     built_on: Counter[str] = Counter()
     for one in weighed:
         if one.have >= COMPLETE:
@@ -342,6 +359,7 @@ def look(
     *,
     guest: str,
     kitchen: frozenset[str] | None = None,
+    stand_ins: StandIns | None = None,
 ) -> ShoppingList:
     """The shopping list as it stands now."""
     today = now.astimezone(zone).date()
@@ -354,21 +372,26 @@ def look(
         recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
     ]
     pantry_known = any(belief.standing != "assumed" for belief in beliefs.values())
-    days, fresh_days, _ = autonomy(dishes, catalogue, beliefs)
+    days, fresh_days, _ = autonomy(dishes, catalogue, beliefs, stand_ins)
     no_foods, no_dishes = _refused(db, log, now)
 
     planned: list[Weighed] = []
     lines: dict[str, Line] = {}
     if pantry_known:
         planned = plan(
-            dishes, catalogue, beliefs, today, days=days, fresh_days=fresh_days, cooked=cooked, turned_down=no_dishes
+            dishes,
+            catalogue,
+            beliefs,
+            today,
+            days=days,
+            fresh_days=fresh_days,
+            cooked=cooked,
+            turned_down=no_dishes,
+            stand_ins=stand_ins,
         )
-        for food_id, asked in _asked(planned, catalogue).items():
-            there = beliefs[food_id].amount if food_id in beliefs else 0.0
-            lacking = there < asked.amount * COMPLETE if asked.amount > 0 else there <= 0
-            if lacking and food_id not in no_foods:
-                bring = to_bring(asked.food, max(0.0, asked.amount - there))
-                lines[food_id] = _line(asked.food, bring, "dish", dishes=asked.dishes)
+        for food_id, asked in _asked(planned, catalogue, beliefs, stand_ins).items():
+            if food_id not in no_foods:
+                lines[food_id] = _line(asked.food, to_bring(asked.food, asked.short), "dish", dishes=asked.dishes)
         for food, reason in _running_out(catalogue, beliefs):
             if food.id not in lines and food.id not in no_foods:
                 lines[food.id] = _line(food, food.pack, "restock", reason=reason)
@@ -407,7 +430,7 @@ def look(
         lines[food_id] = ticked.model_copy(update={"bought": True, "item_id": before.item_id if before else None})
 
     ordered = sorted(lines.values(), key=lambda line: (SHOPS.index(line.shop), alphabetical(line.name)))
-    days_after = autonomy(dishes, catalogue, _after(beliefs, ordered, today))[0]
+    days_after = autonomy(dishes, catalogue, _after(beliefs, ordered, today), stand_ins)[0]
     worth = pantry_known and any(not line.bought for line in ordered) and (days <= RUNNING_LOW or fresh_days == 0)
     if days <= RUNNING_LOW:
         says, call = words.time_to_shop(days), words.TIME_TO_SHOP

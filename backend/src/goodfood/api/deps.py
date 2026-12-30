@@ -10,6 +10,7 @@ from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
 from goodfood.db.session import DbSession
 from goodfood.recipes import Library
+from goodfood.standins import StandIns
 
 
 def get_catalogue(request: Request, db: DbSession) -> Catalogue:
@@ -21,6 +22,11 @@ def get_catalogue(request: Request, db: DbSession) -> Catalogue:
 def get_library(request: Request) -> Library:
     library: Library = request.app.state.library
     return library
+
+
+def get_stand_ins(request: Request) -> StandIns:
+    stand_ins: StandIns = request.app.state.stand_ins
+    return stand_ins
 
 
 def get_settings(request: Request) -> Settings:
@@ -41,6 +47,7 @@ def get_zone(request: Request) -> tzinfo:
 
 Foods = Annotated[Catalogue, Depends(get_catalogue)]
 Recipes = Annotated[Library, Depends(get_library)]
+Swaps = Annotated[StandIns, Depends(get_stand_ins)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 Now = Annotated[datetime, Depends(get_now)]
 Zone = Annotated[tzinfo, Depends(get_zone)]
