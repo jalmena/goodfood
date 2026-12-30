@@ -67,6 +67,53 @@ def one_of(food: Food) -> str:
     return food.one or food.name
 
 
+# The shopping list.
+
+RUN_OUT = "Se ha acabado"
+RUNNING_LOW = "Queda poco"
+LAPSED = "Se le pasó la fecha"
+
+
+def for_the_guest(guest: str) -> str:
+    """Why a jar of chickpeas is on the list when no dish asks for it: "Por si viene Ana"."""
+    return f"Por si viene {guest}"
+
+
+def days_of_carta(days: int) -> str:
+    """How long the home holds out: "carta para 3 días"."""
+    return f"carta para {days} {'día' if days == 1 else 'días'}"
+
+
+def time_to_shop(days: int) -> str:
+    """The home is running out: a trip is worth it now."""
+    if days <= 0:
+        return "No te queda carta. Toca compra."
+    return f"Te {'queda' if days == 1 else 'quedan'} {days} {'día' if days == 1 else 'días'} de carta. Toca compra."
+
+
+def nothing_fresh(days: int) -> str:
+    """The cupboards hold out and the fridge does not: the greengrocer is the trip worth making."""
+    return f"Tienes {days_of_carta(days)}, pero nada fresco. Una vuelta por la frutería lo arregla."
+
+
+def no_hurry(days: int) -> str:
+    return f"Tienes {days_of_carta(days)}. No hace falta ir todavía; cuando vayas, esto es lo que traería."
+
+
+def to_buy(food: Food, amount: float) -> str:
+    """How much to bring home, as a shopping list says it: "6", "3 latas", "800 g", "1,5 kg"."""
+    if food.unit == "piece":
+        number = max(1, round(amount))
+        container = (food.one if number == 1 else food.many) or ""
+        word = container.split(" de ")[0] if " de " in container else ""
+        return f"{number} {word}".strip()
+    if amount >= 1000:
+        big = amount / 1000
+        number_of = str(int(big)) if big == int(big) else f"{big:.2f}".rstrip("0").replace(".", ",")
+        return f"{number_of} {'kg' if food.unit == 'g' else 'l'}"
+    return f"{measure(amount)} {food.unit}"
+
+
 # The dish as the cook reads it.
 
 EQUIPMENT = {
