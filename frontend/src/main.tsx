@@ -2,14 +2,23 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onSignedOut, Refused, type Account } from "./api";
 import { Carta } from "./Carta";
+import { Gate } from "./Cuenta";
 import { Despensa } from "./Despensa";
 import { Plato } from "./Plato";
 import { Repaso } from "./Repaso";
 import { es } from "./strings";
 import "./app.css";
 
-const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+// A refusal is an answer, not a hiccup: asking again would get the same one.
+const queries = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: (failures, error) => !(error instanceof Refused) && failures < 1 } },
+});
+// When the server stops recognising the session, the door closes and asks for the password again.
+onSignedOut(() =>
+  queries.setQueryData<Account>(["account"], (known) => known && { ...known, signed_in: false, name: null }),
+);
 
 const tabs = [
   { to: "/", label: es.tabs.carta },
@@ -57,7 +66,9 @@ if (root) {
     <StrictMode>
       <QueryClientProvider client={queries}>
         <BrowserRouter>
-          <Shell />
+          <Gate>
+            <Shell />
+          </Gate>
         </BrowserRouter>
       </QueryClientProvider>
     </StrictMode>,

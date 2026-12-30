@@ -99,16 +99,50 @@ export interface Page {
   cooked_here: boolean;
 }
 
-async function ask<Answer>(path: string, body?: unknown): Promise<Answer> {
+/** The server said no, and with which status: 401 is "sign in first", 429 "wait a while". */
+export class Refused extends Error {
+  constructor(
+    readonly path: string,
+    readonly status: number,
+  ) {
+    super(`${path}: ${status}`);
+  }
+}
+
+const ACCOUNT = "/api/v1/account";
+let whenSignedOut = () => {};
+
+/** What to do when the server stops recognising the session in the middle of things. */
+export function onSignedOut(act: () => void) {
+  whenSignedOut = act;
+}
+
+async function ask<Answer>(path: string, body?: unknown, method?: string): Promise<Answer> {
   const sending = body !== undefined;
   const answer = await fetch(path, {
-    method: sending ? "POST" : "GET",
+    method: method ?? (sending ? "POST" : "GET"),
     headers: sending ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
     body: sending ? JSON.stringify(body) : undefined,
   });
-  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  if (answer.status === 401 && !path.startsWith(ACCOUNT)) whenSignedOut();
+  if (!answer.ok) throw new Refused(path, answer.status);
   return (answer.status === 204 ? undefined : await answer.json()) as Answer;
 }
+
+/** Whether this goodfood has an owner yet, and whether this browser is signed in as them. */
+export interface Account {
+  claimed: boolean;
+  signed_in: boolean;
+  name: string | null;
+}
+
+export const fetchAccount = () => ask<Account>(ACCOUNT);
+
+export const claimAccount = (name: string, password: string) => ask<Account>(`${ACCOUNT}/claim`, { name, password });
+
+export const signIn = (password: string) => ask<Account>(`${ACCOUNT}/session`, { password });
+
+export const signOut = () => ask<void>(`${ACCOUNT}/session`, undefined, "DELETE");
 
 export const fetchCarta = (guestEats: boolean) => ask<Carta>(`/api/v1/carta?guest=${guestEats}`);
 
