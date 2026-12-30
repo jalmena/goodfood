@@ -57,6 +57,34 @@ def if_the_guest_comes(food: Food, guest: str) -> str:
     return f"Con {food.name} si viene {guest}"
 
 
+def instead_of(use: Food, wanted: Food, more: int = 0) -> str:
+    """A dish is cooked with something else than it asks for: "Con tomate frito en lugar de tomate triturado"."""
+    said = f"Con {use.name} en lugar de {wanted.name}"
+    if more <= 0:
+        return said
+    return f"{said} y {more} {'cambio' if more == 1 else 'cambios'} más"
+
+
+def with_changes(reason: str, changes: int) -> str:
+    """A reason that has something more to say: the dish would not be cooked quite as written."""
+    return f"{reason}. Con {changes} {'cambio' if changes == 1 else 'cambios'}" if changes > 0 else reason
+
+
+def use_instead(use: Food, amount: float | None, says: str, *, some_is_there: bool = False) -> str:
+    """Under an ingredient that is missing, what to use in its place and how: "Usa 200 g de tomate frito. Ya lleva…".
+
+    An amount too small to weigh at home is left to the advice, which gives it in spoonfuls.
+    """
+    if amount is None or (use.unit != "piece" and amount < 20):
+        what = use.name
+    elif use.unit == "piece":
+        halves = max(0.5, round(amount * 2) / 2)
+        what = f"{count(halves)} {use.one if halves <= 1 else use.many}"
+    else:
+        what = f"{measure(amount)} {use.unit} de {use.name}"
+    return f"{'Completa con' if some_is_there else 'Usa'} {what}. {says}"
+
+
 NEW = "Nueva para ti"
 KNOWN = "Ya la conoces"
 FROM_THE_PANTRY = "Sale de la despensa"

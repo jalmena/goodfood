@@ -30,6 +30,7 @@ cut = "en rodajas finas"
 food = "fried-tomato"
 amount = 100
 unit = "g"
+advice = { crushed-tomato = "Échalo tal cual: en un guiso se cocina solo. Prueba de sal al final." }
 
 [[ingredients]]
 food = "garlic"

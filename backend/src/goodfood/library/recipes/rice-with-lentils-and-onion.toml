@@ -24,6 +24,7 @@ food = "onion"
 amount = 2
 unit = "piece"
 cut = "en tiras finas"
+exact = true
 
 [[ingredients]]
 food = "fried-onion"

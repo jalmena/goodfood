@@ -67,6 +67,7 @@ Keeping it honest:
 - goodfood ships with its own library of original recipes, each with its vegetarian version, its real hands-on time and the equipment it needs. Recipes are not generated on the fly.
 - The library started with twelve recipes, ten dishes and two breakfasts, and grows in batches that take in what the owner says about each dish. The second batch is ten dishes for a store cupboard: tins, pasta, rice, pulses and eggs.
 - A recipe is checked by rule against the kitchen it is written for: its times, its temperatures and its equipment. It says plainly that it has not been cooked in this kitchen until the owner cooks it and says how it went.
+- A food at home can stand in for the one a recipe asks for: garlic powder for garlic, fried or fresh tomato for crushed. Which food stands in for which is written down ahead of time, with what the cook does differently, and each recipe has the last word on what it takes. The carta counts such a dish as at home and says it is cooked with a change; the dish says what to use and how; the shopping list does not send for what something at home covers.
 - A dish opens for one portion, a number the owner sets in the settings. With the guest at the table it opens for one more.
 - The owner can import recipes from sites they like, for their own use.
 - Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.

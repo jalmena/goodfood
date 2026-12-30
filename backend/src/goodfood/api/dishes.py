@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from goodfood import dishes, events, kitchen
-from goodfood.api.deps import Foods, Now, Recipes, Zone
+from goodfood.api.deps import Foods, Now, Recipes, Swaps, Zone
 from goodfood.beliefs import derive
 from goodfood.db.session import DbSession
 from goodfood.dishes import Page
@@ -45,6 +45,7 @@ def read(
     db: DbSession,
     foods: Foods,
     recipes: Recipes,
+    stand_ins: Swaps,
     now: Now,
     zone: Zone,
     vegetarian: bool = False,
@@ -60,14 +61,20 @@ def read(
     log = events.live(db)
     cooked_here = any(event.kind == "cooked" and event.recipe_id == dish_id for event in log)
     beliefs = derive(log, foods, now, zone)
-    return dishes.page(recipe, foods, beliefs, vegetarian=vegetarian, portions=portions, cooked_here=cooked_here)
+    return dishes.page(
+        recipe, foods, beliefs, vegetarian=vegetarian, portions=portions, cooked_here=cooked_here, stand_ins=stand_ins
+    )
 
 
 @router.post("/{dish_id}/cooked")
-def cooked(dish_id: str, said: Cooked, db: DbSession, foods: Foods, recipes: Recipes, now: Now, zone: Zone) -> Made:
+def cooked(
+    dish_id: str, said: Cooked, db: DbSession, foods: Foods, recipes: Recipes, stand_ins: Swaps, now: Now, zone: Zone
+) -> Made:
     """It was cooked: the pantry gives up what the dish took."""
     recipe = _recipe(recipes, dish_id)
     beliefs = derive(events.live(db), foods, now, zone)
     served = said.portions or kitchen.portions(db)
-    group = dishes.cook(db, recipe, foods, beliefs, now, vegetarian=said.vegetarian, portions=served)
+    group = dishes.cook(
+        db, recipe, foods, beliefs, now, vegetarian=said.vegetarian, portions=served, stand_ins=stand_ins
+    )
     return Made(group_id=group)

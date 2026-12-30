@@ -8,8 +8,11 @@ import { es, listed } from "./strings";
 
 const d = es.dish;
 const MOST_PORTIONS = 8;
-/** The yolk of an ingredient: whole when it is all at home, half when there is not enough, none when it is missing. */
-const YOLK: Record<Line["have"], number> = { all: 1, some: 0.5, none: 0, uncounted: 0 };
+/**
+ * The yolk of an ingredient: whole when it is all at home or something at home stands in for it, half when
+ * there is not enough, none when it is missing.
+ */
+const YOLK: Record<Line["have"], number> = { all: 1, instead: 1, some: 0.5, none: 0, uncounted: 0 };
 
 function Ingredient({ line }: { line: Line }) {
   return (
@@ -23,6 +26,7 @@ function Ingredient({ line }: { line: Line }) {
       {(line.have === "none" || line.have === "some") && !line.optional && (
         <span className="line-have">{d.have[line.have]}</span>
       )}
+      {line.instead && <span className="line-instead">{line.instead}</span>}
       {line.check_label && <span className="line-label">{d.label}</span>}
     </li>
   );
@@ -147,6 +151,7 @@ export function Plato() {
       </ul>
 
       <h2>{d.steps}</h2>
+      {page.ingredients.some((line) => line.instead) && <p className="note first">{d.adapted}</p>}
       <ol className="steps">
         {page.steps.map((step, index) => (
           <li key={index}>
