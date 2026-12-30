@@ -129,6 +129,7 @@ export const es = {
     optional: "si tienes",
     label: "Mira la etiqueta: no todas las marcas lo hacen igual.",
     steps: "Cómo se hace",
+    adapted: "Los pasos están escritos para la receta tal cual. Donde nombren algo que no tienes, usa lo que te digo arriba.",
     technique: "Lo que enseña este plato",
     cooked: "Lo he cocinado",
     loading: "Buscando la receta",

@@ -76,9 +76,12 @@ export interface Change {
 export interface Line {
   food_id: string;
   text: string;
-  have: "all" | "some" | "none" | "uncounted";
+  /** All of it is at home, part of it, none, something that stands in for it, or nobody keeps count. */
+  have: "all" | "some" | "none" | "instead" | "uncounted";
   optional: boolean;
   check_label: boolean;
+  /** What to use in its place and what to do differently, when something at home stands in for it. */
+  instead: string | null;
 }
 
 export interface Stage {
