@@ -216,8 +216,8 @@ class Catalogue:
         begins = [food for food in self.offered() if _words_begin(fold(food.name), wanted)]
         has = [food for food in self.offered() if wanted in fold(food.name) and food not in begins]
         return (
-            sorted(begins, key=lambda food: fold(food.name))[:limit]
-            + sorted(has, key=lambda food: fold(food.name))[: max(0, limit - len(begins))]
+            sorted(begins, key=lambda food: alphabetical(food.name))[:limit]
+            + sorted(has, key=lambda food: alphabetical(food.name))[: max(0, limit - len(begins))]
         )
 
 
@@ -225,6 +225,16 @@ def fold(text: str) -> str:
     """Lower case, without accents: "Brócoli" and "brocoli" are the same search."""
     decomposed = unicodedata.normalize("NFD", text.strip().lower())
     return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def alphabetical(text: str) -> str:
+    """A key that puts names in order as Spanish does: accents do not count, and ñ is a letter after n.
+
+    The tilde stands in for it because it sorts after every letter, so "piña" follows "pino" and "ñora" follows
+    "nueces" and comes before "orégano".
+    """
+    composed = unicodedata.normalize("NFC", text)
+    return fold(composed.replace("ñ", "n~").replace("Ñ", "n~"))
 
 
 def _words_begin(name: str, wanted: str) -> bool:

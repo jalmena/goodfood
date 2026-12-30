@@ -1,9 +1,10 @@
+import unicodedata
 from pathlib import Path
 
 import pytest
 
 from conftest import MakeClient
-from goodfood.catalogue import fold, load_catalogue
+from goodfood.catalogue import alphabetical, fold, load_catalogue
 
 GOOD = """
 [artichoke]
@@ -282,3 +283,56 @@ def test_shelf_lives_elsewhere_follow_the_rules(tmp_path: Path, change: str, wro
     assert change in TWO_PLACES
     with pytest.raises(ValueError, match="onion"):
         load_catalogue(catalogue_from(tmp_path, TWO_PLACES.replace(change, wrong, 1)))
+
+
+def test_names_are_put_in_order_as_spanish_does() -> None:
+    names = [
+        "zumo",
+        "ñora",
+        "orégano",
+        "nueces",
+        "cuscús",
+        "cúrcuma",
+        "Comino",
+        "café",
+        "brócoli",
+        "azúcar",
+        "ajo",
+        "piña",
+        "pino",
+    ]
+    assert sorted(names, key=alphabetical) == [
+        "ajo",
+        "azúcar",
+        "brócoli",
+        "café",
+        "Comino",
+        "cúrcuma",
+        "cuscús",
+        "nueces",
+        "ñora",  # after every n
+        "orégano",
+        "pino",
+        "piña",
+        "zumo",
+    ]
+
+
+def test_a_name_typed_with_loose_accents_is_put_in_the_same_place() -> None:
+    loose = unicodedata.normalize("NFD", "piña")  # the n and its tilde as two characters, as some keyboards send
+    assert loose != "piña" and alphabetical(loose) == alphabetical("piña") == alphabetical("PIÑA")
+    assert alphabetical("pino") < alphabetical(loose) < alphabetical("pipas")
+
+
+def test_search_lists_what_it_finds_by_name_too(tmp_path: Path) -> None:
+    catalogue = load_catalogue(catalogue_from(tmp_path, GOOD))
+    found = [food.name for food in catalogue.search("a")]
+    begins = [name for name in found if any(word.startswith("a") for word in fold(name).split())]
+    assert found[: len(begins)] == begins == sorted(begins, key=alphabetical)
+    assert found[len(begins) :] == sorted(found[len(begins) :], key=alphabetical)
+
+
+def test_the_whole_list_of_foods_comes_by_name(make_client: MakeClient) -> None:
+    names = [food["name"] for food in make_client().get("/api/v1/foods").json()]
+    assert names == sorted(names, key=alphabetical)
+    assert names[:3] == ["aceite de oliva", "aceitunas", "acelgas"]

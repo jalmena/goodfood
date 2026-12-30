@@ -44,13 +44,17 @@ def test_a_kitchen_nobody_described_holds_only_what_every_kitchen_is_assumed_to_
     assert {item["belief"]["standing"] for item in items.values()} == {"assumed"}
 
 
-def test_what_comes_home_is_in_the_pantry_and_what_spoils_first_comes_first(kitchen: TestClient) -> None:
-    for food in ("round-rice", "spinach", "hake", "frozen-peas"):
+def test_what_comes_home_is_in_the_pantry_place_by_place_and_by_name(kitchen: TestClient) -> None:
+    for food in ("round-rice", "spinach", "hake", "frozen-peas", "broccoli", "turmeric", "couscous", "coffee"):
         assert kitchen.post(f"/api/v1/pantry/{food}/bought", json={}).status_code == 200
 
     order = list(pantry(kitchen))
-    assert order[:3] == ["hake", "spinach", "frozen-peas"]  # the fridge by what spoils first, then the freezer
-    assert order[3] == "round-rice" and order.index("salt") > order.index("round-rice")  # staples close the pantry
+    assert order[:3] == ["broccoli", "spinach", "hake"]  # the fridge: brócoli, espinacas, merluza
+    assert order[3] == "frozen-peas"  # then the freezer
+    # the cupboards: arroz redondo, café, cúrcuma, cuscús. Accents do not count: cúrcuma goes before cuscús.
+    assert order[4:8] == ["round-rice", "coffee", "turmeric", "couscous"]
+    # and what every kitchen is assumed to have closes them, by name too
+    assert order[8:] == ["olive-oil", "sugar", "black-pepper", "salt", "vinegar"]
 
     hake = pantry(kitchen)["hake"]
     assert (hake["belief"]["days_left"], hake["hurry"], hake["sureness"]) == (2, True, "sure")
@@ -108,6 +112,26 @@ def test_food_can_have_come_home_on_an_earlier_day_but_not_on_a_later_one(kitche
     later = kitchen.post("/api/v1/pantry/hake/bought", json={"on": "2026-12-02"})
     assert later.status_code == 422
     assert "hake" not in pantry(kitchen)
+
+
+def test_what_every_kitchen_has_stays_one_list_by_name_wherever_each_thing_is_kept(kitchen: TestClient) -> None:
+    for food in ("round-rice", "hake"):
+        kitchen.post(f"/api/v1/pantry/{food}/bought", json={})
+    moved = kitchen.post("/api/v1/pantry/salt/moved", json={"place": "fridge"}).json()["item"]
+    assert moved["belief"]["place"] == "fridge"
+
+    # the salt in the fridge does not jump ahead of the hake, nor ahead of the oil it is listed with
+    assert list(pantry(kitchen)) == ["hake", "round-rice", "olive-oil", "sugar", "black-pepper", "salt", "vinegar"]
+
+
+def test_the_days_left_do_not_change_the_order(kitchen: TestClient) -> None:
+    for food in ("hake", "broccoli"):
+        kitchen.post(f"/api/v1/pantry/{food}/bought", json={})
+
+    items = pantry(kitchen)
+    assert items["hake"]["belief"]["days_left"] < items["broccoli"]["belief"]["days_left"]
+    assert list(items)[:2] == ["broccoli", "hake"]  # brócoli before merluza, though the hake goes off first
+    assert items["hake"]["hurry"] is True  # and the row still says it is worth hurrying for
 
 
 def test_the_freezer_takes_the_hurry_away(kitchen: TestClient) -> None:
