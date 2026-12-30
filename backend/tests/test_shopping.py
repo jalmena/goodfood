@@ -43,8 +43,8 @@ def only(library: Library, *dishes: str) -> Library:
     return Library([library[dish] for dish in dishes])
 
 
-def listed(db: Session, foods: Catalogue, library: Library, now: datetime = NOW) -> ShoppingList:
-    return shopping.look(db, library, foods, now, MADRID, guest="Ana")
+def listed(db: Session, foods: Catalogue, library: Library, now: datetime = NOW, **more: Any) -> ShoppingList:
+    return shopping.look(db, library, foods, now, MADRID, guest="Ana", **more)
 
 
 def lines(a_list: ShoppingList) -> dict[str, Any]:
@@ -64,10 +64,12 @@ def test_the_list_is_made_for_dishes_that_bring_fresh_days(db: Session, foods: C
     see(db, foods, *CUPBOARD)
     made = listed(db, foods, library)
 
-    assert made.fresh_days == 0 and len(made.dishes) == shopping.FRESH  # one dish for each fresh day it is short of
+    # two days of carta at home and a week to shop for: five dishes, and the first four make the fresh days
+    assert (made.days, made.fresh_days, len(made.dishes)) == (2, 0, 5)
+    assert shopping.fresh_days_wanted(7) == 4
     assert all(dish.lacks for dish in made.dishes)  # a dish the home can already cook needs no trip
     assert all(dish.says.startswith(("Falta ", "Faltan ")) for dish in made.dishes)
-    for dish in made.dishes:
+    for dish in made.dishes[:4]:
         fresh = [foods[i.food] for i in library[dish.id].version().ingredients if (foods[i.food].keeps or 99) <= 14]
         assert fresh, dish.name
     planned = {dish.name for dish in made.dishes}
@@ -94,11 +96,19 @@ def test_a_home_that_holds_out_is_told_there_is_no_hurry(db: Session, foods: Cat
     cupboard = ("macaroni-with-tuna-and-tomato", "quick-stewed-lentils")
     see(db, foods, "chard", "egg", "onion", "spinach", "crushed-tomato", "cauliflower", "tahini", chickpeas="plenty")
     see(db, foods, "macaroni", "canned-tuna", "fried-tomato", "cooked-lentils", "garlic", "paprika", "cumin", "lemon")
-    made = listed(db, foods, only(library, *dishes, *cupboard))
+    made = listed(db, foods, only(library, *dishes, *cupboard), horizon=5)  # a household that shops for five days
 
     assert (made.days, made.fresh_days) == (5, 3)  # five dishes for two, three of them from fresh food
     assert made.dishes == [] and made.worth is False and made.says == words.no_hurry(5) and made.call == ""
     assert made.days_after == made.days
+
+
+def test_a_household_that_shops_for_longer_gets_a_longer_list(db: Session, foods: Catalogue, library: Library) -> None:
+    see(db, foods, *CUPBOARD)
+    few_days = listed(db, foods, library, horizon=3)
+    a_week = listed(db, foods, library, horizon=7)
+    assert (len(few_days.dishes), len(a_week.dishes)) == (2, 5)  # two fresh days for three, four of them for seven
+    assert len(a_week.lines) > len(few_days.lines) and a_week.days_after > few_days.days_after
 
 
 def test_a_line_says_how_much_to_bring_and_from_which_shop(db: Session, foods: Catalogue, library: Library) -> None:
@@ -343,6 +353,16 @@ def test_what_does_not_make_sense_is_refused(
 ) -> None:
     answer = kitchen.request(method, path, json=body)
     assert answer.status_code == status, answer.text
+
+
+def test_the_household_says_how_many_days_it_shops_for(kitchen: TestClient) -> None:
+    assert kitchen.get("/api/v1/kitchen").json() == {"portions": 1, "horizon": 7}
+    a_week = len(kitchen.get("/api/v1/shopping").json()["dishes"])
+
+    assert kitchen.put("/api/v1/kitchen", json={"horizon": 3}).json() == {"portions": 1, "horizon": 3}
+    assert len(kitchen.get("/api/v1/shopping").json()["dishes"]) < a_week
+    assert kitchen.put("/api/v1/kitchen", json={"horizon": 2}).status_code == 422
+    assert kitchen.put("/api/v1/kitchen", json={"horizon": 11}).status_code == 422
 
 
 def test_the_list_is_the_owner_s_alone(make_client: MakeClient) -> None:

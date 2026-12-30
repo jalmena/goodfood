@@ -87,6 +87,7 @@ Keeping it honest:
 - goodfood decides when a trip is worth it; there is no fixed calendar. It says so when autonomy runs low and brings the list already made.
 - The supermarket and the greengrocer run on different clocks, because their food spoils at different speeds.
 - Lists take into account what is at home, what the carta will need and the sizes food is sold in.
+- A trip is made for a week of carta, a number of days the owner sets in the settings. About half of those days count on fresh food; more would spoil before it is cooked.
 - Spending is shown discreetly in the background. Price does not influence the carta.
 
 ## Diners

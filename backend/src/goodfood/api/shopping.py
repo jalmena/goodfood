@@ -10,7 +10,7 @@ from typing import Self
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from goodfood import shopping
+from goodfood import kitchen, shopping
 from goodfood.api.deps import AppSettings, Foods, Now, Recipes, Swaps, Zone
 from goodfood.catalogue import Food
 from goodfood.db.session import DbSession
@@ -66,7 +66,15 @@ def read(
 ) -> ShoppingList:
     """The list as it stands: what goodfood proposes, what the owner wrote and what was ticked today."""
     return shopping.look(
-        db, recipes, foods, now, zone, guest=settings.sample_guest, kitchen=settings.equipment, stand_ins=stand_ins
+        db,
+        recipes,
+        foods,
+        now,
+        zone,
+        guest=settings.sample_guest,
+        kitchen=settings.equipment,
+        stand_ins=stand_ins,
+        horizon=kitchen.horizon(db),
     )
 
 
