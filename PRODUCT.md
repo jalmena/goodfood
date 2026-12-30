@@ -77,10 +77,13 @@ Keeping it honest:
 ## Nutrition
 
 - A weekly compass, not daily accounting: a few indicators over the last seven days, shown as ranges. No figures per dish unless asked.
+- It watches what the owner chose: protein at each meal; vegetables, fruit and variety; red and processed meat; legumes and fish.
+- It works from ranges per meal and asks for no body data.
+- A meal eaten out, or cooked by somebody else, is written down by searching for it by name and picking it. It is taken as a standard plate, counts for the compass alone and never touches the pantry.
 - Goals belong to a stage (general health, maintenance, fat loss, muscle gain) that the owner changes when life changes.
 - In the current stage the leading indicator is protein spread across the day, which is why breakfast and snacks are covered.
 - Every statement is labelled as established, estimated or disputed. Figures gathered during discovery, to be checked against their sources when implemented: protein for people who train, 1.4 to 2.0 g per kg a day (ISSN position stand), with about 1.6 enough for most (Morton et al. 2018, the exact plateau disputed); the surplus needed to gain muscle is not well established; energy equations are off by 10% or more for an individual.
-- Reference values come from EFSA. Food composition comes from CIQUAL 2025 and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper and the FDA's storage chart, seasons from the Spanish Ministry of Agriculture's calendars of seasonal fruit and vegetables. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
+- Reference values come from EFSA. Food composition comes from the ANSES-CIQUAL table and USDA FoodData Central, packaged products from Open Food Facts, shelf lives from USDA FoodKeeper and the FDA's storage chart, seasons from the Spanish Ministry of Agriculture's calendars of seasonal fruit and vegetables. All are open and kept locally. The Spanish BEDCA table is not bundled: its terms require authorisation.
 
 ## Shopping
 
@@ -123,7 +126,7 @@ Few and useful: at most one a day, and only when it helps ("take the salmon out 
 
 ## Open
 
-- Whether the owner gives body data (weight, height) to sharpen the estimates, and whether training is declared by hand or read from a device.
+- Whether training is declared by hand or read from a device.
 - How the one-minute review and the dictation look and feel.
 - The channel for notifications.
 - What works without connection at the shop.

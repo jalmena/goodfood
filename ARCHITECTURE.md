@@ -50,6 +50,14 @@ Only the owner's word is stored: the lines they wrote, which may be anything at 
 
 Every change to the list is put or deleted, never posted blind, so it can be repeated without harm. The page keeps the last list it was given and whatever it could not send, and sends it when it finds the server again: a shop is where the list is needed and where the connection is worst.
 
+## The week
+
+The week is worked out like everything else, each time it is asked for. It looks at the last seven days of meals goodfood knows of: the dishes marked as cooked, each counted for what the owner ate of it at their own size of meal, and the meals eaten away from the pantry that the owner wrote down. A meal eaten out is an everyday plate from a list that ships with goodfood (a paella, a sandwich, lentils with chorizo), one of goodfood's own dishes, or just a name. A name alone is listed and counts for nothing. Those written meals are the only thing stored.
+
+From the meals it reads six things, each against a yardstick it names and says how firm it is: protein at each meal, which is an estimate; vegetables and fruit, legumes, fish and meat, which are official recommendations; and how many different plants, which is still argued about. It gives no figure for a dish and no daily total, because it does not see everything anybody eats. The owner's goal decides which reading comes first.
+
+Protein comes from the ANSES-CIQUAL table, whose figures sit beside each food in the catalogue with the code of the row they were read from; the columns used are kept in `backend/sources/ciqual/` and a test reads every figure again from them. A plate is described by the table's own row for that dish, or by the foods it is made of.
+
 ## Models
 
 None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model exists and is off by default. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
@@ -70,10 +78,10 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 1b | Diners with profiles, and food that stands in for other food | Done: a table decides the version, the limits and the portions of every dish; a written table of stand-ins, with the recipe's last word |
 | 2 | The shopping list, and ticking it | Done: the list made for the coming days, split by shop and in sold sizes, ticked on a phone with or without a connection |
 | 3 | Receipts from the inbox | Planned |
-| 4 | The weekly compass and stages | Planned |
+| 4 | The weekly compass and stages | Done but for one thing: the week is read against its yardsticks and shown, and meals eaten out are written down by name; what the week is short of does not weigh on the carta yet |
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
 
 The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the carta weighs it for, and how many days of carta it shops for, which is what the shopping list plans towards.
 
-Described above and not built yet: a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
+Described above and not built yet: the weekly compass among what a dish is scored by, a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
