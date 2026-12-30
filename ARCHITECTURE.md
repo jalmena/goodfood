@@ -30,7 +30,7 @@ Receipts arrive as files in `inbox/`, which the home shares on its network so th
 
 ## The carta
 
-Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. It starts as scoring with a greedy pick; a constraint solver joins when shopping is planned around it.
+Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
 
 ## Models
 
@@ -48,7 +48,7 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | Slice | Contents | State |
 | --- | --- | --- |
 | 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
-| 1 | Foods, recipes, beliefs and a real carta | Done: the pantry and its walk through the kitchen, twelve recipes, the dish page, and the carta worked out from them |
+| 1 | Foods, recipes, beliefs and a real carta | Done: the pantry and its walk through the kitchen, twenty-two recipes, the dish page, and the carta worked out from them |
 | 2 | The shopping list, and ticking it | Planned |
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Planned |

@@ -1,0 +1,67 @@
+name = "Arroz a la cubana"
+family = "latin"
+serves = 2
+hands_on = 15
+total = 25
+needs = ["hob"]
+technique = "Freír un huevo con puntilla. Un dedo de aceite bien caliente en una sartén pequeña, el huevo cascado antes en una taza, y se baña la clara con el aceite usando la espumadera: en un minuto cuaja, el borde se dora y la yema sigue líquida."
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "egg"
+amount = 4
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "fried-tomato"
+amount = 200
+unit = "g"
+
+[[ingredients]]
+food = "banana"
+amount = 2
+unit = "piece"
+optional = true
+cut = "en mitades a lo largo"
+
+[[ingredients]]
+food = "garlic"
+amount = 5
+unit = "g"
+role = "seasoning"
+shown = { amount = 1, one = "diente de ajo", many = "dientes de ajo" }
+cut = "aplastado"
+
+[[ingredients]]
+food = "bay-leaf"
+text = "1 hoja de laurel"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "aceite de oliva para freír, un dedo en una sartén pequeña"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Lava el arroz. En un cazo, dora el ajo en una cucharada de aceite, añade el arroz y remueve un minuto. Vierte el doble de agua que el peso del arroz, sal y el laurel; cuando hierva, tapa, baja el fuego al mínimo y cuece 10 minutos. Apaga y déjalo tapado."
+
+[[steps]]
+text = "Calienta el tomate frito en un cazo pequeño, a fuego suave."
+
+[[steps]]
+text = "En una sartén pequeña, calienta un dedo de aceite a fuego medio-alto. Casca un huevo en una taza, deslízalo en el aceite y báñalo con la espumadera durante un minuto, hasta que la clara cuaje y el borde se dore. Sácalo, sálalo y repite con los demás."
+
+[[steps]]
+text = "Si tienes plátano, fríelo en ese mismo aceite, un minuto por cada lado."
+
+[[steps]]
+text = "Sirve el arroz con el tomate al lado y los huevos encima."

@@ -65,7 +65,7 @@ Keeping it honest:
 ## Recipes
 
 - goodfood ships with its own library of original recipes, each with its vegetarian version, its real hands-on time and the equipment it needs. Recipes are not generated on the fly.
-- The library starts with twelve recipes, ten dishes and two breakfasts, and grows in batches that take in what the owner says about each dish.
+- The library started with twelve recipes, ten dishes and two breakfasts, and grows in batches that take in what the owner says about each dish. The second batch is ten dishes for a store cupboard: tins, pasta, rice, pulses and eggs.
 - A recipe is checked by rule against the kitchen it is written for: its times, its temperatures and its equipment. It says plainly that it has not been cooked in this kitchen until the owner cooks it and says how it went.
 - The owner can import recipes from sites they like, for their own use.
 - Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.

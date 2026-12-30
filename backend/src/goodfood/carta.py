@@ -216,22 +216,39 @@ def _dish(weighed: _Weighed, catalogue: Catalogue, cooked: Mapping[str, date], t
     )
 
 
+def _mains(version: Version) -> set[str]:
+    return {ingredient.food for ingredient in version.ingredients if ingredient.role == "main"}
+
+
 def _pick(worthy: list[_Weighed], everything: list[_Weighed]) -> list[_Weighed]:
     """The best dishes that are also varied, with dishes for a vegetarian guest always among them.
 
-    `worthy` are the dishes that earn a place, best first; `everything` is every dish, best first. When too few
-    of the picked ones could feed the guest, the best that could are added: the carta grows before it hides
-    a dish that would use up food about to spoil.
+    `worthy` are the dishes that earn a place; `everything` is every dish, best first. One dish is taken at a
+    time. What would use up food about to spoil goes before what can be cooked whole, and that before what
+    lacks something: a dish that only needs cooking is not passed over for one that needs a trip to the shop.
+    Among those, the carta takes a couple of each cuisine before it looks further, and a dish built on
+    something else before another one on the same chickpeas; the better dish settles what is left.
+
+    When too few of the picked ones could feed the guest, the best that could are added: the carta grows
+    before it hides a dish that would use up food about to spoil.
     """
     picked: list[_Weighed] = []
     families: Counter[str | None] = Counter()
-    for weighed in worthy:  # first, no more than a couple of each cuisine
-        if len(picked) < MOST and families[weighed.recipe.family] < PER_FAMILY:
-            picked.append(weighed)
-            families[weighed.recipe.family] += 1
-    for weighed in worthy:  # then whatever is best, if there is room left
-        if len(picked) < MOST and weighed not in picked:
-            picked.append(weighed)
+    built_on: Counter[str] = Counter()
+
+    def turn(one: _Weighed) -> tuple[int, bool, int, float, str]:
+        ready = 0 if one.soon else 1 if one.have >= COMPLETE else 2
+        crowded = families[one.recipe.family] >= PER_FAMILY
+        repeated = sum(built_on[food] > 0 for food in _mains(one.version))
+        return ready, crowded, repeated, -one.score, one.recipe.id
+
+    left = list(worthy)
+    while left and len(picked) < MOST:
+        best = min(left, key=turn)
+        left.remove(best)
+        picked.append(best)
+        families[best.recipe.family] += 1
+        built_on.update(_mains(best.version))
     for weighed in everything:
         if sum(one.guest_ready for one in picked) >= GUEST_READY:
             break

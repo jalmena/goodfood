@@ -57,7 +57,7 @@ food = "salt"
 text = "sal"
 
 [[steps]]
-text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+text = "Enjuaga el arroz y ponlo en un cazo con el doble de su peso en agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
 
 [[steps]]
 text = "En una sartén honda, fríe la pasta de curri en el aceite un minuto a fuego medio. Si no conoces la marca, empieza con una cucharada: pican de forma muy distinta."
@@ -79,7 +79,7 @@ out = "chicken-breast"
 into = [{ food = "tofu", amount = 250, unit = "g", role = "main", cut = "en dados" }]
 
 [[vegetarian.steps]]
-text = "Enjuaga el arroz y ponlo en un cazo con 300 ml de agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
+text = "Enjuaga el arroz y ponlo en un cazo con el doble de su peso en agua y sal. Cuando hierva, tapa y deja 10 minutos al mínimo. Apaga y déjalo reposar tapado."
 
 [[vegetarian.steps]]
 text = "Mira la etiqueta de la pasta de curri: algunas llevan gamba o pescado. En una sartén honda, fríela en el aceite un minuto a fuego medio."

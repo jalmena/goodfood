@@ -1,0 +1,75 @@
+name = "Huevos al curri con arroz"
+family = "indian"
+serves = 2
+hands_on = 15
+total = 30
+needs = ["hob"]
+technique = "Un huevo duro en su punto. Diez minutos desde que el agua rompe a hervir y directo a agua fría: la yema queda cuajada y amarilla, sin el cerco gris del huevo pasado, y la cáscara sale sin pelea."
+
+[[ingredients]]
+food = "egg"
+amount = 4
+unit = "piece"
+role = "main"
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "picada fina"
+
+[[ingredients]]
+food = "crushed-tomato"
+amount = 200
+unit = "g"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "curry-powder"
+text = "1 cucharada de curri en polvo"
+role = "seasoning"
+
+[[ingredients]]
+food = "turmeric"
+text = "media cucharadita de cúrcuma"
+role = "seasoning"
+
+[[ingredients]]
+food = "hot-paprika"
+text = "una pizca de pimentón picante"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Cuece los huevos 10 minutos desde que el agua rompa a hervir. Pásalos a agua fría, pélalos y córtalos por la mitad."
+
+[[steps]]
+text = "Lava el arroz y ponlo en un cazo con el doble de su peso en agua y sal. Cuando hierva, tapa, baja el fuego al mínimo y cuece 10 minutos. Apaga y déjalo tapado hasta servir."
+
+[[steps]]
+text = "En una sartén, pocha la cebolla en el aceite a fuego medio, 6 minutos. Añade el ajo, el curri, la cúrcuma y el pimentón picante, y remueve un minuto."
+
+[[steps]]
+text = "Echa el tomate triturado, un chorro de agua y sal. Cuece 8 minutos, hasta que la salsa espese."
+
+[[steps]]
+text = "Coloca los huevos en la salsa con la yema hacia arriba, dales 2 minutos para que se calienten y sirve con el arroz."

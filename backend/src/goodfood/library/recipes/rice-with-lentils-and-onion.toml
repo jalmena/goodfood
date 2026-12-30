@@ -1,0 +1,73 @@
+name = "Arroz con lentejas y cebolla dorada"
+family = "indian"
+serves = 2
+hands_on = 15
+total = 35
+needs = ["hob"]
+technique = "Dorar cebolla pide tiempo y poco fuego. En tiras finas, con sal y a fuego medio-bajo, tarda unos veinte minutos en pasar de blanda a castaña y dulce. Si se agarra, una cucharada de agua la suelta."
+
+[[ingredients]]
+food = "basmati-rice"
+amount = 150
+unit = "g"
+role = "main"
+
+[[ingredients]]
+food = "cooked-lentils"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridas y enjuagadas"
+
+[[ingredients]]
+food = "onion"
+amount = 2
+unit = "piece"
+cut = "en tiras finas"
+
+[[ingredients]]
+food = "fried-onion"
+amount = 30
+unit = "g"
+optional = true
+
+[[ingredients]]
+food = "yogurt"
+amount = 1
+unit = "piece"
+optional = true
+
+[[ingredients]]
+food = "cumin"
+text = "1 cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "cinnamon"
+text = "una pizca de canela"
+role = "seasoning"
+
+[[ingredients]]
+food = "bay-leaf"
+text = "1 hoja de laurel"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "4 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "Pon la cebolla en una sartén amplia con el aceite y una pizca de sal, a fuego medio-bajo. Remueve de vez en cuando durante 20 minutos, hasta que esté castaña y dulce."
+
+[[steps]]
+text = "Mientras, lava el arroz y ponlo en un cazo con el doble de su peso en agua, el comino, la canela, el laurel y sal. Cuando hierva, tapa, baja el fuego al mínimo y cuece 10 minutos."
+
+[[steps]]
+text = "Apaga el arroz, reparte las lentejas por encima sin remover, tapa de nuevo y deja reposar 10 minutos: se calientan con el vapor."
+
+[[steps]]
+text = "Mezcla con un tenedor junto con la mitad de la cebolla. Sirve con el resto de la cebolla encima y, si tienes, la cebolla frita y una cucharada de yogur."

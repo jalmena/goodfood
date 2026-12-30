@@ -1,0 +1,79 @@
+name = "Lentejas estofadas rápidas"
+family = "spanish"
+serves = 2
+hands_on = 10
+total = 25
+needs = ["hob"]
+technique = "Dar cuerpo a un guiso de bote. Aplasta un par de cucharadas de lentejas contra la pared de la cazuela y remueve: su almidón espesa el caldo como lo haría una hora de fuego lento."
+
+[[ingredients]]
+food = "cooked-lentils"
+amount = 400
+unit = "g"
+role = "main"
+cut = "escurridas y enjuagadas"
+
+[[ingredients]]
+food = "onion"
+amount = 1
+unit = "piece"
+cut = "picada"
+
+[[ingredients]]
+food = "carrot"
+amount = 150
+unit = "g"
+optional = true
+cut = "en rodajas finas"
+
+[[ingredients]]
+food = "fried-tomato"
+amount = 100
+unit = "g"
+
+[[ingredients]]
+food = "garlic"
+amount = 10
+unit = "g"
+role = "seasoning"
+shown = { amount = 2, one = "diente de ajo", many = "dientes de ajo" }
+cut = "en láminas"
+
+[[ingredients]]
+food = "paprika"
+text = "1 cucharadita de pimentón dulce"
+role = "seasoning"
+
+[[ingredients]]
+food = "cumin"
+text = "media cucharadita de comino"
+role = "seasoning"
+
+[[ingredients]]
+food = "bay-leaf"
+text = "1 hoja de laurel"
+role = "seasoning"
+
+[[ingredients]]
+food = "olive-oil"
+text = "2 cucharadas de aceite de oliva"
+
+[[ingredients]]
+food = "vinegar"
+text = "un chorrito de vinagre"
+
+[[ingredients]]
+food = "salt"
+text = "sal"
+
+[[steps]]
+text = "En una cazuela, pocha la cebolla y el ajo en el aceite, a fuego medio y con una pizca de sal, unos 8 minutos. Si tienes zanahoria, va con ellos."
+
+[[steps]]
+text = "Aparta del fuego, añade el pimentón y el comino, remueve y echa el tomate frito. Vuelve al fuego un minuto."
+
+[[steps]]
+text = "Incorpora las lentejas, el laurel y agua hasta cubrirlas justo. Cuando hierva, baja el fuego y cuece 10 minutos."
+
+[[steps]]
+text = "Aplasta un par de cucharadas de lentejas contra la pared de la cazuela y remueve para que el caldo espese. Prueba de sal y termina con el vinagre."
