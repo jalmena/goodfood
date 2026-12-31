@@ -9,7 +9,7 @@ from conftest import MakeClient
 from goodfood.catalogue import Catalogue, load_catalogue
 from goodfood.plates import Plates, load_plates
 from goodfood.recipes import Library, load_library
-from goodfood.week import facts_of, find, of_dish, of_plate
+from goodfood.week import Facts, Leaning, facts_of, find, lean, of_dish, of_plate
 
 MADRID = ZoneInfo("Europe/Madrid")
 NOW = datetime(2026, 12, 1, 12, tzinfo=MADRID)
@@ -122,6 +122,53 @@ def test_a_plate_with_a_mistake_is_refused(foods: Catalogue, tmp_path: Any, writ
     path.write_text(f"[x]\n{written}\n", encoding="utf-8")
     with pytest.raises(ValueError, match=why):
         load_plates(foods, path)
+
+
+# What the week asks of the next dishes.
+
+
+def meal(*has: str, protein: float | None = 10.0) -> Facts:
+    return Facts(protein=protein, has=frozenset(has), plants=frozenset())
+
+
+def test_a_week_says_what_it_is_short_of_only_once_it_has_seen_a_few_meals() -> None:
+    plain = meal("vegetables")
+    assert lean([plain, plain], "health") == Leaning(each="vegetables")  # two meals tell nothing
+    three = lean([plain] * 3, "health")
+    assert (dict(three.short), three.enough_meat) == ({"legumes": 0, "fish": 0}, False)
+
+
+def test_a_weekly_yardstick_is_read_at_the_pace_of_the_meals_seen() -> None:
+    pulses, other = meal("legumes"), meal()
+    # Seven dinners written down, two of them pulses: on their way to four in a week of fourteen meals.
+    assert "legumes" not in lean([pulses] * 2 + [other] * 5, "health").short
+    assert lean([pulses] + [other] * 6, "health").short["legumes"] == 1
+    # Every meal of the week written down: three servings are short of the four, and four are not.
+    assert lean([pulses] * 3 + [other] * 11, "health").short["legumes"] == 3
+    assert "legumes" not in lean([pulses] * 4 + [other] * 10, "health").short
+    assert "fish" not in lean([meal("fish")] + [other] * 3, "health").short  # one in four is on its way to three
+
+
+def test_the_week_has_had_its_meat_at_what_the_guidelines_stop_at() -> None:
+    meat = [meal("poultry"), meal("red-meat"), meal("processed-meat")]
+    assert lean(meat, "health").enough_meat is True
+    assert lean([*meat[:2], meal()], "health").enough_meat is False
+
+
+def test_the_goal_says_what_every_meal_is_asked_for() -> None:
+    assert (lean([], "health").each, lean([], "maintain").each) == ("vegetables", "vegetables")
+    assert (lean([], "lose").each, lean([], "gain").each) == ("protein", "protein")
+
+
+def test_a_meal_is_worth_more_for_what_the_week_asks_and_less_for_what_it_has_had() -> None:
+    asks = Leaning(short={"legumes": 0, "fish": 1}, enough_meat=True, each="protein")
+    assert asks.brings(meal("legumes", "vegetables")) == ["legumes"]
+    assert asks.pull(meal("legumes", protein=12)) == 0.5
+    assert asks.pull(meal("legumes", "fish", protein=25)) == 1.5  # both of what is short, and protein enough
+    assert asks.pull(meal("poultry", protein=30)) == -0.5  # protein enough, and one more serving of meat
+    assert asks.pull(meal("vegetables", protein=None)) == 0
+    assert Leaning(each="vegetables").pull(meal("vegetables")) == 0.5
+    assert Leaning().pull(meal("legumes", "poultry", protein=40)) == 0  # a week that asks for nothing
 
 
 # The week.
@@ -295,6 +342,29 @@ def test_a_dish_that_was_not_cooked_after_all_leaves_the_week_and_gives_the_pant
     cooked = the_week(home)["meals"][0]
     assert home.post(f"/api/v1/events/{cooked['group_id']}/undo", json={}).status_code == 204
     assert the_week(home)["meals"] == [] and home.get("/api/v1/pantry").json() == before
+
+
+def test_what_the_week_is_short_of_weighs_on_the_menu(home: TestClient) -> None:
+    cupboard = ("chickpeas", "basmati-rice", "onion", "fried-tomato", "cooking-cream", "macaroni", "canned-tuna", "egg")
+    for food in cupboard:
+        home.post(f"/api/v1/pantry/{food}/bought", json={})
+
+    def menu() -> list[dict[str, Any]]:
+        dishes: list[dict[str, Any]] = home.get("/api/v1/menu").json()["dishes"]
+        return dishes
+
+    ate(home, plate="spanish-omelette")
+    ate(home, plate="steak-and-chips")
+    assert not any(dish["reason"].startswith("Esta semana") for dish in menu())  # two meals tell nothing yet
+
+    ate(home, plate="pizza")  # three meals, and neither pulses nor fish in any of them
+    said = {dish["id"]: (dish["reason"], dish["reason_kind"]) for dish in menu() if dish["reason"].startswith("Esta")}
+    assert said == {
+        "chickpea-curry-with-rice": ("Esta semana no he visto legumbres", "good"),
+        "macaroni-with-tuna-and-tomato": ("Esta semana no he visto pescado", "good"),
+    }
+    assert menu()[0]["id"] == "chickpea-curry-with-rice"  # pulses, and the vegetables the owner's goal asks for
+    assert [dish["have"] == 1 for dish in menu()] == sorted((dish["have"] == 1 for dish in menu()), reverse=True)
 
 
 def test_what_can_be_eaten_is_found_over_the_api(home: TestClient) -> None:

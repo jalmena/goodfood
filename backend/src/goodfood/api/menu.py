@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from goodfood import events, kitchen
-from goodfood.api.deps import AppSettings, Diners, Foods, Now, Recipes, Swaps, Zone
+from goodfood.api.deps import AppSettings, Diners, Foods, Lean, Now, Recipes, Swaps, Zone
 from goodfood.beliefs import derive
 from goodfood.db.session import DbSession
 from goodfood.menu import Menu, compose
@@ -22,6 +22,7 @@ def menu(
     stand_ins: Swaps,
     people: Diners,
     settings: AppSettings,
+    leaning: Lean,
     now: Now,
     zone: Zone,
     guests: Annotated[list[uuid.UUID] | None, Query()] = None,
@@ -48,4 +49,5 @@ def menu(
         kitchen=settings.equipment,
         cooked=cooked,
         stand_ins=stand_ins,
+        leaning=leaning,
     )

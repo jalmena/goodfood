@@ -10,6 +10,7 @@ from goodfood.beliefs import Belief
 from goodfood.catalogue import Catalogue, load_catalogue
 from goodfood.menu import Menu, autonomy, compose
 from goodfood.recipes import Library, load_library
+from goodfood.week import Leaning
 
 #: A Tuesday in August, when little of what these dishes use is in season, so reasons are easy to tell apart.
 SUMMER = date(2026, 8, 4)
@@ -280,6 +281,52 @@ def test_the_home_holds_as_many_days_as_meals_can_be_cooked_from_it(foods: Catal
 
 
 # Over the API, with a clock.
+
+# What the week asks of the next dishes.
+
+PULSES = {"chickpea-curry-with-rice", "quick-stewed-lentils", "rice-with-lentils-and-onion"}
+
+
+def test_a_dish_that_brings_what_the_week_lacks_goes_first_and_says_so(foods: Catalogue, library: Library) -> None:
+    plain = the_menu(foods, library, SUMMER, CUPBOARD).dishes
+    assert not any(dish.reason.startswith("Esta semana") for dish in plain)
+
+    asked = the_menu(foods, library, SUMMER, CUPBOARD, leaning=Leaning(short={"legumes": 0})).dishes
+    assert {dish.id for dish in asked[:3]} == PULSES
+    assert (asked[0].reason, asked[0].reason_kind) == ("Esta semana no he visto legumbres", "good")
+    assert [dish.reason for dish in asked[1:]] == ["Nueva para ti"] * 5  # it is said once
+
+
+def test_each_thing_the_week_lacks_is_said_by_one_dish_that_brings_it(foods: Catalogue, library: Library) -> None:
+    asked = the_menu(foods, library, SUMMER, CUPBOARD, leaning=Leaning(short={"legumes": 0, "fish": 1})).dishes
+    assert {dish.id: dish.reason for dish in asked if dish.reason.startswith("Esta semana")} == {
+        "chickpea-salad-with-sardines": "Esta semana no he visto legumbres",  # it brings both, and goes first
+        "macaroni-with-tuna-and-tomato": "Esta semana solo he visto 1 ración de pescado",
+    }
+    assert asked[0].id == "chickpea-salad-with-sardines"
+
+
+def test_food_about_to_spoil_is_said_before_what_the_week_lacks(foods: Catalogue, library: Library) -> None:
+    stock = CUPBOARD | {"spinach": (300, 1, 1), "crushed-tomato": 400}
+    first, second, *_ = the_menu(foods, library, SUMMER, stock, leaning=Leaning(short={"legumes": 0})).dishes
+    assert (first.id, first.reason) == ("chickpeas-with-spinach", "Las espinacas aguantan hasta mañana")
+    assert second.id in PULSES and second.reason == "Esta semana no he visto legumbres"
+
+
+def test_a_week_that_has_had_its_meat_lets_the_meat_wait(foods: Catalogue, library: Library) -> None:
+    stock = CUPBOARD | {"chicken-thigh": (500, 5, 1), "potato": 2000}
+    # The cook knows every dish but the chicken, so the chicken is what the menu would open with.
+    known = {recipe.id: SUMMER - timedelta(days=30) for recipe in library if recipe.id != "roast-chicken-with-potatoes"}
+    assert the_menu(foods, library, SUMMER, stock, cooked=known).dishes[0].id == "roast-chicken-with-potatoes"
+    held = the_menu(foods, library, SUMMER, stock, cooked=known, leaning=Leaning(enough_meat=True)).dishes
+    assert held[-1].id == "roast-chicken-with-potatoes"  # still on offer: the chicken is at home
+
+
+def test_what_the_owner_is_after_is_asked_of_every_dish(foods: Catalogue, library: Library) -> None:
+    dishes = the_menu(foods, library, SUMMER, CUPBOARD, leaning=Leaning(each="protein")).dishes
+    assert dishes[-1].id == "cuban-style-rice-with-egg"  # the one dish here that stops short of 20 g of protein
+    assert not any(dish.reason.startswith("Esta semana") for dish in dishes)  # a nudge, with nothing to say
+
 
 MADRID = ZoneInfo("Europe/Madrid")
 

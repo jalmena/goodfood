@@ -41,6 +41,7 @@ from goodfood.menu import (
 )
 from goodfood.recipes import Library, Recipe, in_its_unit, needed
 from goodfood.standins import StandIns, cover
+from goodfood.week import Leaning, of_dish
 
 #: Days of menu a trip is made for, unless the household says otherwise.
 HORIZON = 7
@@ -229,6 +230,7 @@ def plan(
     vegetarian: Collection[str] = (),
     avoid: Collection[str] = (),
     more: int = 0,
+    leaning: Leaning | None = None,
 ) -> list[Weighed]:
     """The dishes worth shopping for: as many as bring the menu up to what a trip is made for.
 
@@ -238,7 +240,8 @@ def plan(
     days alone call for. While the home is short of fresh
     days, dishes cooked with fresh food go first. After that the plan is varied the way the menu is: no more
     than a couple of one cuisine, and a dish built on something the home cannot already cook before another
-    one on the same chickpeas.
+    one on the same chickpeas. `leaning` is what the week so far asks of the next dishes: a trip is where a
+    week short of fish gets its fish.
     """
     fresh = fresh_days_wanted(horizon)
     wanted = min(MOST, max(horizon - days, fresh - fresh_days, 0) + more)
@@ -256,12 +259,19 @@ def plan(
     families: Counter[str | None] = Counter()
     fresh_wanted = max(0, fresh - fresh_days)
     picked: list[Weighed] = []
+    # What the week asks weighs on a dish for what one meal of the owner's holds of it.
+    pulls = {
+        one.recipe.id: leaning.pull(of_dish(one.version, portions / MEALS_A_DAY, one.recipe.serves, catalogue))
+        for one in left
+        if leaning is not None
+    }
 
     def turn(one: Weighed) -> tuple[bool, bool, int, float, str]:
         stale = fresh_wanted > 0 and not _brings_fresh(one, catalogue)
         crowded = families[one.recipe.family] >= PER_FAMILY
         repeated = sum(built_on[food] > 0 for food in mains(one.version))
-        return stale, crowded, repeated, -_appeal(one, cooked, today), one.recipe.id
+        appeal = _appeal(one, cooked, today) + pulls.get(one.recipe.id, 0)
+        return stale, crowded, repeated, -appeal, one.recipe.id
 
     while left and len(picked) < wanted:
         best = min(left, key=turn)
@@ -398,11 +408,13 @@ def look(
     kitchen: frozenset[str] | None = None,
     stand_ins: StandIns | None = None,
     horizon: int = HORIZON,
+    leaning: Leaning | None = None,
 ) -> ShoppingList:
     """The shopping list as it stands now.
 
     It is made for the owner: the dishes they can eat, in a day of their own meals each. `diners` is everybody
-    who eats at this home, and `horizon` is how many days of menu the household shops for.
+    who eats at this home, and `horizon` is how many days of menu the household shops for. `leaning` is what
+    the week so far asks of the next dishes.
     """
     today = now.astimezone(zone).date()
     log = events.live(db)
@@ -460,6 +472,7 @@ def look(
             vegetarian=without_meat,
             avoid=avoid,
             more=more,
+            leaning=leaning,
         )
         if more and len(longer) == len(planned):
             break  # there is no other dish to add
