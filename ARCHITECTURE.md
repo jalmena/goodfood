@@ -30,7 +30,7 @@ Receipts arrive as files in `inbox/`, which the home shares on its network so th
 
 ## The menu
 
-The menu is the home screen, which the interface calls *la carta*. Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the week asks for. Diets and allergies are filters applied before any scoring, by rule. The menu is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
+The menu is the home screen, which the interface calls *la carta*. Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the week asks for. Diets and allergies are filters applied before any scoring, by rule. The menu is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It is scoring with this greedy pick, and so is the plan of a shopping trip; the constraint solver the plan kept in reserve has not been needed.
 
 ## Diners
 
@@ -62,7 +62,7 @@ Protein comes from the ANSES-CIQUAL table, whose figures sit beside each food in
 
 ## Models
 
-None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model exists and is off by default. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
+None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model is part of the plan, and it stays off unless the operator switches it on. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
 
 ## Accounts and safety
 
@@ -86,4 +86,14 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 
 The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, and how many days of menu it shops for, which is what the shopping list plans towards.
 
-Described above and not built yet: a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
+Described here or in [PRODUCT.md](PRODUCT.md) and not built yet, besides the slices marked as planned:
+
+- a guest added on the spot for one meal;
+- the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`;
+- the nightly backup;
+- the connector for a language model;
+- the one-minute review before shopping;
+- a menu that learns from what is picked, repeated and passed over: today it prefers a dish never cooked and rests one just cooked, and no more;
+- longer dishes for a weekend and the bases they leave: a recipe can be marked for a weekend, and none is yet;
+- importing a recipe from a site;
+- spending and the rhythm of past purchases, which wait for receipts.
