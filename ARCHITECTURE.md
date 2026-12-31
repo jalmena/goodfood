@@ -64,7 +64,9 @@ Protein comes from the ANSES-CIQUAL table, whose figures sit beside each food in
 
 A cooking is one group of events: the dish, and what it took from the pantry. What the owner says of it afterwards is one row beside that group: how much they liked the dish, what to remember the next time, and whether they would rather not say. It is not an event, because it is not about the food at home; it hangs from the group, so a cooking that is taken back takes it along without anything being deleted.
 
-It is read where it changes something. The menu lifts a dish that was worth repeating and says so, and leaves out one that did not convince until eight weeks have gone, as does the plan of a shopping trip; the days the home holds do not count on it either. The dish says back, in a sentence, what was said the last time. A food said to have run out is an ordinary event of the pantry, taken back like any other. When the last thing cooked has no answer, the menu carries one question about it, from half an hour after the cooking to a day and a half, and never about an older one.
+It is read where it changes something. The menu lifts a dish that was worth repeating and says so, and leaves out one that did not convince until eight weeks have gone, as does the plan of a shopping trip; the days the home holds do not count on it either. The dish says back, in a sentence, what was said the last time. A food said to have run out is an ordinary event of the pantry, taken back like any other. When the last thing cooked has no answer, the menu carries one question about it, from half an hour after the cooking to a day and a half, and never about an older one. The week lists each dish with what was said of it, and is where an answer is changed later.
+
+Who eats today is not the server's to remember. The page says it with every menu it asks for and keeps it on the phone for the day; the server only marks the guests who are here for today alone, so that they start at the table.
 
 ## Models
 

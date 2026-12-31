@@ -193,6 +193,10 @@ test("the household says how it cooks, and somebody turns up for lunch", async (
   await expect(kitchen.getByRole("button", { name: "Vaporera" })).toHaveAttribute("aria-pressed", "false");
   await kitchen.getByRole("button", { name: "Vaporera" }).click();
   await expect(kitchen.getByRole("button", { pressed: true })).toHaveCount(7);
+  // The backups look after themselves: the settings say how they are, and what is the owner's to do.
+  const copies = page.locator("section", { has: page.getByRole("heading", { name: "Copias", exact: true }) });
+  await expect(copies.getByText(/Todavía no hay ninguna|La última es de hoy/)).toBeVisible();
+  await expect(copies.getByText(/guarda la clave aparte/)).toBeVisible();
   await accessible(page, "the settings");
   await fits(page);
 

@@ -317,6 +317,17 @@ export const es = {
     error: "No he podido traer los ajustes. El servidor no responde.",
     placesLoading: "Mirando dónde guardas cada cosa",
     placesError: "No he podido traer los alimentos. El servidor no responde.",
+    backups: "Copias",
+    backupsLead: "Cada noche guardo una copia cifrada de todo, y la releo antes de darla por buena.",
+    backupsLatest: (days: number, count: number) =>
+      `La última es de ${ago(days)}. ${count === 1 ? "Guardo 1" : `Guardo ${count}`}: un mes de días y un año de meses.`,
+    backupsNone: (hour: number) => `Todavía no hay ninguna. La primera se hace esta noche, pasadas las ${hour}.`,
+    backupsLate: (days: number) => `La última copia buena es de ${ago(days)}. Algo falla en el servidor: mira su registro.`,
+    backupsFailing: "No consigo hacer la copia. Algo falla en el servidor: mira su registro.",
+    backupsOwnKey:
+      "Están en la carpeta backups del servidor, con su clave al lado, en backup.key. Para que sobrevivan al disco, copia la carpeta a otro sitio y guarda la clave aparte.",
+    backupsPassphrase:
+      "Están en la carpeta backups del servidor, cifradas con la frase de paso que pusiste. Para que sobrevivan al disco, copia la carpeta a otro sitio.",
   },
   account: {
     claimTitle: "Esta goodfood aún no es de nadie",
@@ -351,6 +362,15 @@ export function dayName(isoDay: string, today: string): string {
   if (days <= 0) return "hoy";
   if (days === 1) return "ayer";
   return new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(new Date(`${isoDay}T12:00:00`));
+}
+
+/** How long ago a day was, in words: "hoy", "ayer", "hace 3 días". */
+const ago = (days: number) => (days <= 0 ? "hoy" : days === 1 ? "ayer" : `hace ${days} días`);
+
+/** The days between a moment and now, as the calendar here counts them. */
+export function daysSince(moment: string): number {
+  const day = (when: Date) => new Date(when.getFullYear(), when.getMonth(), when.getDate()).getTime();
+  return Math.round((day(new Date()) - day(new Date(moment))) / 86_400_000);
 }
 
 /** A text somebody typed, cut to fit on a button that says it back. */

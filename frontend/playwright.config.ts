@@ -35,6 +35,8 @@ export default defineConfig({
       GOODFOOD_PORT: String(port),
       GOODFOOD_STATIC_DIR: join(process.cwd(), "dist"),
       GOODFOOD_TIMEZONE: "Europe/Madrid",
+      // A run that lasts past the server's first look at its backups gets one written: keep it a light one.
+      GOODFOOD_BACKUP_WORK_FACTOR: "10",
     },
   },
 });
