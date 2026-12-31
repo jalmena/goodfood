@@ -28,23 +28,23 @@ The inventory is a belief, not a ledger.
 
 Receipts arrive as files in `inbox/`, which the home shares on its network so the scanner can write there. Each one is read with RapidOCR (ONNX Runtime), parsed with rules written for the chain and checked against its total, then matched to foods with a table of aliases that learns from every correction. The result is a draft purchase the owner confirms on one screen.
 
-## The carta
+## The menu
 
-Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The carta is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
+The menu is the home screen, which the interface calls *la carta*. Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The menu is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
 
 ## Diners
 
-Whoever eats at the home has a profile: a way of eating, allergies, dislikes, an appetite measured against the portion a recipe is written for, and a goal. Those who sit down to a meal are a table, and everything is worked out for a table: the version of a dish all of them can eat, the foods none of it may hold, and the portions it comes to. The carta is composed for the owner and the guests switched on that day; the days the home holds and the shopping list are the owner's alone, at the size of their meals. A food somebody avoids never stands in for another.
+Whoever eats at the home has a profile: a way of eating, allergies, dislikes, an appetite measured against the portion a recipe is written for, and a goal. Those who sit down to a meal are a table, and everything is worked out for a table: the version of a dish all of them can eat, the foods none of it may hold, and the portions it comes to. The menu is composed for the owner and the guests switched on that day; the days the home holds and the shopping list are the owner's alone, at the size of their meals. A food somebody avoids never stands in for another.
 
 ## Stand-ins
 
 A table that ships with goodfood says which food can take the place of which: how much of it replaces the other, by weight, and what the cook does differently. It is written and checked ahead of time, like the recipes. A stand-in that leaves the dish what it is, one pasta shape for another, is taken for any ingredient; one that changes it a little, fried tomato for crushed, is taken for what goes with a dish and for its seasoning, and for a main ingredient only where the recipe accepts it by name. A recipe can also mark an ingredient as exact.
 
-One function answers how far the home covers an ingredient, with the food itself and with its stand-ins, and everything asks it: the carta when it weighs a dish and counts the days the home holds, the dish when it marks what is at home and takes food from the pantry on being cooked, and the shopping list when it works out what is short. What a dish uses as an ingredient in its own right is not also counted as standing in for another.
+One function answers how far the home covers an ingredient, with the food itself and with its stand-ins, and everything asks it: the menu when it weighs a dish and counts the days the home holds, the dish when it marks what is at home and takes food from the pantry on being cooked, and the shopping list when it works out what is short. What a dish uses as an ingredient in its own right is not also counted as standing in for another.
 
 ## The shopping list
 
-The list is worked out like the carta, each time it is asked for. goodfood counts the days of carta the home holds, picks the dishes worth a trip (fresh ones first while fresh days are short, varied as the carta is), and lists what they lack: under the greengrocer what is sold loose, by the piece or by weight, and under the supermarket everything else, rounded up to packs. It adds what the household has had and is short of, and a jar of pulses when too little is at home for a vegetarian guest nobody expected.
+The list is worked out like the menu, each time it is asked for. goodfood counts the days of menu the home holds, picks the dishes worth a trip (fresh ones first while fresh days are short, varied as the menu is), and lists what they lack: under the greengrocer what is sold loose, by the piece or by weight, and under the supermarket everything else, rounded up to packs. It adds what the household has had and is short of, and a jar of pulses when too little is at home for a vegetarian guest nobody expected.
 
 Only the owner's word is stored: the lines they wrote, which may be anything at all, and the proposals they turned down. A tick is a purchase in the event log, so what is ticked is at home at once and a slip is undone like any other event.
 
@@ -73,15 +73,15 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 
 | Slice | Contents | State |
 | --- | --- | --- |
-| 0 | The skeleton: backend, frontend, container, and the carta screen in its final design from seed data | Done |
-| 1 | Foods, recipes, beliefs and a real carta | Done: the pantry and its walk through the kitchen, twenty-two recipes, the dish page, and the carta worked out from them |
+| 0 | The skeleton: backend, frontend, container, and the menu screen in its final design from seed data | Done |
+| 1 | Foods, recipes, beliefs and a real menu | Done: the pantry and its walk through the kitchen, twenty-two recipes, the dish page, and the menu worked out from them |
 | 1b | Diners with profiles, and food that stands in for other food | Done: a table decides the version, the limits and the portions of every dish; a written table of stand-ins, with the recipe's last word |
 | 2 | The shopping list, and ticking it | Done: the list made for the coming days, split by shop and in sold sizes, ticked on a phone with or without a connection |
 | 3 | Receipts from the inbox | Planned |
-| 4 | The weekly compass and stages | Done but for one thing: the week is read against its yardsticks and shown, and meals eaten out are written down by name; what the week is short of does not weigh on the carta yet |
+| 4 | The weekly compass and stages | Done but for one thing: the week is read against its yardsticks and shown, and meals eaten out are written down by name; what the week is short of does not weigh on the menu yet |
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
 
-The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the carta weighs it for, and how many days of carta it shops for, which is what the shopping list plans towards.
+The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, and how many days of menu it shops for, which is what the shopping list plans towards.
 
 Described above and not built yet: the weekly compass among what a dish is scored by, a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
