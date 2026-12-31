@@ -1,7 +1,18 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchBackups, fetchDiners, fetchKitchen, tellKitchen, type Diner, type Kitchen } from "../../lib/api";
+import {
+  Refused,
+  fetchBackups,
+  fetchDiners,
+  fetchKitchen,
+  fetchNotices,
+  tellKitchen,
+  tryNotice,
+  type Diner,
+  type Kitchen,
+  type Notices,
+} from "../../lib/api";
 import { daysSince, es } from "../../lib/strings";
 
 const s = es.settings;
@@ -64,6 +75,67 @@ function Person({ diner }: { diner: Diner }) {
   );
 }
 
+/** How the notice sent to try the address went, or that it is on its way. */
+type Trial = keyof typeof s.noticesTrial;
+
+/**
+ * The notices: what they are, the last one, and a way to see one arrive. Where they go is the server's to
+ * know; without that, this says so and offers nothing to press.
+ */
+function NoticesSection({ notices }: { notices: Notices }) {
+  const [trial, setTrial] = useState<Trial>();
+  const answer = useRef<HTMLParagraphElement>(null);
+  const last = notices.last;
+  const days = last ? daysSince(`${last.day}T12:00:00`) : 0;
+
+  async function tryOne() {
+    if (trial === "sending") return;
+    setTrial("sending");
+    // The answer is written under the button, at the foot of the screen. Its place is brought clear of the
+    // tabs now, with the press, so that nothing moves when the answer comes.
+    answer.current?.scrollIntoView({ block: "nearest" });
+    try {
+      await tryNotice();
+      setTrial("sent");
+    } catch (error) {
+      // What became of it past the server is the server's to say: nobody answered there, or somebody did and
+      // would not take it. Anything else never got that far.
+      const status = error instanceof Refused ? error.status : undefined;
+      setTrial(status === 504 ? "unanswered" : status === 502 ? "refused" : "failed");
+    }
+  }
+
+  return (
+    <section>
+      <h2>{s.notices}</h2>
+      <p className="lead">{s.noticesLead}</p>
+      {notices.on ? (
+        <>
+          <p className="note first">{last ? s.noticesLast(days, last.message) : s.noticesNone(notices.hour)}</p>
+          {/* A notice that did not get through is a fault, and is set apart as one. */}
+          {last && !last.sent && (
+            <p className="alert" role="alert">
+              {s.noticesUndelivered(days)}
+            </p>
+          )}
+          <p className="actions">
+            {/* While it sends it stays where the keyboard left it, and takes no second press. */}
+            <button type="button" className="button is-quiet" aria-disabled={trial === "sending"} onClick={() => void tryOne()}>
+              {s.noticesTry}
+            </button>
+          </p>
+          {/* Always there, with room for its two lines: the answer moves nothing when it comes, and is said aloud. */}
+          <p ref={answer} className="note first is-answer" role="status">
+            {trial && s.noticesTrial[trial]}
+          </p>
+        </>
+      ) : (
+        <p className="note first">{s.noticesOff}</p>
+      )}
+    </section>
+  );
+}
+
 /**
  * What is this household's own: who eats in it and how it cooks and shops. Where it keeps each food is a
  * list long enough to have a screen to itself, and this one leads there.
@@ -74,6 +146,7 @@ export function SettingsPage() {
   const diners = useQuery({ queryKey: ["diners"], queryFn: fetchDiners });
   // How the backups are is worth a line when it can be had, and never holds the settings back.
   const backups = useQuery({ queryKey: ["backups"], queryFn: fetchBackups, retry: false });
+  const notices = useQuery({ queryKey: ["notices"], queryFn: fetchNotices, retry: false });
   const [failed, setFailed] = useState(false);
   const loading = kitchen.isPending || diners.isPending;
   const broken = kitchen.isError || diners.isError;
@@ -228,6 +301,7 @@ export function SettingsPage() {
           <p className="note quiet">{backups.data.key === "own" ? s.backupsOwnKey : s.backupsPassphrase}</p>
         </section>
       )}
+      {notices.data && <NoticesSection notices={notices.data} />}
     </main>
   );
 }
