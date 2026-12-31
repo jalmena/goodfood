@@ -100,6 +100,8 @@ class Seat(BaseModel):
     id: uuid.UUID
     name: str
     eats: bool
+    #: Here just for today: a guest added on the spot, who is listed because they eat and so starts at the table.
+    today: bool = False
 
 
 class Menu(BaseModel):
@@ -126,6 +128,8 @@ class Menu(BaseModel):
     pantry_known: bool = True
     #: The dish cooked a while ago that nobody has said anything about, when it is worth one more question.
     ask: Ask | None = None
+    #: The dishes this kitchen cannot cook, for want of something they need. A short menu may be its doing.
+    left_out: int = 0
 
 
 @dataclass
@@ -602,7 +606,10 @@ def compose(
         days=days,
         fresh_days=fresh_days,
         pantry_days=pantry_days,
-        diners=[Seat(id=guest.id, name=guest.name, eats=guest in table.guests) for guest in everybody.guests],
+        diners=[
+            Seat(id=guest.id, name=guest.name, eats=guest in table.guests, today=guest.only_on is not None)
+            for guest in everybody.guests
+        ],
         guest=everybody.guests[0].name if everybody.guests else "",
         guest_eats=bool(table.guests),
         meals=table.seats(meals),
@@ -611,4 +618,7 @@ def compose(
         dishes=[_dish(one, catalogue, cooked, today, without_meat, liked.get(one.recipe.id)) for one in chosen],
         pantry_known=pantry_known,
         ask=ask,
+        left_out=sum(
+            recipe.meal == "main" and kitchen is not None and not set(recipe.needs) <= kitchen for recipe in library
+        ),
     )

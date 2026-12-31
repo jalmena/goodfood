@@ -27,7 +27,13 @@ export const es = {
     error: "No he podido traer la carta. El servidor no responde.",
     askHow: "¿Qué tal estaba?",
     askLater: "No contestar",
+    askPassed: "Vale, no pregunto más. Si cambias de idea, toca una respuesta.",
     askFailed: "No he podido apuntarlo. Inténtalo otra vez.",
+    kitchenShort: (dishes: number) =>
+      dishes === 1
+        ? "Tu cocina deja fuera 1 plato: pide algo que me has dicho que no tienes."
+        : `Tu cocina deja fuera ${dishes} platos: piden algo que me has dicho que no tienes.`,
+    kitchenLink: "Revisarla en ajustes",
   },
   /** The moment a dish is cooked: what it says, and what it asks. */
   moment: {
@@ -50,6 +56,9 @@ export const es = {
     gone: "¿Se ha acabado algo?",
     ready: "Listo",
     undo: "No lo he cocinado",
+    undoAsk: "¿Lo quito? La despensa recupera lo que descontó y se borra lo que has contestado.",
+    undoYes: "Sí, no lo cociné",
+    undoNo: "No, dejarlo",
     failed: "No he podido apuntarlo. Inténtalo otra vez.",
   },
   pantry: {
@@ -150,7 +159,7 @@ export const es = {
     comes: "Viene",
     comesHint: "A quien viene solo hoy lo quito yo de la lista mañana.",
     comesNames: { often: "A menudo", today: "Solo hoy" } as Record<string, string>,
-    onlyToday: "Solo hoy.",
+    summaryToday: (diet: string, appetite: string) => `${diet}. ${appetite}. Solo\u00a0hoy.`,
     diet: "Forma de comer",
     diets: {
       omnivore: "De todo",
@@ -225,6 +234,7 @@ export const es = {
     outside: "De fuera.",
     unknown: "De fuera. No sé qué lleva.",
     about: (name: string) => `Qué hacer con ${name}`,
+    howWasIt: "¿Qué tal estaba?",
     notEaten: "No lo comí",
     notCooked: "No lo cociné",
     notCookedNote: "La despensa recupera lo que descontó.",
@@ -279,7 +289,7 @@ export const es = {
     fewerDays: "Un día menos",
     moreDays: "Un día más",
     kitchen: "Cocina",
-    kitchenLead: "Con qué cuentas para cocinar. Un plato que pida otra cosa no sale en la carta ni en la compra.",
+    kitchenLead: "Con qué cuentas para cocinar. Toca lo que no tengas: un plato que lo pida no sale en la carta ni en la compra.",
     equipment: {
       hob: "Fuego",
       blender: "Batidora",

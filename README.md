@@ -56,6 +56,8 @@ cd frontend && corepack pnpm install && corepack pnpm dev   # the interface on h
 
 Checks: `uv run pytest`, `uv run ruff check .` and `uv run mypy` in `backend/`; `corepack pnpm build` in `frontend/`.
 
+End to end: `corepack pnpm build && corepack pnpm e2e` in `frontend/` walks the built interface in a phone-sized browser against the real server, on a data directory of its own, and checks every screen it visits for accessibility. The first time, `corepack pnpm exec playwright install chromium` fetches the browser.
+
 To build the image: `podman build -f deploy/Dockerfile -t goodfood:devel .` (or `docker build`).
 
 ## Licence

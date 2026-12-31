@@ -177,7 +177,9 @@ export function DinerPage() {
           </div>
         </div>
 
-        {!owner && (
+        {/* Asked of a new guest and of one who is here for the day. Somebody who comes often is not made to
+            leave tomorrow by a pill and "Guardar": the way out for them is "Ya no viene", which asks. */}
+        {!owner && (fresh || known?.only_on != null) && (
           <Choice
             label={c.comes}
             hint={c.comesHint}
@@ -196,7 +198,10 @@ export function DinerPage() {
           names={c.appetites}
           onChange={(appetite) => set({ appetite })}
         />
-        <Choice label={c.goal} hint={c.goalHint} options={GOALS} value={profile.goal} names={c.goals} onChange={(goal) => set({ goal })} />
+        {/* Nobody is asked what a guest for one day wants from their food. */}
+        {!profile.just_today && (
+          <Choice label={c.goal} hint={c.goalHint} options={GOALS} value={profile.goal} names={c.goals} onChange={(goal) => set({ goal })} />
+        )}
 
         <section>
           <h2>{c.allergies}</h2>

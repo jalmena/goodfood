@@ -11,8 +11,8 @@ const LIKINGS: Liking[] = ["again", "fine", "no"];
  * a time, and nothing it asks has to be answered: how it turned out, what to remember the next time, and
  * whether anything ran out. Each answer is kept as it is given.
  *
- * It is the one thing in goodfood that moves. A tap on the figure ends the movement at once, and a system
- * that asks for less motion never sees it.
+ * It is the one thing in goodfood that moves. A tap anywhere ends the movement at once, and a system that
+ * asks for less motion never sees it.
  */
 export function CookedMoment({
   name,
@@ -35,6 +35,8 @@ export function CookedMoment({
   // The foods said to have run out, each with the note to take back if it was a slip of the finger.
   const [gone, setGone] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
+  // Whether taking the cooking back is being asked about: one tap opens the question, a second answers it.
+  const [undoing, setUndoing] = useState(false);
 
   useEffect(() => {
     const dialog = sheet.current;
@@ -82,14 +84,15 @@ export function CookedMoment({
       className={skipped ? "moment is-skipped" : "moment"}
       data-said={liking}
       aria-labelledby="moment-row"
+      // A tap anywhere ends the movement at once. It is a shortcut for a finger and nothing is lost without
+      // it, so it is no button; what is still out of sight cannot be hit, because it is not there yet.
+      onClick={() => setSkipped(true)}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      {/* A tap anywhere on the figure skips to its last frame. It is a shortcut for a finger: nothing is lost
-          by not having it, so it is no button. */}
-      <div className="moment-stage" onClick={() => setSkipped(true)}>
+      <div className="moment-stage">
         <svg className="fried" viewBox="0 0 200 200" width="164" height="164" aria-hidden="true" focusable="false">
           <g className="fried-ripple">
             <circle className="fried-white" cx="100" cy="100" r="94" />
@@ -169,14 +172,32 @@ export function CookedMoment({
           {m.failed}
         </p>
       )}
-      <p className="moment-close">
-        <button type="button" className="button" onClick={onClose}>
-          {m.ready}
-        </button>
-        <button type="button" className="quiet-button is-muted" onClick={onUndo}>
-          {m.undo}
-        </button>
-      </p>
+      {/* The way out stays in sight however many questions are open. Taking the cooking back gives the food
+          to the pantry again and drops what was answered, so it asks first, in place. */}
+      <div className="moment-close">
+        {undoing ? (
+          <>
+            <p className="moment-undo">{m.undoAsk}</p>
+            <p className="moment-ends">
+              <button type="button" className="button" onClick={onUndo}>
+                {m.undoYes}
+              </button>
+              <button type="button" className="button is-quiet" onClick={() => setUndoing(false)}>
+                {m.undoNo}
+              </button>
+            </p>
+          </>
+        ) : (
+          <p className="moment-ends">
+            <button type="button" className="button" onClick={onClose}>
+              {m.ready}
+            </button>
+            <button type="button" className="quiet-button is-muted" onClick={() => setUndoing(true)}>
+              {m.undo}
+            </button>
+          </p>
+        )}
+      </div>
     </dialog>
   );
 }
