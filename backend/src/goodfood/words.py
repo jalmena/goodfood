@@ -202,12 +202,19 @@ MEAT = "Carne"
 MEAT_BASIS = "Como mucho 3 raciones a la semana, mejor de ave, y la procesada cuanto menos (AESAN, 2022)."
 
 
-def meals_seen(count: int) -> str:
-    """What the week is made of: "6 comidas en siete días…"."""
+def meals_seen(count: int, unknown: int = 0) -> str:
+    """What the week is made of: "6 comidas en siete días…", and how many of them are only a name."""
     if count == 0:
         return "Todavía no he visto qué comes. Marca «Lo he cocinado» en un plato, o apunta aquí lo que comas fuera."
     seen = "Una comida" if count == 1 else f"{count} comidas"
-    return f"{seen} en siete días, entre lo que has cocinado y lo que has apuntado."
+    said = f"{seen} en siete días, entre lo que has cocinado y lo que has apuntado."
+    if unknown == 0:
+        return said
+    if count == 1:
+        return f"{said} No sé qué llevaba, así que no cuenta."
+    if unknown == 1:
+        return f"{said} De una no sé qué llevaba, así que no cuenta."
+    return f"{said} De {unknown} no sé qué llevaban, así que no cuentan."
 
 
 def protein_week(reached: int, known: int) -> str:

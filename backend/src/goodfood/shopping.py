@@ -92,6 +92,10 @@ class Planned(BaseModel):
 
     id: str
     name: str
+    #: Minutes of hands-on work, and how much of the dish is already at home, from 0 to 1: what a row of the
+    #: menu shows of a dish.
+    hands_on_min: int
+    have: float
     #: What it lacks, by name, and as a sentence: "Faltan salmón y espinacas".
     lacks: list[str]
     says: str
@@ -532,6 +536,8 @@ def look(
             Planned(
                 id=one.recipe.id,
                 name=one.version.name,
+                hands_on_min=one.version.hands_on,
+                have=round(one.have, 2),
                 lacks=[food.name for food in one.lacking],
                 says=words.lacks(one.lacking),
             )

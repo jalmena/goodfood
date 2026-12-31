@@ -255,7 +255,7 @@ export function PantryPage() {
               <Link className="button is-quiet" to="/pantry/review">
                 {p.reviewAgain}
               </Link>
-              <Link className="button is-quiet" to="/settings">
+              <Link className="button is-quiet" to="/settings/places">
                 {es.settings.fromPantry}
               </Link>
             </p>

@@ -358,6 +358,13 @@ def test_what_does_not_make_sense_is_refused(
     assert answer.status_code == status, answer.text
 
 
+def test_a_planned_dish_says_what_a_row_of_the_menu_says(db: Session, foods: Catalogue, library: Library) -> None:
+    see(db, foods, *CUPBOARD)
+    for dish in listed(db, foods, library).dishes:
+        assert dish.hands_on_min == library[dish.id].version().hands_on
+        assert 0 <= dish.have < 1 and dish.lacks  # it lacks something, or it would not be on the list
+
+
 def test_a_trip_is_planned_for_what_the_week_asks(db: Session, foods: Catalogue, library: Library) -> None:
     see(db, foods, *CUPBOARD)
 
