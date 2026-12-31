@@ -84,12 +84,11 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
 
-The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, and how many days of menu it shops for, which is what the shopping list plans towards.
+The household says four things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, how many days of menu it shops for, which is what the shopping list plans towards, and what its kitchen has, which decides the dishes it is offered. `GOODFOOD_KITCHEN` is where an operator says that last one before anybody has.
 
 Described here or in [PRODUCT.md](PRODUCT.md) and not built yet, besides the slices marked as planned:
 
 - a guest added on the spot for one meal;
-- the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`;
 - the nightly backup;
 - the connector for a language model;
 - the one-minute review before shopping;

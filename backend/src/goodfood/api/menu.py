@@ -46,7 +46,7 @@ def menu(
         diners=people,
         eating=eating,
         meals=kitchen.portions(db),
-        kitchen=settings.equipment,
+        kitchen=kitchen.equipment(db, settings.equipment),
         cooked=cooked,
         stand_ins=stand_ins,
         leaning=leaning,

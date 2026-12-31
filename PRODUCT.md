@@ -71,7 +71,7 @@ Keeping it honest:
 - A dish opens for one portion, a number the owner sets in the settings. With the guest at the table it opens for one more.
 - The owner can import recipes from sites they like, for their own use.
 - Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.
-- Recipes are written for the kitchen that exists. Here the only oven is the combination microwave, so its cavity, its top temperature and its crisp plate set what a recipe may ask for.
+- Recipes are written for the kitchen that exists. Here the only oven is the combination microwave, so its cavity, its top temperature and its crisp plate set what a recipe may ask for. The owner says what the kitchen has in the settings, and a dish that needs anything else is not offered.
 - The owner gets by in the kitchen and wants to learn: now and then a dish introduces a technique and explains it.
 
 ## Nutrition
