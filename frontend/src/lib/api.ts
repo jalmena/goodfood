@@ -23,7 +23,7 @@ export interface Dish {
   guest_ready: boolean;
 }
 
-/** A guest who comes often, as the carta shows them: by name, with a switch for today. */
+/** A guest who comes often, as the menu shows them: by name, with a switch for today. */
 export interface Seat {
   id: string;
   name: string;
@@ -50,7 +50,7 @@ export interface Diner extends Profile {
   kind: "owner" | "guest";
 }
 
-export interface Carta {
+export interface Menu {
   day: string;
   days: number;
   fresh_days: number;
@@ -185,8 +185,8 @@ export const signOut = () => ask<void>(`${ACCOUNT}/session`, undefined, "DELETE"
 /** `guests=a&guests=b`, as the server reads a list of the guests who eat. */
 const named = (guests: string[]) => guests.map((guest) => `guests=${encodeURIComponent(guest)}`).join("&");
 
-/** The carta for the owner and the guests who eat today. */
-export const fetchCarta = (guests: string[]) => ask<Carta>(`/api/v1/carta?${named(guests)}`);
+/** The menu for the owner and the guests who eat today. */
+export const fetchMenu = (guests: string[]) => ask<Menu>(`/api/v1/menu?${named(guests)}`);
 
 export const fetchDiners = () => ask<Diner[]>("/api/v1/diners");
 
@@ -202,7 +202,7 @@ export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
 export const fetchFoods = (text?: string) =>
   ask<Food[]>(text ? `/api/v1/foods?q=${encodeURIComponent(text)}` : "/api/v1/foods");
 
-/** How this household cooks and shops: how many portions at a time, and how many days of carta a trip is for. */
+/** How this household cooks and shops: how many portions at a time, and how many days of menu a trip is for. */
 export interface Kitchen {
   portions: number;
   horizon: number;
@@ -332,7 +332,7 @@ export interface Shopping {
   day: string;
   days: number;
   fresh_days: number;
-  /** Days of carta the home would hold with the list bought. */
+  /** Days of menu the home would hold with the list bought. */
   days_after: number;
   /** Whether a trip is worth making now, and what goodfood says about it: in full, and in two words. */
   worth: boolean;

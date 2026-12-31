@@ -1,4 +1,4 @@
-"""The carta."""
+"""The menu."""
 
 import uuid
 from typing import Annotated
@@ -8,14 +8,14 @@ from fastapi import APIRouter, Query
 from goodfood import events, kitchen
 from goodfood.api.deps import AppSettings, Diners, Foods, Now, Recipes, Swaps, Zone
 from goodfood.beliefs import derive
-from goodfood.carta import Carta, compose
 from goodfood.db.session import DbSession
+from goodfood.menu import Menu, compose
 
-router = APIRouter(prefix="/api/v1/carta", tags=["carta"])
+router = APIRouter(prefix="/api/v1/menu", tags=["menu"])
 
 
 @router.get("")
-def carta(
+def menu(
     db: DbSession,
     foods: Foods,
     recipes: Recipes,
@@ -26,8 +26,8 @@ def carta(
     zone: Zone,
     guests: Annotated[list[uuid.UUID] | None, Query()] = None,
     guest: bool = False,
-) -> Carta:
-    """The carta for today, for the owner and the guests named in `guests`.
+) -> Menu:
+    """The menu for today, for the owner and the guests named in `guests`.
 
     Every dish comes in the version the whole table can eat. `guest` says every guest eats: it is what a page
     loaded before diners had profiles still asks.

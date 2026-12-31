@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchFoods, fetchPantry, tellReview, type Food, type Place } from "./api";
-import { Egg, YOLK } from "./Egg";
-import { capital, es } from "./strings";
+import { fetchFoods, fetchPantry, tellReview, type Food, type Place } from "../../lib/api";
+import { Egg, YOLK } from "../../design-system/components/Egg";
+import { capital, es } from "../../lib/strings";
 
 const r = es.review;
 const PLACES: Place[] = ["fridge", "freezer", "pantry"];
@@ -26,7 +26,7 @@ function Chip({ food, mark, onTap }: { food: Food; mark: Mark; onTap: () => void
 }
 
 /** The first walk through the kitchen: the usual foods, zone by zone, and a tap on what is there. */
-export function Repaso() {
+export function ReviewPage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({
@@ -64,7 +64,7 @@ export function Repaso() {
     setSaving(true);
     try {
       await tellReview(marked.map(([food_id, level]) => ({ food_id, level })));
-      await Promise.all(["pantry", "carta", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+      await Promise.all(["pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
       void navigate("/");
     } catch {
       setFailed(true);
@@ -80,7 +80,7 @@ export function Repaso() {
           <div className="state">
             <p role="alert">{es.pantry.error}</p>
             <button type="button" className="button" onClick={() => void Promise.all([refetch(), pantry.refetch()])}>
-              {es.carta.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -99,7 +99,7 @@ export function Repaso() {
       <p className="lead">{r.lead}</p>
       <p className="lead">
         {r.elsewhere}{" "}
-        <Link className="text-link" to="/ajustes">
+        <Link className="text-link" to="/settings">
           {r.settings}
         </Link>
       </p>

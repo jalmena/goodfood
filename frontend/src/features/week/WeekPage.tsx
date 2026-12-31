@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchWeek, findPlates, forgetMeal, takeBack, tellAte, type Found, type Gauge, type Meal } from "./api";
-import { Egg, YOLK } from "./Egg";
-import { Said, type Saying } from "./Said";
-import { dayName, es } from "./strings";
+import { fetchWeek, findPlates, forgetMeal, takeBack, tellAte, type Found, type Gauge, type Meal } from "../../lib/api";
+import { Egg, YOLK } from "../../design-system/components/Egg";
+import { Said, type Saying } from "../../design-system/components/Said";
+import { dayName, es } from "../../lib/strings";
 
 const w = es.week;
 /** How many days back a meal can be written down from this screen. */
@@ -133,7 +133,7 @@ export function WeekPage() {
           <div className="state">
             <p role="alert">{w.error}</p>
             <button type="button" className="button" onClick={() => void refetch()}>
-              {es.carta.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -203,7 +203,7 @@ export function WeekPage() {
       {data.meals.length > 0 && (
         <p className="note">
           {w.goal(es.diners.goals[data.goal] ?? "")}{" "}
-          <Link className="text-link" to="/ajustes">
+          <Link className="text-link" to="/settings">
             {w.changeGoal}
           </Link>
         </p>

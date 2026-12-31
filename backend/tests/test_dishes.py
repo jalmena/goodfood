@@ -152,19 +152,19 @@ def test_cooking_for_one_takes_half_and_an_optional_ingredient_counts_only_if_it
     assert "basmati-rice" not in after  # it was never there: using it leaves nothing to show
 
 
-def test_cooking_one_portion_leaves_the_rest_of_the_packs_and_the_dish_stays_on_the_carta(kitchen: TestClient) -> None:
+def test_cooking_one_portion_leaves_the_rest_of_the_packs_and_the_dish_stays_on_the_menu(kitchen: TestClient) -> None:
     for food in ("red-lentils", "crushed-tomato", "basmati-rice", "onion"):
         kitchen.post(f"/api/v1/pantry/{food}/bought", json={})
 
-    def on_the_carta() -> float:
-        dishes = kitchen.get("/api/v1/carta").json()["dishes"]
+    def on_the_menu() -> float:
+        dishes = kitchen.get("/api/v1/menu").json()["dishes"]
         have: float = next(found["have"] for found in dishes if found["id"] == "red-lentil-dal")
         return have
 
-    assert on_the_carta() == 0.75  # everything but the spinach and the lemon
+    assert on_the_menu() == 0.75  # everything but the spinach and the lemon
     kitchen.post("/api/v1/dishes/red-lentil-dal/cooked", json={"portions": 1})
     assert pantry(kitchen)["red-lentils"] == 420
-    assert on_the_carta() == 0.75
+    assert on_the_menu() == 0.75
 
 
 @pytest.mark.parametrize(
@@ -196,7 +196,7 @@ def test_a_walk_through_the_kitchen_is_told_in_one_go_and_taken_back_in_one(kitc
         "spinach": 75,
         "round-rice": 1000,
     }
-    assert kitchen.get("/api/v1/carta").json()["pantry_known"] is True
+    assert kitchen.get("/api/v1/menu").json()["pantry_known"] is True
 
     assert kitchen.post(f"/api/v1/events/{told.json()['group_id']}/undo").status_code == 204
     assert not {"egg", "spinach", "round-rice"} & set(pantry(kitchen))

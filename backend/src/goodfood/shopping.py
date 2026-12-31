@@ -1,6 +1,6 @@
-"""The shopping list: what to bring home so that the coming days of carta work.
+"""The shopping list: what to bring home so that the coming days of menu work.
 
-Most of the list is worked out and not stored. goodfood looks at how many days of carta the home holds, picks
+Most of the list is worked out and not stored. goodfood looks at how many days of menu the home holds, picks
 the dishes worth shopping for, and lists what they lack in the sizes food is sold in, each line under the
 shop it comes from. To that it adds what the household usually has and is running out of, something that
 keeps for a vegetarian guest nobody expected, and whatever the owner wrote down.
@@ -23,7 +23,11 @@ from sqlalchemy.orm import Session
 
 from goodfood import events, pantry, words
 from goodfood.beliefs import LOW_UP_TO, Belief, derive
-from goodfood.carta import (
+from goodfood.catalogue import Catalogue, Food, alphabetical
+from goodfood.db.models import Event, ShoppingItem, ShoppingRefusal
+from goodfood.diners import Diner, at_table, version_for
+from goodfood.ids import uuid7
+from goodfood.menu import (
     COMPLETE,
     FRESH_DAYS,
     JUST_COOKED,
@@ -35,18 +39,14 @@ from goodfood.carta import (
     mains,
     weigh,
 )
-from goodfood.catalogue import Catalogue, Food, alphabetical
-from goodfood.db.models import Event, ShoppingItem, ShoppingRefusal
-from goodfood.diners import Diner, at_table, version_for
-from goodfood.ids import uuid7
 from goodfood.recipes import Library, Recipe, in_its_unit, needed
 from goodfood.standins import StandIns, cover
 
-#: Days of carta a trip is made for, unless the household says otherwise.
+#: Days of menu a trip is made for, unless the household says otherwise.
 HORIZON = 7
 #: The share of those days that should count on fresh food. More would spoil before it is cooked.
 FRESH_SHARE = 0.55
-#: With this many days of carta or fewer, a trip is worth making.
+#: With this many days of menu or fewer, a trip is worth making.
 RUNNING_LOW = 2
 #: A dish turned down is not proposed again for this many days.
 TURNED_DOWN_DAYS = 14
@@ -98,12 +98,12 @@ class Planned(BaseModel):
 
 class ShoppingList(BaseModel):
     day: date
-    #: Days of carta the home holds now, and how many it would hold with the list bought.
+    #: Days of menu the home holds now, and how many it would hold with the list bought.
     days: int
     fresh_days: int
     days_after: int
     #: Whether a trip is worth making now, and what goodfood says about it: in full, and in the two words the
-    #: carta has room for, which are empty when no trip is due.
+    #: menu has room for, which are empty when no trip is due.
     worth: bool
     says: str
     call: str = ""
@@ -161,7 +161,7 @@ def _asked(
     The dishes are cooked one after another from what is at home, so the same tin is not counted for two of
     them, and a food at home that can stand in for one a dish asks for is used before anything is bought.
 
-    Seasoning counts here though it does not when weighing a dish: a carta can offer a curry without its
+    Seasoning counts here though it does not when weighing a dish: a menu can offer a curry without its
     garlic, and a shopping list that left the garlic out would be a poor list. What a dish takes without
     measuring it, a pinch or a spoonful, counts as nothing: having any of it is enough.
     """
@@ -200,7 +200,7 @@ def _brings_fresh(one: Weighed, catalogue: Catalogue) -> bool:
 def _appeal(one: Weighed, cooked: Mapping[str, date], today: date) -> float:
     """How much a dish is worth shopping for.
 
-    What is in season and what the cook has not tried pull it up, as on the carta. So does having most of it
+    What is in season and what the cook has not tried pull it up, as on the menu. So does having most of it
     at home already: it asks for little and uses what is there. Every extra thing to buy pulls it down a little.
     """
     score = one.have * 1.5 - 0.15 * len(one.lacking)
@@ -230,13 +230,13 @@ def plan(
     avoid: Collection[str] = (),
     more: int = 0,
 ) -> list[Weighed]:
-    """The dishes worth shopping for: as many as bring the carta up to what a trip is made for.
+    """The dishes worth shopping for: as many as bring the menu up to what a trip is made for.
 
-    Each one is a day of carta: it is bought for `portions`, which is a day of the owner's meals in the
+    Each one is a day of menu: it is bought for `portions`, which is a day of the owner's meals in the
     portions a recipe is written for. `vegetarian` names the dishes the owner eats in their vegetarian
     version, and `avoid` is what the owner does not eat. `more` asks for that many dishes beyond what the
     days alone call for. While the home is short of fresh
-    days, dishes cooked with fresh food go first. After that the plan is varied the way the carta is: no more
+    days, dishes cooked with fresh food go first. After that the plan is varied the way the menu is: no more
     than a couple of one cuisine, and a dish built on something the home cannot already cook before another
     one on the same chickpeas.
     """
@@ -350,7 +350,7 @@ def _for_the_guest(
 
 
 def _after(beliefs: Mapping[str, Belief], lines: Sequence[Line], today: date) -> dict[str, Belief]:
-    """What the home would hold with the list bought, to say how many days of carta the trip gives."""
+    """What the home would hold with the list bought, to say how many days of menu the trip gives."""
     after = dict(beliefs)
     for line in lines:
         food = line.food
@@ -402,7 +402,7 @@ def look(
     """The shopping list as it stands now.
 
     It is made for the owner: the dishes they can eat, in a day of their own meals each. `diners` is everybody
-    who eats at this home, and `horizon` is how many days of carta the household shops for.
+    who eats at this home, and `horizon` is how many days of menu the household shops for.
     """
     today = now.astimezone(zone).date()
     log = events.live(db)

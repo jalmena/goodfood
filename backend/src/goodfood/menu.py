@@ -1,12 +1,12 @@
-"""The carta: the open menu of dishes for the coming days, built from what is at home.
+"""The menu: the dishes on offer for the coming days, built from what is at home.
 
-Nothing here is stored either. The carta is worked out from the recipes and from what goodfood believes is at
+Nothing here is stored either. The menu is worked out from the recipes and from what goodfood believes is at
 home, every time it is asked for, so it readjusts as soon as anything changes.
 
 How a dish earns its place, in short. It is weighed by how much of it is already at home, its main
 ingredients counting for more than the rest. A dish that would use up something about to spoil goes to the
 top. After that come what is in season and what the cook has not tried, and what was cooked in the last few
-days steps back. The carta never fills up with one cuisine, and it always keeps dishes that can be made
+days steps back. The menu never fills up with one cuisine, and it always keeps dishes that can be made
 vegetarian with what is at home, because the guest comes without notice.
 """
 
@@ -29,11 +29,11 @@ from goodfood.standins import StandIns, Taken, cover
 
 ReasonKind = Literal["good", "food", "plain"]
 
-#: The most dishes a carta holds, and the fewest it shows when the pantry is known but short.
+#: The most dishes a menu holds, and the fewest it shows when the pantry is known but short.
 MOST = 6
 FEWEST = 3
-#: A dish this much at home, and lacking no more than this many things, is on the carta by right. Any other
-#: only fills a carta that would be too short.
+#: A dish this much at home, and lacking no more than this many things, is on the menu by right. Any other
+#: only fills a menu that would be too short.
 ENOUGH = 0.5
 LACKING_AT_MOST = 2
 #: From this much at home a dish counts as complete, and as worth hurrying for what it would use up.
@@ -43,9 +43,9 @@ NEARLY = 0.7
 MAIN_WEIGHS = 3
 #: Added to the weight of an ingredient that is not at home at all, to list it before those that only run short.
 ABSENT = 10
-#: Dishes of one family of cuisine the carta takes before looking elsewhere.
+#: Dishes of one family of cuisine the menu takes before looking elsewhere.
 PER_FAMILY = 2
-#: Dishes the carta always tries to keep that could be made vegetarian, for two, with what is at home.
+#: Dishes the menu always tries to keep that could be made vegetarian, for two, with what is at home.
 GUEST_READY = 2
 WITH_THE_GUEST = 2
 #: A dish cooked this many days ago or fewer steps well back; up to the second figure, a little.
@@ -63,7 +63,7 @@ class Dish(BaseModel):
     #: Minutes of hands-on work, and the whole time when it differs.
     hands_on_min: int
     total_min: int | None = None
-    #: Why the dish is on the carta. "good" is about using up, balance or season; "food" about appetite.
+    #: Why the dish is on the menu. "good" is about using up, balance or season; "food" about appetite.
     reason: str
     reason_kind: ReasonKind = "plain"
     #: How much of the dish is already at home, from 0 to 1.
@@ -86,7 +86,7 @@ class Seat(BaseModel):
     eats: bool
 
 
-class Carta(BaseModel):
+class Menu(BaseModel):
     day: date
     #: Days of good eating the home holds, and how they split.
     days: int
@@ -94,7 +94,7 @@ class Carta(BaseModel):
     pantry_days: int
     #: The guests who come often, and who of them eats today.
     diners: list[Seat] = []
-    #: The first of them by name and whether anybody eats with the owner: what the carta showed when a home
+    #: The first of them by name and whether anybody eats with the owner: what the menu showed when a home
     #: had one guest. Kept for a page loaded before diners had profiles.
     guest: str = ""
     guest_eats: bool = False
@@ -104,7 +104,7 @@ class Carta(BaseModel):
     portions: float = 1
     season: list[str]
     dishes: list[Dish]
-    #: Kept for the screen built on the hand-written sample. The carta is no longer one.
+    #: Kept for the screen built on the hand-written sample. The menu is no longer one.
     sample: bool = False
     #: Whether goodfood has been told anything about this kitchen. Until then there is nothing to build on.
     pantry_known: bool = True
@@ -260,7 +260,7 @@ def _score(weighed: Weighed, cooked: Mapping[str, date], today: date) -> float:
 
 
 def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str | None) -> Dish:
-    """The dish as the carta shows it. `guest` is a guest who does not eat meat or fish, if the home has one."""
+    """The dish as the menu shows it. `guest` is a guest who does not eat meat or fish, if the home has one."""
     recipe, version = weighed.recipe, weighed.version
     kind: ReasonKind = "plain"
     # What changes the dish a little is worth saying; one pasta shape for another is not.
@@ -312,10 +312,10 @@ def _pick(worthy: list[Weighed], everything: list[Weighed]) -> list[Weighed]:
     `worthy` are the dishes that earn a place; `everything` is every dish, best first. One dish is taken at a
     time. What would use up food about to spoil goes before what can be cooked whole, and that before what
     lacks something: a dish that only needs cooking is not passed over for one that needs a trip to the shop.
-    Among those, the carta takes a couple of each cuisine before it looks further, and a dish built on
+    Among those, the menu takes a couple of each cuisine before it looks further, and a dish built on
     something else before another one on the same chickpeas; the better dish settles what is left.
 
-    When too few of the picked ones could feed the guest, the best that could are added: the carta grows
+    When too few of the picked ones could feed the guest, the best that could are added: the menu grows
     before it hides a dish that would use up food about to spoil.
     """
     picked: list[Weighed] = []
@@ -424,7 +424,7 @@ def days_for(
     beliefs: Mapping[str, Belief],
     stand_ins: StandIns | None = None,
 ) -> tuple[int, int, int]:
-    """The days of carta the home holds for its owner: what they can eat, cooked at their own size of meal."""
+    """The days of menu the home holds for its owner: what they can eat, cooked at their own size of meal."""
     avoid = at_table([owner], ()).avoid(catalogue)
     theirs = {recipe.id: flag for recipe in dishes if (flag := version_for(recipe, avoid)) is not None}
     return autonomy(
@@ -450,8 +450,8 @@ def compose(
     kitchen: frozenset[str] | None = None,
     cooked: Mapping[str, date] | None = None,
     stand_ins: StandIns | None = None,
-) -> Carta:
-    """The carta for today.
+) -> Menu:
+    """The menu for today.
 
     `diners` is everybody who eats at this home, the owner among them, and `eating` names the guests who eat
     today. Every dish comes in the version the whole table can eat, without what anybody at it avoids, and is
@@ -509,7 +509,7 @@ def compose(
         (food for food in catalogue if food.in_season(today.month)), key=lambda f: (len(f.season), f.name)
     )
     without_meat = next((guest.name for guest in everybody.guests if guest.diet in ("vegan", "vegetarian")), None)
-    return Carta(
+    return Menu(
         day=today,
         days=days,
         fresh_days=fresh_days,

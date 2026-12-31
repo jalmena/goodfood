@@ -1,4 +1,4 @@
-import type { Level } from "./api";
+import type { Level } from "../../lib/api";
 
 /**
  * An egg seen from above, the one figure goodfood draws. Its yolk grows with how much there is: of a dish

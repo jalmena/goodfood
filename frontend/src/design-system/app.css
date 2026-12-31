@@ -1,11 +1,11 @@
-/* Hallmark · shape: app screen · genre: editorial · theme: custom, locked in DESIGN.md · vibe: "Besley, huevo, berenjena, tupé"
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, locked in DESIGN.md · vibe: "Besley, egg, aubergine, quiff"
  * paper: oklch(27% 0.075 335) · accent: oklch(83% 0.168 86) · display: Besley · body: Albert Sans
- * nav: four text tabs at the foot of the screen · signature: la carta, a printed menu whose price column is minutes · states: loading, error, empty, full
+ * nav: four text tabs at the foot of the screen · signature: the menu, a printed one whose price column is minutes · states: loading, error, empty, full
  * axes: dark/slab-serif/warm · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, by design: every screen shares the locked system */
 /* Hallmark · dismissed 23 · the days figure is one numeral, chosen by the owner in round 3, and the only display type set in yolk */
-/* Hallmark · waive 39b · the name of a pantry row is its control and the row, 48px or taller, is its hit area · DESIGN.md makes a whole menu row one target, as on the carta */
-@import "../../brand/tokens.css";
+/* Hallmark · waive 39b · the name of a pantry row is its control and the row, 48px or taller, is its hit area · DESIGN.md makes a whole menu row one target, as on the menu */
+@import "./tokens.css";
 
 @font-face { font-family: "Besley"; src: url("/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Albert Sans"; src: url("/fonts/albert-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -25,7 +25,7 @@ button, input { font: inherit; }
 
 /* The shell: one column the width of a phone, the tabs at its foot. */
 .app { --tabs-height: calc(50px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: 100dvh; max-width: 30rem; margin-inline: auto; }
-.carta { flex: 1; padding-bottom: var(--space-lg); }
+.menu { flex: 1; padding-bottom: var(--space-lg); }
 
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-sm); padding: var(--space-lg) var(--space-lg) var(--space-sm); }
 .logo { flex: 0 1 132px; min-width: 0; height: auto; }
@@ -51,7 +51,7 @@ button, input { font: inherit; }
 .switch:checked:active::after { transform: translateX(15px); }
 .switch:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* The carta: a printed menu. Leaders run from the last word of a dish to its minutes. */
+/* The menu, as a printed one. Leaders run from the last word of a dish to its minutes. */
 h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--text-lg); font-weight: 800; line-height: 1.2; }
 .dishes { list-style: none; padding: 0 var(--space-lg); }
 .dish { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: var(--space-sm); row-gap: var(--space-3xs); align-items: last baseline; padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
@@ -94,7 +94,7 @@ h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--
 .bone { height: 56px; border-radius: var(--radius-card); background: var(--color-paper-2); }
 .bone.is-figure { height: 96px; }
 
-/* The screens after the carta share one page: a title, a line under it and sections under the menu's headings. */
+/* The screens after the menu share one page: a title, a line under it and sections under the menu's headings. */
 .page { flex: 1; padding-bottom: var(--space-xl); }
 .page > h1 { padding: var(--space-xl) var(--space-lg) 0; font-size: var(--text-2xl); font-weight: 800; line-height: 1.15; }
 .lead { padding: var(--space-xs) var(--space-lg) 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }

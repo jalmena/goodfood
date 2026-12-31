@@ -3,9 +3,11 @@
 import type { Level, Place, Shop } from "./api";
 
 export const es = {
-  tabs: { label: "Secciones", carta: "Carta", despensa: "Despensa", compra: "Compra", semana: "Semana" },
-  carta: {
-    daysOfCarta: "días de carta",
+  tabs: { label: "Secciones", menu: "Carta", pantry: "Despensa", shopping: "Compra", week: "Semana" },
+  /** Words more than one screen says. */
+  common: { retry: "Volver a intentarlo" },
+  menu: {
+    daysOfMenu: "días de carta",
     split: (fresh: number, pantry: number) => `${fresh} con frescos. ${pantry} de despensa y congelador.`,
     guestEats: (name: string) => `Hoy come ${name}`,
     soon: "Conviene gastar pronto",
@@ -22,7 +24,6 @@ export const es = {
     seeList: "Ver la lista",
     loading: "Preparando la carta",
     error: "No he podido traer la carta. El servidor no responde.",
-    retry: "Volver a intentarlo",
   },
   pantry: {
     title: "Despensa",

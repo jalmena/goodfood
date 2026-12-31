@@ -11,9 +11,9 @@ router = APIRouter(prefix="/api/v1/kitchen", tags=["kitchen"])
 
 
 class Kitchen(BaseModel):
-    #: The portions a dish opens at and the carta weighs it for. One more is counted when the guest eats.
+    #: The portions a dish opens at and the menu weighs it for. One more is counted when the guest eats.
     portions: int = Field(ge=1, le=kitchen.MOST_PORTIONS)
-    #: The days of carta a shopping trip is made for.
+    #: The days of menu a shopping trip is made for.
     horizon: int = Field(ge=kitchen.SHORTEST_HORIZON, le=kitchen.LONGEST_HORIZON)
 
 

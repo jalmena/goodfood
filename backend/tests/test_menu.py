@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 
 from conftest import GUEST, HOST, MakeClient, believed
 from goodfood.beliefs import Belief
-from goodfood.carta import Carta, autonomy, compose
 from goodfood.catalogue import Catalogue, load_catalogue
+from goodfood.menu import Menu, autonomy, compose
 from goodfood.recipes import Library, load_library
 
 #: A Tuesday in August, when little of what these dishes use is in season, so reasons are easy to tell apart.
@@ -31,7 +31,7 @@ def at_home(foods: Catalogue, today: date, stock: dict[str, Any]) -> dict[str, B
     return believed(foods, stock, today)
 
 
-def carta(
+def the_menu(
     foods: Catalogue,
     library: Library,
     today: date,
@@ -40,8 +40,8 @@ def carta(
     guest_eats: bool = False,
     portions: int = 1,
     **more: Any,
-) -> Carta:
-    """The carta of a home with one guest. `portions` is how many meals the owner cooks at a time."""
+) -> Menu:
+    """The menu of a home with one guest. `portions` is how many meals the owner cooks at a time."""
     return compose(
         library=library,
         catalogue=foods,
@@ -76,14 +76,14 @@ CUPBOARD = {
 }
 
 
-def test_a_kitchen_nobody_described_has_no_carta_yet(foods: Catalogue, library: Library) -> None:
-    empty = carta(foods, library, SUMMER, {})
+def test_a_kitchen_nobody_described_has_no_menu_yet(foods: Catalogue, library: Library) -> None:
+    empty = the_menu(foods, library, SUMMER, {})
     assert (empty.dishes, empty.pantry_known, empty.days) == ([], False, 0)
     assert empty.guest == "Ana" and empty.sample is False
 
 
-def test_a_dish_whose_food_is_at_home_is_on_the_carta_whole(foods: Catalogue, library: Library) -> None:
-    dal = carta(foods, library, SUMMER, DAL).dishes[0]
+def test_a_dish_whose_food_is_at_home_is_on_the_menu_whole(foods: Catalogue, library: Library) -> None:
+    dal = the_menu(foods, library, SUMMER, DAL).dishes[0]
     assert (dal.id, dal.name, dal.have, dal.missing) == (
         "red-lentil-dal",
         "Dal de lentejas rojas con espinacas",
@@ -95,7 +95,7 @@ def test_a_dish_whose_food_is_at_home_is_on_the_carta_whole(foods: Catalogue, li
 
 
 def test_what_will_spoil_first_goes_to_the_top_and_says_so(foods: Catalogue, library: Library) -> None:
-    dishes = carta(foods, library, SUMMER, DAL | HAKE | ROAST).dishes
+    dishes = the_menu(foods, library, SUMMER, DAL | HAKE | ROAST).dishes
     assert [dish.id for dish in dishes[:2]] == ["roast-chicken-with-potatoes", "hake-in-green-sauce"]
     assert [dish.soon for dish in dishes] == [True, True, False]
     assert dishes[0].reason == "Los contramuslos de pollo aguantan hasta mañana"
@@ -105,21 +105,23 @@ def test_what_will_spoil_first_goes_to_the_top_and_says_so(foods: Catalogue, lib
 
 def test_the_last_day_of_a_food_is_said_plainly(foods: Catalogue, library: Library) -> None:
     stock = ROAST | {"chicken-thigh": (500, 0, 2)}
-    assert carta(foods, library, SUMMER, stock).dishes[0].reason == "Los contramuslos de pollo no pasan de hoy"
+    assert the_menu(foods, library, SUMMER, stock).dishes[0].reason == "Los contramuslos de pollo no pasan de hoy"
     stock = ROAST | {"chicken-thigh": (500, 2, 3)}
-    assert carta(foods, library, SUMMER, stock).dishes[0].reason == "Los contramuslos de pollo aguantan hasta el jueves"
+    assert (
+        the_menu(foods, library, SUMMER, stock).dishes[0].reason == "Los contramuslos de pollo aguantan hasta el jueves"
+    )
 
 
 def test_a_dish_says_what_it_lacks_and_shows_how_much_of_it_is_there(foods: Catalogue, library: Library) -> None:
     stock = {key: amount for key, amount in DAL.items() if key not in ("spinach", "lemon")}
-    dal = carta(foods, library, SUMMER, stock).dishes[0]
+    dal = the_menu(foods, library, SUMMER, stock).dishes[0]
     assert dal.have == 0.75  # the lentils count for three, each of the other five for one
     assert (dal.reason, dal.reason_kind, dal.soon) == ("Faltan espinacas y limones", "plain", False)
     assert dal.missing == ["espinacas", "limones"]
 
 
-def _built_on(library: Library, menu: Carta) -> list[str]:
-    """The main ingredients of every dish on a carta, one after another."""
+def _built_on(library: Library, menu: Menu) -> list[str]:
+    """The main ingredients of every dish on a menu, one after another."""
     return [
         ingredient.food
         for dish in menu.dishes
@@ -128,8 +130,8 @@ def _built_on(library: Library, menu: Carta) -> list[str]:
     ]
 
 
-def test_a_cupboard_with_no_fresh_food_still_makes_a_whole_carta(foods: Catalogue, library: Library) -> None:
-    menu = carta(foods, library, SUMMER, CUPBOARD)
+def test_a_cupboard_with_no_fresh_food_still_makes_a_whole_menu(foods: Catalogue, library: Library) -> None:
+    menu = the_menu(foods, library, SUMMER, CUPBOARD)
     assert len(menu.dishes) == 6
     assert [(dish.name, dish.missing) for dish in menu.dishes if dish.have < 1] == []
     assert sum(dish.guest_ready for dish in menu.dishes) >= 2
@@ -139,27 +141,27 @@ def test_a_cupboard_with_no_fresh_food_still_makes_a_whole_carta(foods: Catalogu
 def test_a_dish_that_only_needs_cooking_goes_before_one_that_needs_a_trip_to_the_shop(
     foods: Catalogue, library: Library
 ) -> None:
-    # The fried rice would be the only dish of its cuisine on this carta, and it lacks its peas and its soy sauce.
-    menu = carta(foods, library, SUMMER, CUPBOARD)
+    # The fried rice would be the only dish of its cuisine on this menu, and it lacks its peas and its soy sauce.
+    menu = the_menu(foods, library, SUMMER, CUPBOARD)
     assert "Arroz frito con huevo y guisantes" not in [dish.name for dish in menu.dishes]
     assert sum(library[dish.id].family == "spanish" for dish in menu.dishes) > 2  # more than the usual couple
 
 
-def test_a_short_carta_is_not_built_twice_on_the_same_food(
+def test_a_short_menu_is_not_built_twice_on_the_same_food(
     foods: Catalogue, library: Library, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("goodfood.carta.MOST", 3)
-    menu = carta(foods, library, SUMMER, CUPBOARD)
+    monkeypatch.setattr("goodfood.menu.MOST", 3)
+    menu = the_menu(foods, library, SUMMER, CUPBOARD)
     assert len(menu.dishes) == 3
     built_on = _built_on(library, menu)
     assert len(built_on) == len(set(built_on)), built_on  # with one tin of chickpeas, one dish that needs it
 
 
-def test_a_dish_that_is_mostly_missing_only_fills_a_short_carta(foods: Catalogue, library: Library) -> None:
-    short = carta(foods, library, SUMMER, {"basmati-rice": 1000})
+def test_a_dish_that_is_mostly_missing_only_fills_a_short_menu(foods: Catalogue, library: Library) -> None:
+    short = the_menu(foods, library, SUMMER, {"basmati-rice": 1000})
     assert 0 < len(short.dishes) <= 3 and all(dish.have < 0.5 for dish in short.dishes)
 
-    full = carta(foods, library, SUMMER, DAL | HAKE | ROAST | {"chickpeas": 800})
+    full = the_menu(foods, library, SUMMER, DAL | HAKE | ROAST | {"chickpeas": 800})
     assert all(dish.have >= 0.5 and len(dish.missing) <= 2 for dish in full.dishes)
 
 
@@ -167,47 +169,47 @@ def test_a_dish_is_not_on_offer_without_one_of_its_main_ingredients(foods: Catal
     """Cauliflower with chickpeas and tahini, with the chickpeas, the tahini and the lemon but no cauliflower."""
     stock = DAL | {"chickpeas": 800, "tahini": 300, "lemon": 2, "spinach": 600, "crushed-tomato": 800, "artichoke": 6}
     stock |= {"egg": 12}
-    offered = [dish.id for dish in carta(foods, library, SUMMER, stock).dishes]
+    offered = [dish.id for dish in the_menu(foods, library, SUMMER, stock).dishes]
     assert len(offered) >= 3 and "crisp-cauliflower-with-tahini" not in offered
 
-    with_it = [dish.id for dish in carta(foods, library, SUMMER, stock | {"cauliflower": 1}).dishes]
+    with_it = [dish.id for dish in the_menu(foods, library, SUMMER, stock | {"cauliflower": 1}).dishes]
     assert "crisp-cauliflower-with-tahini" in with_it
 
 
 def test_what_is_in_season_is_a_reason(foods: Catalogue, library: Library) -> None:
-    dal = carta(foods, library, WINTER, DAL).dishes[0]
+    dal = the_menu(foods, library, WINTER, DAL).dishes[0]
     assert (dal.reason, dal.reason_kind) == ("Es temporada de espinacas", "good")
 
 
 def test_when_the_guest_eats_every_dish_is_vegetarian_and_is_weighed_for_two(
     foods: Catalogue, library: Library
 ) -> None:
-    alone = carta(foods, library, SUMMER, HAKE | {"white-beans": 400})
+    alone = the_menu(foods, library, SUMMER, HAKE | {"white-beans": 400})
     assert alone.dishes[0].name == "Merluza en salsa verde"
 
-    together = carta(foods, library, SUMMER, HAKE | {"white-beans": 400}, guest_eats=True)
+    together = the_menu(foods, library, SUMMER, HAKE | {"white-beans": 400}, guest_eats=True)
     assert together.guest_eats and all(dish.vegetarian for dish in together.dishes)
     beans = next(dish for dish in together.dishes if dish.id == "hake-in-green-sauce")
     assert (beans.name, beans.have) == ("Alubias blancas en salsa verde", 1.0)
 
-    one_jar_short = carta(foods, library, SUMMER, HAKE | {"white-beans": 200}, guest_eats=True)
+    one_jar_short = the_menu(foods, library, SUMMER, HAKE | {"white-beans": 200}, guest_eats=True)
     assert next(dish for dish in one_jar_short.dishes if dish.id == "hake-in-green-sauce").have < 1
 
 
-def test_the_carta_weighs_a_dish_for_what_the_household_cooks_and_one_more_with_the_guest(
+def test_the_menu_weighs_a_dish_for_what_the_household_cooks_and_one_more_with_the_guest(
     foods: Catalogue, library: Library
 ) -> None:
     stock = {**DAL, "red-lentils": 100}  # lentils for one portion of dal and a little more: not for two
-    alone = next(dish for dish in carta(foods, library, SUMMER, stock).dishes if dish.id == "red-lentil-dal")
-    assert alone.have == 1 and carta(foods, library, SUMMER, stock).portions == 1
+    alone = next(dish for dish in the_menu(foods, library, SUMMER, stock).dishes if dish.id == "red-lentil-dal")
+    assert alone.have == 1 and the_menu(foods, library, SUMMER, stock).portions == 1
 
-    for_two = carta(foods, library, SUMMER, stock, portions=2)
+    for_two = the_menu(foods, library, SUMMER, stock, portions=2)
     assert for_two.portions == 2
     assert next(dish for dish in for_two.dishes if dish.id == "red-lentil-dal").missing == ["lentejas rojas"]
 
-    with_the_guest = carta(foods, library, SUMMER, stock, guest_eats=True)
+    with_the_guest = the_menu(foods, library, SUMMER, stock, guest_eats=True)
     assert with_the_guest.portions == 2  # the cook's one, and one more
-    assert carta(foods, library, SUMMER, stock, portions=2, guest_eats=True).portions == 3
+    assert the_menu(foods, library, SUMMER, stock, portions=2, guest_eats=True).portions == 3
 
 
 def test_a_dish_already_cooked_says_how_it_adapts_to_the_guest_and_steps_back_for_a_few_days(
@@ -215,26 +217,26 @@ def test_a_dish_already_cooked_says_how_it_adapts_to_the_guest_and_steps_back_fo
 ) -> None:
     stock = {"chicken-breast": (300, 200, 5), "broccoli": 1, "coconut-milk": 800, "green-curry-paste": 100}
     stock |= {"basmati-rice": 1000, "tofu": 250} | DAL  # the chicken is in no hurry, to see the other reasons
-    known = carta(foods, library, SUMMER, stock, cooked={"green-curry-with-broccoli": SUMMER - timedelta(days=20)})
+    known = the_menu(foods, library, SUMMER, stock, cooked={"green-curry-with-broccoli": SUMMER - timedelta(days=20)})
     curry = next(dish for dish in known.dishes if dish.id == "green-curry-with-broccoli")
     assert curry.reason == "Con tofu firme si viene Ana"
 
-    fresh = carta(foods, library, SUMMER, stock)
-    again = carta(foods, library, SUMMER, stock, cooked={"green-curry-with-broccoli": SUMMER - timedelta(days=1)})
+    fresh = the_menu(foods, library, SUMMER, stock)
+    again = the_menu(foods, library, SUMMER, stock, cooked={"green-curry-with-broccoli": SUMMER - timedelta(days=1)})
     position = [dish.id for dish in again.dishes].index("green-curry-with-broccoli")
     assert position > [dish.id for dish in fresh.dishes].index("green-curry-with-broccoli")
 
 
-def test_the_carta_keeps_dishes_that_could_feed_a_vegetarian_guest(foods: Catalogue, library: Library) -> None:
-    """Five dishes of meat and fish that will not wait fill the carta, and none of them works without its meat."""
+def test_the_menu_keeps_dishes_that_could_feed_a_vegetarian_guest(foods: Catalogue, library: Library) -> None:
+    """Five dishes of meat and fish that will not wait fill the menu, and none of them works without its meat."""
     meat_and_fish = HAKE | ROAST | {"salmon": (300, 2, 0), "spinach": 150, "soy-sauce": 150, "basmati-rice": 1000}
     meat_and_fish |= {"chicken-breast": (600, 2, 0), "broccoli": 1, "coconut-milk": 800, "green-curry-paste": 100}
     meat_and_fish |= {"red-pepper": 2, "green-pepper": 4, "onion": 4, "wheat-tortilla": 8, "lime": 3}
-    without = carta(foods, library, SUMMER, meat_and_fish).dishes
+    without = the_menu(foods, library, SUMMER, meat_and_fish).dishes
     assert sum(dish.soon for dish in without) == 5 and not any(dish.guest_ready for dish in without)
 
     vegetarian = {"artichoke": 12, "egg": 12, "red-lentils": 500, "crushed-tomato": 800, "spinach": 600}
-    dishes = carta(foods, library, SUMMER, meat_and_fish | vegetarian).dishes
+    dishes = the_menu(foods, library, SUMMER, meat_and_fish | vegetarian).dishes
     assert sum(dish.soon for dish in dishes) == 5  # nothing that will spoil was hidden to make room
     assert sum(dish.guest_ready for dish in dishes) >= 2
 
@@ -242,22 +244,22 @@ def test_the_carta_keeps_dishes_that_could_feed_a_vegetarian_guest(foods: Catalo
 def test_a_dish_with_meat_is_ready_for_the_guest_when_its_vegetarian_version_is_at_home_for_two(
     foods: Catalogue, library: Library
 ) -> None:
-    alone = carta(foods, library, SUMMER, ROAST).dishes[0]
+    alone = the_menu(foods, library, SUMMER, ROAST).dishes[0]
     assert (alone.id, alone.vegetarian, alone.guest_ready) == ("roast-chicken-with-potatoes", False, False)
-    with_chickpeas = carta(foods, library, SUMMER, ROAST | {"chickpeas": 400}).dishes[0]
+    with_chickpeas = the_menu(foods, library, SUMMER, ROAST | {"chickpeas": 400}).dishes[0]
     assert (with_chickpeas.id, with_chickpeas.guest_ready) == ("roast-chicken-with-potatoes", True)
 
 
 def test_the_kitchen_decides_which_dishes_are_possible(foods: Catalogue, library: Library) -> None:
     stock = ROAST | DAL
-    assert "roast-chicken-with-potatoes" in [dish.id for dish in carta(foods, library, SUMMER, stock).dishes]
-    hob_only = [dish.id for dish in carta(foods, library, SUMMER, stock, kitchen=frozenset({"hob"})).dishes]
+    assert "roast-chicken-with-potatoes" in [dish.id for dish in the_menu(foods, library, SUMMER, stock).dishes]
+    hob_only = [dish.id for dish in the_menu(foods, library, SUMMER, stock, kitchen=frozenset({"hob"})).dishes]
     assert hob_only[0] == "red-lentil-dal" and "roast-chicken-with-potatoes" not in hob_only
 
 
 def test_the_season_line_names_what_has_the_shortest_season_first(foods: Catalogue, library: Library) -> None:
-    assert carta(foods, library, SUMMER, DAL).season == ["judías verdes", "pera", "acelgas"]
-    assert len(carta(foods, library, WINTER, DAL).season) == 4
+    assert the_menu(foods, library, SUMMER, DAL).season == ["judías verdes", "pera", "acelgas"]
+    assert len(the_menu(foods, library, WINTER, DAL).season) == 4
 
 
 def test_the_home_holds_as_many_days_as_meals_can_be_cooked_from_it(foods: Catalogue, library: Library) -> None:
@@ -300,12 +302,12 @@ def kitchen(make_client: MakeClient, clock: Clock) -> TestClient:
     return make_client(clock=clock, timezone="Europe/Madrid", sample_guest="Ana")
 
 
-def test_the_carta_follows_the_pantry_and_the_days(kitchen: TestClient, clock: Clock) -> None:
-    assert kitchen.get("/api/v1/carta").json()["pantry_known"] is False
+def test_the_menu_follows_the_pantry_and_the_days(kitchen: TestClient, clock: Clock) -> None:
+    assert kitchen.get("/api/v1/menu").json()["pantry_known"] is False
 
     for food in ("chicken-thigh", "potato", "lemon"):
         kitchen.post(f"/api/v1/pantry/{food}/bought", json={})
-    today = kitchen.get("/api/v1/carta").json()
+    today = kitchen.get("/api/v1/menu").json()
     assert (today["day"], today["pantry_known"]) == ("2026-12-01", True)
     roast = today["dishes"][0]
     assert (roast["id"], roast["soon"], roast["reason"]) == (
@@ -316,12 +318,12 @@ def test_the_carta_follows_the_pantry_and_the_days(kitchen: TestClient, clock: C
 
     clock.now += timedelta(days=1)
     assert (
-        kitchen.get("/api/v1/carta").json()["dishes"][0]["reason"] == "Los contramuslos de pollo aguantan hasta mañana"
+        kitchen.get("/api/v1/menu").json()["dishes"][0]["reason"] == "Los contramuslos de pollo aguantan hasta mañana"
     )
 
     clock.now += timedelta(days=2)
-    gone = kitchen.get("/api/v1/carta").json()["dishes"][0]
+    gone = kitchen.get("/api/v1/menu").json()["dishes"][0]
     assert (gone["soon"], gone["reason"]) == (False, "Faltan contramuslos de pollo")
 
-    with_guest = kitchen.get("/api/v1/carta", params={"guest": "true"}).json()
+    with_guest = kitchen.get("/api/v1/menu", params={"guest": "true"}).json()
     assert with_guest["guest_eats"] is True and all(dish["vegetarian"] for dish in with_guest["dishes"])

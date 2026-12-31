@@ -1,29 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchCarta, signOut, type Account, type Carta as CartaData, type Dish } from "./api";
-import { Egg } from "./Egg";
-import { forget, listOrCopy } from "./outbox";
-import { dayLine, es, listed } from "./strings";
+import { Egg } from "../../design-system/components/Egg";
+import { Top } from "../../design-system/components/Top";
+import { fetchMenu, signOut, type Account, type Dish, type Menu } from "../../lib/api";
+import { forget, listOrCopy } from "../../lib/outbox";
+import { es, listed } from "../../lib/strings";
 
-const t = es.carta;
-
-export function Top({ day }: { day?: string }) {
-  return (
-    <header className="top">
-      <img className="logo" src="/brand/goodfood.svg" alt="goodfood" width="349" height="141" />
-      {day && <time dateTime={day}>{dayLine(day)}</time>}
-    </header>
-  );
-}
+const t = es.menu;
 
 /** A row of the menu. Its name is the link to the dish, and the whole row is its target. */
 function DishRow({ dish, guests }: { dish: Dish; guests: string[] }) {
-  // With guests at the table the dish opens for all of them, as the carta weighed it: the server knows how.
+  // With guests at the table the dish opens for all of them, as the menu weighed it: the server knows how.
   return (
     <li className="dish">
       <Egg have={dish.have} size={34} />
-      <Link className="dish-name" to={guests.length ? `/plato/${dish.id}?con=${guests.join(",")}` : `/plato/${dish.id}`}>
+      <Link className="dish-name" to={guests.length ? `/dishes/${dish.id}?with=${guests.join(",")}` : `/dishes/${dish.id}`}>
         {dish.name}
       </Link>
       <span className="dish-time">{t.minutes(dish.hands_on_min)}</span>
@@ -67,7 +59,7 @@ function Session() {
 
   return (
     <p className="note quiet">
-      <Link className="quiet-link" to="/ajustes">
+      <Link className="quiet-link" to="/settings">
         {es.settings.link}
       </Link>
       . {es.account.signedInAs(account.name)}{" "}
@@ -78,32 +70,33 @@ function Session() {
   );
 }
 
-/** When the home is running out, the carta says so and leads to the list, which is already made. */
+/** When the home is running out, the menu says so and leads to the list, which is already made. */
 function Trip() {
   const { data } = useQuery({ queryKey: ["shopping"], queryFn: listOrCopy });
   if (!data?.list.worth) return null;
   return (
     <p className="range-note">
       {data.list.call}{" "}
-      <Link className="text-link" to="/compra">
+      <Link className="text-link" to="/shopping">
         {t.seeList}
       </Link>
     </p>
   );
 }
 
-export function Carta() {
+/** The home screen: the menu of dishes for the coming days, and how many days the home holds. */
+export function MenuPage() {
   // The guests who eat today, by their id.
   const [eating, setEating] = useState<string[]>([]);
-  const [shown, setShown] = useState<CartaData>();
+  const [shown, setShown] = useState<Menu>();
   const [failed, setFailed] = useState(false);
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
-    queryKey: ["carta", eating],
-    queryFn: () => fetchCarta(eating),
+    queryKey: ["menu", eating],
+    queryFn: () => fetchMenu(eating),
     placeholderData: keepPreviousData,
   });
 
-  // The last carta that really arrived stays on screen whatever happens next.
+  // The last menu that really arrived stays on screen whatever happens next.
   useEffect(() => {
     if (data && !isPlaceholderData) setShown(data);
   }, [data, isPlaceholderData]);
@@ -116,18 +109,18 @@ export function Carta() {
     }
   }, [isError, shown]);
 
-  const carta = data ?? shown;
+  const menu = data ?? shown;
 
-  if (!carta) {
+  if (!menu) {
     return (
-      <main className="carta" aria-busy={isPending}>
-        <h1 className="visually-hidden">{es.tabs.carta}</h1>
+      <main className="menu" aria-busy={isPending}>
+        <h1 className="visually-hidden">{es.tabs.menu}</h1>
         <Top />
         {isError ? (
           <div className="state">
             <p role="alert">{t.error}</p>
             <button type="button" className="button" onClick={() => void refetch()}>
-              {t.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -147,14 +140,14 @@ export function Carta() {
     );
   }
 
-  if (!carta.pantry_known) {
+  if (!menu.pantry_known) {
     return (
-      <main className="carta">
-        <h1 className="visually-hidden">{es.tabs.carta}</h1>
-        <Top day={carta.day} />
+      <main className="menu">
+        <h1 className="visually-hidden">{es.tabs.menu}</h1>
+        <Top day={menu.day} />
         <div className="state">
           <p>{t.unknown}</p>
-          <Link className="button" to="/despensa/repaso">
+          <Link className="button" to="/pantry/review">
             {t.tell}
           </Link>
         </div>
@@ -163,28 +156,28 @@ export function Carta() {
     );
   }
 
-  const atTable = carta.diners.filter((seat) => seat.eats).map((seat) => seat.id);
+  const atTable = menu.diners.filter((seat) => seat.eats).map((seat) => seat.id);
 
   return (
-    <main className="carta">
-      <h1 className="visually-hidden">{es.tabs.carta}</h1>
-      <Top day={carta.day} />
+    <main className="menu">
+      <h1 className="visually-hidden">{es.tabs.menu}</h1>
+      <Top day={menu.day} />
 
       <div className="range">
-        <p className="range-figure">{carta.days}</p>
+        <p className="range-figure">{menu.days}</p>
         <div>
-          <p className="range-title">{t.daysOfCarta}</p>
+          <p className="range-title">{t.daysOfMenu}</p>
           <div className="eggs">
-            {Array.from({ length: carta.days }, (_, day) => (
+            {Array.from({ length: menu.days }, (_, day) => (
               <Egg key={day} have={1} size={26} />
             ))}
           </div>
-          <p className="range-note">{t.split(carta.fresh_days, carta.pantry_days)}</p>
+          <p className="range-note">{t.split(menu.fresh_days, menu.pantry_days)}</p>
           <Trip />
         </div>
       </div>
 
-      {carta.diners.map((seat) => (
+      {menu.diners.map((seat) => (
         <label key={seat.id} className="guest">
           {t.guestEats(seat.name)}
           <input
@@ -206,14 +199,14 @@ export function Carta() {
         </p>
       )}
 
-      {carta.dishes.length === 0 ? (
+      {menu.dishes.length === 0 ? (
         <p className="note">{t.empty}</p>
       ) : (
         <>
-          <Dishes title={t.soon} dishes={carta.dishes.filter((dish) => dish.soon)} guests={atTable} />
-          <Dishes title={t.later} dishes={carta.dishes.filter((dish) => !dish.soon)} guests={atTable} />
+          <Dishes title={t.soon} dishes={menu.dishes.filter((dish) => dish.soon)} guests={atTable} />
+          <Dishes title={t.later} dishes={menu.dishes.filter((dish) => !dish.soon)} guests={atTable} />
           <p className="note">{t.handsOn}</p>
-          <p className="note">{t.season(listed(carta.season))}</p>
+          <p className="note">{t.season(listed(menu.season))}</p>
         </>
       )}
       <Session />

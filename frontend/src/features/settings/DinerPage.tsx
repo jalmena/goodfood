@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { addDiner, changeDiner, fetchDiners, fetchFoods, removeDiner, type Diet, type Diner, type Goal, type Profile } from "./api";
-import { capital, es } from "./strings";
+import { addDiner, changeDiner, fetchDiners, fetchFoods, removeDiner, type Diet, type Diner, type Goal, type Profile } from "../../lib/api";
+import { capital, es } from "../../lib/strings";
 
 const c = es.diners;
 const DIETS: Diet[] = ["omnivore", "pescatarian", "vegetarian", "vegan"];
@@ -49,9 +49,9 @@ function Choice<Value extends string | number>({
 }
 
 /** Who somebody is at the table: how they eat, how much, what for and what they must not be served. */
-export function Comensal() {
+export function DinerPage() {
   const { id = "" } = useParams();
-  const fresh = id === "nuevo";
+  const fresh = id === "new";
   const navigate = useNavigate();
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["diners"], queryFn: fetchDiners });
@@ -75,7 +75,7 @@ export function Comensal() {
   if (!profile) {
     return (
       <main className="page" aria-busy={isPending}>
-        <Link className="back" to="/ajustes">
+        <Link className="back" to="/settings">
           {c.back}
         </Link>
         {isError || (data && !known && !fresh) ? (
@@ -83,7 +83,7 @@ export function Comensal() {
             <p role="alert">{isError ? c.error : c.gone}</p>
             {isError && (
               <button type="button" className="button" onClick={() => void refetch()}>
-                {es.carta.retry}
+                {es.common.retry}
               </button>
             )}
           </div>
@@ -101,9 +101,9 @@ export function Comensal() {
   const nameOf = (foodId: string) => capital(foods.data?.find((food) => food.id === foodId)?.name ?? foodId);
   const owner = (known as Diner | undefined)?.kind === "owner";
 
-  /** What changes when a diner does: who can be switched on at the carta, and every dish weighed for them. */
+  /** What changes when a diner does: who can be switched on at the menu, and every dish weighed for them. */
   const refresh = () =>
-    Promise.all(["diners", "carta", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    Promise.all(["diners", "menu", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -113,7 +113,7 @@ export function Comensal() {
       const said = { ...profile, name: (profile?.name ?? "").trim() } as Profile;
       await (fresh ? addDiner(said) : changeDiner(id, said));
       await refresh();
-      void navigate("/ajustes");
+      void navigate("/settings");
     } catch {
       setFailed(true);
       setBusy(false);
@@ -126,7 +126,7 @@ export function Comensal() {
     try {
       await removeDiner(id);
       await refresh();
-      void navigate("/ajustes");
+      void navigate("/settings");
     } catch {
       setFailed(true);
       setBusy(false);
@@ -135,7 +135,7 @@ export function Comensal() {
 
   return (
     <main className="page">
-      <Link className="back" to="/ajustes">
+      <Link className="back" to="/settings">
         {c.back}
       </Link>
       <h1>{fresh ? c.newGuest : (known?.name ?? profile.name)}</h1>

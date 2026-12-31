@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchDish, takeBack, tellCooked, type Line } from "./api";
-import { Egg } from "./Egg";
-import { Said, type Saying } from "./Said";
-import { es, listed } from "./strings";
+import { fetchDish, takeBack, tellCooked, type Line } from "../../lib/api";
+import { Egg } from "../../design-system/components/Egg";
+import { Said, type Saying } from "../../design-system/components/Said";
+import { es, listed } from "../../lib/strings";
 
 const d = es.dish;
 const MOST_PORTIONS = 8;
@@ -33,12 +33,12 @@ function Ingredient({ line }: { line: Line }) {
 }
 
 /** One dish, as the cook reads it at the hob. */
-export function Plato() {
+export function DishPage() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
-  const vegetarian = params.get("vegetariano") === "1";
-  // The guests who eat it with the owner, by id. The carta names them when it leads here.
-  const guests = (params.get("con") ?? "").split(",").filter(Boolean);
+  const vegetarian = params.get("vegetarian") === "1";
+  // The guests who eat it with the owner, by id. The menu names them when it leads here.
+  const guests = (params.get("with") ?? "").split(",").filter(Boolean);
   const client = useQueryClient();
   // Until somebody asks for more or fewer, the server opens it with a meal for each of those who eat.
   const [portions, setPortions] = useState<number>();
@@ -50,7 +50,7 @@ export function Plato() {
     placeholderData: keepPreviousData,
   });
 
-  const refresh = () => Promise.all(["pantry", "carta", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+  const refresh = () => Promise.all(["pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 
   async function cooked(served: number) {
     setFailed(false);
@@ -84,7 +84,7 @@ export function Plato() {
           <div className="state">
             <p role="alert">{d.error}</p>
             <button type="button" className="button" onClick={() => void refetch()}>
-              {es.carta.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -116,7 +116,7 @@ export function Plato() {
       {page.other && guests.length === 0 && (
         <p className="lead">
           {page.vegetarian ? d.asWritten(page.other) : d.asVegetarian(page.other)}{" "}
-          <Link className="text-link" to={vegetarian ? `/plato/${id}` : `/plato/${id}?vegetariano=1`}>
+          <Link className="text-link" to={vegetarian ? `/dishes/${id}` : `/dishes/${id}?vegetarian=1`}>
             {d.seeOther}
           </Link>
         </p>

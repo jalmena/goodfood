@@ -189,7 +189,7 @@ def test_in_the_catalogue_that_ships_only_fruit_and_vegetables_have_a_season() -
     catalogue = load_catalogue()
     assert [food.id for food in catalogue if food.season and food.group not in ("fruit", "vegetable")] == []
     assert catalogue["artichoke"].in_season(1) and not catalogue["artichoke"].in_season(8)
-    assert catalogue["tomato"].season == ()  # on the market all year, so it gives the carta no signal
+    assert catalogue["tomato"].season == ()  # on the market all year, so it gives the menu no signal
 
 
 # A food can be kept in more than one place, and a household says where it keeps its own.

@@ -1,4 +1,4 @@
-import { es } from "./strings";
+import { es } from "../../lib/strings";
 
 /** What goodfood just wrote down, and the group of events to take back if it was a slip. */
 export interface Saying {

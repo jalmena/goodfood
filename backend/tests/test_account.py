@@ -12,7 +12,7 @@ from goodfood import account
 from goodfood.db.models import Account, AuthSession
 
 MADRID = ZoneInfo("Europe/Madrid")
-PROTECTED = ("/api/v1/carta", "/api/v1/pantry", "/api/v1/foods", "/api/v1/dishes/red-lentil-dal")
+PROTECTED = ("/api/v1/menu", "/api/v1/pantry", "/api/v1/foods", "/api/v1/dishes/red-lentil-dal")
 
 
 class Clock:
@@ -58,7 +58,7 @@ def test_nobody_can_claim_it_a_second_time(unclaimed: TestClient, make_client: M
         late.post("/api/v1/account/claim", json={"name": "Otro", "password": "otra contraseña larga"}).status_code
         == 409
     )
-    assert late.get("/api/v1/carta").status_code == 401
+    assert late.get("/api/v1/menu").status_code == 401
 
 
 def test_the_database_itself_refuses_a_second_account(db: Session, clock: Clock) -> None:
@@ -82,14 +82,14 @@ def test_signing_in_takes_the_password_and_signing_out_ends_it(unclaimed: TestCl
     unclaimed.post("/api/v1/account/claim", json=OWNER)
     phone = make_client(signed_in=False)
     assert phone.post("/api/v1/account/session", json={"password": "no es esta"}).status_code == 401
-    assert phone.get("/api/v1/carta").status_code == 401
+    assert phone.get("/api/v1/menu").status_code == 401
 
     assert phone.post("/api/v1/account/session", json={"password": OWNER["password"]}).json()["signed_in"] is True
-    assert phone.get("/api/v1/carta").status_code == 200
+    assert phone.get("/api/v1/menu").status_code == 200
 
     assert phone.delete("/api/v1/account/session").status_code == 204
-    assert phone.get("/api/v1/carta").status_code == 401
-    assert unclaimed.get("/api/v1/carta").status_code == 200  # the other browser is still signed in
+    assert phone.get("/api/v1/menu").status_code == 401
+    assert unclaimed.get("/api/v1/menu").status_code == 200  # the other browser is still signed in
 
 
 def test_neither_the_password_nor_the_session_token_is_stored(unclaimed: TestClient, db: Session) -> None:
@@ -117,16 +117,16 @@ def test_a_session_left_unused_for_months_ends_and_so_does_any_after_a_year(
 ) -> None:
     unclaimed.post("/api/v1/account/claim", json=OWNER)
     clock.now += timedelta(days=80)
-    assert unclaimed.get("/api/v1/carta").status_code == 200  # used now and then, it stays alive
+    assert unclaimed.get("/api/v1/menu").status_code == 200  # used now and then, it stays alive
     clock.now += timedelta(days=80)
-    assert unclaimed.get("/api/v1/carta").status_code == 200
+    assert unclaimed.get("/api/v1/menu").status_code == 200
     clock.now += timedelta(days=91)
-    assert unclaimed.get("/api/v1/carta").status_code == 401  # three months without a visit
+    assert unclaimed.get("/api/v1/menu").status_code == 401  # three months without a visit
 
     unclaimed.post("/api/v1/account/session", json={"password": OWNER["password"]})
     for _ in range(5):
         clock.now += timedelta(days=80)
-        still = unclaimed.get("/api/v1/carta").status_code
+        still = unclaimed.get("/api/v1/menu").status_code
     assert still == 401  # used all along, and a year has gone by
 
 

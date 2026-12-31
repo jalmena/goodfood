@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchFoods, list, takeBack, tellSeen, type Food, type Planned, type Shop, type ShopLine, type Unsent } from "./api";
-import { Egg, YOLK } from "./Egg";
-import { flush, listOrCopy, newId, say, waiting, watch, withUnsent } from "./outbox";
-import { Said, type Saying } from "./Said";
-import { capital, es, fold, listed } from "./strings";
+import { fetchFoods, list, takeBack, tellSeen, type Food, type Planned, type Shop, type ShopLine, type Unsent } from "../../lib/api";
+import { Egg, YOLK } from "../../design-system/components/Egg";
+import { flush, listOrCopy, newId, say, waiting, watch, withUnsent } from "../../lib/outbox";
+import { Said, type Saying } from "../../design-system/components/Said";
+import { capital, es, fold, listed } from "../../lib/strings";
 
 const c = es.shopping;
 const SHOPS: Shop[] = ["greengrocer", "supermarket", "other"];
@@ -58,7 +58,7 @@ function DishRow({ dish, editing, onRefuse }: { dish: Planned; editing: boolean;
   return (
     <li className="shelf">
       <div className="shelf-row">
-        <Link className="shelf-name is-undated" to={`/plato/${dish.id}`}>
+        <Link className="shelf-name is-undated" to={`/dishes/${dish.id}`}>
           {dish.name}
         </Link>
         <span className="shelf-note">{dish.says}.</span>
@@ -74,7 +74,7 @@ function DishRow({ dish, editing, onRefuse }: { dish: Planned; editing: boolean;
   );
 }
 
-export function Compra() {
+export function ShoppingPage() {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["shopping"], queryFn: listOrCopy });
   const unsent = useSyncExternalStore(watch, waiting);
@@ -93,7 +93,7 @@ export function Compra() {
 
   /** What changes when the list does: the list, and the pantry and everything built on it. */
   const refresh = () =>
-    Promise.all(["shopping", "pantry", "carta", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    Promise.all(["shopping", "pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 
   // When the phone finds its way back home, what was waiting goes out and the list is read again.
   useEffect(() => {
@@ -185,7 +185,7 @@ export function Compra() {
           <div className="state">
             <p role="alert">{c.error}</p>
             <button type="button" className="button" onClick={() => void refetch()}>
-              {es.carta.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -240,7 +240,7 @@ export function Compra() {
       <p className="lead">{shopping.pantry_known ? shopping.says : c.unknown}</p>
       {!shopping.pantry_known && (
         <p className="actions">
-          <Link className="button" to="/despensa/repaso">
+          <Link className="button" to="/pantry/review">
             {c.review}
           </Link>
         </p>

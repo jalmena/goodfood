@@ -13,10 +13,10 @@ import {
   type Item,
   type Level,
   type Place,
-} from "./api";
-import { Egg, YOLK } from "./Egg";
-import { Said, type Saying } from "./Said";
-import { capital, es } from "./strings";
+} from "../../lib/api";
+import { Egg, YOLK } from "../../design-system/components/Egg";
+import { Said, type Saying } from "../../design-system/components/Said";
+import { capital, es } from "../../lib/strings";
 
 const p = es.pantry;
 const PLACES: Place[] = ["fridge", "freezer", "pantry"];
@@ -114,7 +114,7 @@ function Shelf({
   );
 }
 
-export function Despensa() {
+export function PantryPage() {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["pantry"], queryFn: fetchPantry });
   const [open, setOpen] = useState<string>();
@@ -128,8 +128,8 @@ export function Despensa() {
     enabled: wanted.length >= 2,
   });
 
-  /** What changes when the pantry does: the pantry, the carta built on it and any dish that shows what is at home. */
-  const refresh = () => Promise.all(["pantry", "carta", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+  /** What changes when the pantry does: the pantry, the menu built on it and any dish that shows what is at home. */
+  const refresh = () => Promise.all(["pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 
   async function tell(action: () => Promise<Change>, said: string) {
     setFailed(false);
@@ -163,7 +163,7 @@ export function Despensa() {
           <div className="state">
             <p role="alert">{p.error}</p>
             <button type="button" className="button" onClick={() => void refetch()}>
-              {es.carta.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -201,7 +201,7 @@ export function Despensa() {
       <p className="lead">{counted.length ? p.lead : p.empty}</p>
       {counted.length === 0 && (
         <p className="actions">
-          <Link className="button" to="/despensa/repaso">
+          <Link className="button" to="/pantry/review">
             {p.review}
           </Link>
         </p>
@@ -252,10 +252,10 @@ export function Despensa() {
           </section>
           {counted.length > 0 && (
             <p className="actions">
-              <Link className="button is-quiet" to="/despensa/repaso">
+              <Link className="button is-quiet" to="/pantry/review">
                 {p.reviewAgain}
               </Link>
-              <Link className="button is-quiet" to="/ajustes">
+              <Link className="button is-quiet" to="/settings">
                 {es.settings.fromPantry}
               </Link>
             </p>

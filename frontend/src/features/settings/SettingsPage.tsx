@@ -11,9 +11,9 @@ import {
   type Food,
   type Kitchen,
   type Place,
-} from "./api";
-import { Said, type Saying } from "./Said";
-import { capital, es, fold } from "./strings";
+} from "../../lib/api";
+import { Said, type Saying } from "../../design-system/components/Said";
+import { capital, es, fold } from "../../lib/strings";
 
 const s = es.settings;
 const p = es.pantry;
@@ -98,7 +98,7 @@ function Person({ diner }: { diner: Diner }) {
   return (
     <li className="shelf">
       <div className="shelf-row">
-        <Link className="shelf-name is-undated" to={`/ajustes/comensal/${diner.id}`}>
+        <Link className="shelf-name is-undated" to={`/settings/diners/${diner.id}`}>
           {diner.name}
         </Link>
         <span className="shelf-note">{said}</span>
@@ -108,7 +108,7 @@ function Person({ diner }: { diner: Diner }) {
 }
 
 /** What is this household's own: who eats in it, how it cooks and shops, and where it keeps each food. */
-export function Ajustes() {
+export function SettingsPage() {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["foods"], queryFn: () => fetchFoods() });
   const kitchen = useQuery({ queryKey: ["kitchen"], queryFn: fetchKitchen });
@@ -123,8 +123,8 @@ export function Ajustes() {
     try {
       client.setQueryData(["kitchen"], await tellKitchen(said));
       setSaying({ text: heard });
-      // How the household cooks and shops changes what a dish opens at, what the carta weighs and what the list plans.
-      await Promise.all(["carta", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+      // How the household cooks and shops changes what a dish opens at, what the menu weighs and what the list plans.
+      await Promise.all(["menu", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
     } catch {
       setFailed(true);
     }
@@ -136,8 +136,8 @@ export function Ajustes() {
       await keepFood(food.id, place);
       setSaying({ text: s.moved(capital(food.name), p.to[place]) });
       setOpen(undefined);
-      // Where a food is kept changes its zone in the walk, its shelf life in the pantry and so the carta.
-      await Promise.all(["foods", "pantry", "carta", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+      // Where a food is kept changes its zone in the walk, its shelf life in the pantry and so the menu.
+      await Promise.all(["foods", "pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
     } catch {
       setFailed(true);
     }
@@ -154,7 +154,7 @@ export function Ajustes() {
           <div className="state">
             <p role="alert">{s.error}</p>
             <button type="button" className="button" onClick={() => void refetch()}>
-              {es.carta.retry}
+              {es.common.retry}
             </button>
           </div>
         ) : (
@@ -185,7 +185,7 @@ export function Ajustes() {
             ))}
           </ul>
           <p className="actions">
-            <Link className="button is-quiet" to="/ajustes/comensal/nuevo">
+            <Link className="button is-quiet" to="/settings/diners/new">
               {es.diners.add}
             </Link>
           </p>

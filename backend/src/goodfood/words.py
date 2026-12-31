@@ -118,7 +118,7 @@ def for_the_guest(guest: str) -> str:
     return f"Por si viene {guest}"
 
 
-def days_of_carta(days: int) -> str:
+def days_of_menu(days: int) -> str:
     """How long the home holds out: "carta para 3 días"."""
     return f"carta para {days} {'día' if days == 1 else 'días'}"
 
@@ -132,11 +132,11 @@ def time_to_shop(days: int) -> str:
 
 def nothing_fresh(days: int) -> str:
     """The cupboards hold out and the fridge does not: the greengrocer is the trip worth making."""
-    return f"Tienes {days_of_carta(days)}, pero nada fresco. Una vuelta por la frutería lo arregla."
+    return f"Tienes {days_of_menu(days)}, pero nada fresco. Una vuelta por la frutería lo arregla."
 
 
 def no_hurry(days: int) -> str:
-    return f"Tienes {days_of_carta(days)}. No hace falta ir todavía; cuando vayas, esto es lo que traería."
+    return f"Tienes {days_of_menu(days)}. No hace falta ir todavía; cuando vayas, esto es lo que traería."
 
 
 def left_to_get(count: int) -> str:
@@ -161,7 +161,7 @@ def lacks(foods: list[Food]) -> str:
     return f"{'Faltan' if several else 'Falta'} {_and([food.name for food in foods])}"
 
 
-#: The same, in the two words the carta has room for.
+#: The same, in the two words the menu has room for.
 TIME_TO_SHOP = "Toca compra."
 TIME_FOR_THE_GREENGROCER = "Toca frutería."
 

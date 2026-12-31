@@ -1,9 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { claimAccount, fetchAccount, Refused, signIn, type Account } from "./api";
-import { keepAccount, lastAccount } from "./outbox";
-import { Top } from "./Carta";
-import { es } from "./strings";
+import { claimAccount, fetchAccount, Refused, signIn, type Account } from "../../lib/api";
+import { keepAccount, lastAccount } from "../../lib/outbox";
+import { Top } from "../../design-system/components/Top";
+import { es } from "../../lib/strings";
 
 const a = es.account;
 
@@ -169,7 +169,7 @@ export function Gate({ children }: { children: ReactNode }) {
             <div className="state">
               <p role="alert">{a.failed}</p>
               <button type="button" className="button" onClick={() => void refetch()}>
-                {es.carta.retry}
+                {es.common.retry}
               </button>
             </div>
           ) : (
