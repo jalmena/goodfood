@@ -9,7 +9,7 @@ name: goodfood
 
 services:
   goodfood:
-    image: ghcr.io/jalmena/goodfood:0.11.1
+    image: ghcr.io/jalmena/goodfood:0.12.0
     container_name: goodfood
     restart: unless-stopped
     ports:
@@ -36,6 +36,11 @@ services:
       # GOODFOOD_BACKUP_PASSPHRASE: "a long passphrase of your own"
       # The local hour after which the night's backup is written.
       # GOODFOOD_BACKUP_HOUR: "3"
+      # At most one notice a day, sent as a POST to an address of yours, such as a webhook of Home Assistant
+      # (the README has the automation). Left out, goodfood sends none.
+      # GOODFOOD_NOTIFY_URL: "http://homeassistant.local:8123/api/webhook/goodfood-something-long-of-your-own"
+      # Where you open goodfood, so that a tap on a notice leads to the screen it speaks of.
+      # GOODFOOD_PUBLIC_URL: "https://goodfood.example.home"
       # A guest who comes often and eats no meat or fish, to start with one. It is read once, the first time
       # the application is opened; after that, diners are added and changed in its settings.
       # GOODFOOD_SAMPLE_GUEST: "Ana"
@@ -83,7 +88,7 @@ x-casaos:
   category: Home
   # Served by GitHub, not by goodfood, so the card keeps its picture when the app is down.
   icon: https://raw.githubusercontent.com/jalmena/goodfood/main/brand/logo/favicon.svg
-  version: "0.11.1"
+  version: "0.12.0"
   title:
     en_us: goodfood
   tagline:

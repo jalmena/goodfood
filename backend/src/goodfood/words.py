@@ -97,6 +97,23 @@ def sized(owner: float, guests: list[tuple[str, float]]) -> str | None:
     return f"Cuento {_and(parts)}" if parts else None
 
 
+# Notices: what goodfood says to the owner's phone, at most once a day.
+
+NOTICE_TITLE = "goodfood"
+NOTICE_TEST = "Así te llegarán mis avisos. Como mucho, uno al día."
+NOTICE_BACKUPS = "No consigo hacer la copia de seguridad. Mira el registro del servidor."
+
+
+def notice_trip(says: str) -> str:
+    """The home is running out, as the shopping list says it, and the list is waiting."""
+    return f"{says} La lista ya está hecha."
+
+
+def notice_soon(keeps: str, dish: str, minutes: int) -> str:
+    """Something will not keep, and a dish uses it: "Las espinacas aguantan hasta mañana. En la carta: …"."""
+    return f"{keeps}. En la carta: {dish}, {minutes} min."
+
+
 NEW = "Nueva para ti"
 KNOWN = "Ya la conoces"
 LIKED = "Te gustó la última vez"

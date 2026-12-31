@@ -108,6 +108,10 @@ Keeping it honest:
 
 Few and useful: at most one a day, and only when it helps ("take the salmon out of the freezer for tomorrow", "a trip on Thursday would be worth it").
 
+- They reach the phone through the home's own Home Assistant, which the owner chose over a notification of the browser and over a service of its own: goodfood hands each notice to it and talks to nothing outside the home. The last stretch, from Home Assistant to the phone, is its app's: the push service of the phone's maker, unless the app is set to keep a connection of its own.
+- Three things are worth one today: the home is running out of menu and the list is made; something will not keep past tomorrow and a dish on the menu uses it; the backups are not being made. What was said is not said again for three days.
+- Taking something out of the freezer for tomorrow is not said yet: no dish belongs to a day, so goodfood does not know what tomorrow's is.
+
 ## Where it runs
 
 - On the owner's home server, as one container with one data directory, reached from the phone over the home network or its VPN. Android first, installed as an app.
@@ -136,5 +140,4 @@ Ideas the owner wants kept in view and not built yet.
 
 - Whether training is declared by hand or read from a device.
 - How the one-minute review and the dictation look and feel.
-- The channel for notifications.
 - What works without connection at the shop.
