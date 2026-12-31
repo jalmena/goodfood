@@ -60,6 +60,8 @@ export function DinerPage() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Whether the guest's leaving is being asked about: one tap opens the question, a second one answers it.
+  const [leaving, setLeaving] = useState(false);
   const wanted = text.trim();
   const found = useQuery({ queryKey: ["foods", wanted], queryFn: () => fetchFoods(wanted), enabled: wanted.length >= 2 });
   // The names of the foods somebody dislikes, which the profile keeps only by their id.
@@ -88,15 +90,24 @@ export function DinerPage() {
             )}
           </div>
         ) : (
-          <p className="visually-hidden" role="status">
-            {c.loading}
-          </p>
+          <>
+            <p className="visually-hidden" role="status">
+              {c.loading}
+            </p>
+            <div className="bones" aria-hidden="true">
+              <div className="bone" />
+              <div className="bone" />
+              <div className="bone" />
+            </div>
+          </>
         )}
       </main>
     );
   }
 
   const set = (change: Partial<Profile>) => setProfile({ ...profile, ...change });
+  // Whether the form holds something the server does not: what a tap on the way back would lose.
+  const dirty = JSON.stringify(profile) !== JSON.stringify(fresh ? NEW : known);
   const toggle = (list: string[], one: string) => (list.includes(one) ? list.filter((other) => other !== one) : [...list, one]);
   const nameOf = (foodId: string) => capital(foods.data?.find((food) => food.id === foodId)?.name ?? foodId);
   const owner = (known as Diner | undefined)?.kind === "owner";
@@ -243,17 +254,39 @@ export function DinerPage() {
             {c.failed}
           </p>
         )}
-        <p className="actions">
-          <button type="submit" className="button" disabled={busy}>
+        {/* Saving stays in sight however long the form is, and says when there is something to save. */}
+        <div className="bar">
+          <p className="bar-count" role="status">
+            {dirty ? c.unsaved : ""}
+          </p>
+          <button type="submit" className="button" disabled={busy || !dirty}>
             {c.save}
           </button>
-          {!fresh && !owner && (
-            <button type="button" className="button is-quiet" disabled={busy} onClick={() => void remove()}>
-              {c.remove}
-            </button>
-          )}
-        </p>
+        </div>
       </form>
+      {!fresh && !owner && (
+        <section>
+          {leaving ? (
+            <>
+              <p className="note">{c.removeAsk(known?.name ?? profile.name)}</p>
+              <p className="actions">
+                <button type="button" className="button" disabled={busy} onClick={() => void remove()}>
+                  {c.removeYes}
+                </button>
+                <button type="button" className="button is-quiet" disabled={busy} onClick={() => setLeaving(false)}>
+                  {c.removeNo}
+                </button>
+              </p>
+            </>
+          ) : (
+            <p className="actions">
+              <button type="button" className="button is-quiet" disabled={busy} onClick={() => setLeaving(true)}>
+                {c.remove}
+              </button>
+            </p>
+          )}
+        </section>
+      )}
     </main>
   );
 }

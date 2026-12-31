@@ -286,7 +286,11 @@ def test_a_meal_eaten_out_counts_for_the_week_and_leaves_the_pantry_alone(home: 
 
     week = the_week(home)
     meals = {meal["name"]: meal for meal in week["meals"]}
-    assert week["says"] == "3 comidas en siete días, entre lo que has cocinado y lo que has apuntado."
+    assert week["says"] == (
+        "3 comidas en siete días, entre lo que has cocinado y lo que has apuntado. "
+        "De una no sé qué llevaba, así que no cuenta."
+    )
+    assert week["owner_id"] == home.get("/api/v1/diners").json()[0]["id"]
     assert (meals["Paella"]["outside"], meals["Paella"]["protein"], meals["Paella"]["id"]) == (True, 27.5, paella)
     assert (meals["cena de empresa"]["protein"], meals["cena de empresa"]["has"]) == (None, [])
     assert (meals["cena de empresa"]["known"], meals["Paella"]["known"]) == (False, True)
@@ -320,7 +324,7 @@ def test_the_week_reads_each_thing_against_its_yardstick(home: TestClient) -> No
         True,
         "3 raciones de carne, 3 de roja o procesada",
     )
-    assert read["meat"]["marks"] == [1.0, 1.0, 1.0]  # a ceiling shows what was eaten, and nothing as still wanted
+    assert read["meat"]["marks"] == []  # a ceiling draws nothing: a row of marks would look like a thing reached
     ate(home, plate="roast-chicken")
     assert gauges(home)["meat"]["says"] == "4 raciones de carne, 3 de roja o procesada: más de las 3 que se aconsejan"
     assert gauges(home)["vegetables"]["says"] == "4 de 7 comidas llevan verdura y 1 lleva fruta"

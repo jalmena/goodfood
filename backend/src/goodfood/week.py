@@ -272,13 +272,16 @@ class Gauge(BaseModel):
     #: The one the owner's goal looks at first.
     leads: bool = False
     #: One mark for each thing counted, from 0 to 1: how far a meal got, or a serving that is there. A mark
-    #: at 0 is a meal that did not get there, or a serving still wanted; a ceiling has none of those.
+    #: at 0 is a meal that did not get there, or a serving still wanted. A ceiling has no marks: a row of
+    #: them would look like something reached.
     marks: list[float] = []
 
 
 class Week(BaseModel):
     day: date
     since: date
+    #: The owner, whose week this is, and what they are after.
+    owner_id: uuid.UUID
     goal: Goal
     says: str
     meals: list[Meal]
@@ -423,7 +426,6 @@ def _gauges(seen: Sequence[_Seen], goal: Goal) -> list[Gauge]:
             says=words.meat_week(meat, heavy, MEAT_AT_MOST),
             basis=words.MEAT_BASIS,
             standing="established",
-            marks=[1.0] * meat,
         ),
         Gauge(
             key="variety",
@@ -467,8 +469,9 @@ def look(
     return Week(
         day=today,
         since=since,
+        owner_id=owner.id,
         goal=owner.goal,
-        says=words.meals_seen(len(seen)),
+        says=words.meals_seen(len(seen), sum(one.facts is NOTHING_KNOWN for one in seen)),
         meals=[one.meal for one in seen],
         gauges=_gauges(seen, owner.goal),
     )

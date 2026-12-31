@@ -98,7 +98,7 @@ export const es = {
     after: (days: number) =>
       days === 1 ? "Con todo comprado tendrás carta para 1 día." : `Con todo comprado tendrás carta para ${days} días.`,
     dishes: "Para cocinar estos días",
-    edit: "Retocar la lista",
+    edit: "Retocar",
     done: "Listo",
     editLead: "Toca una línea para quitarla o para decirme que ya lo tienes.",
     about: (name: string) => `Qué hacer con ${name}`,
@@ -137,7 +137,7 @@ export const es = {
       "2": "Ración doble",
     } as Record<string, string>,
     goal: "Objetivo",
-    goalHint: "Lo que la brújula de la semana mirará primero.",
+    goalHint: "Lo que pido a cada plato de la carta, y lo primero que mira la brújula de la semana.",
     goals: { health: "Comer bien", maintain: "Mantenerse", lose: "Perder grasa", gain: "Ganar músculo" } as Record<string, string>,
     allergies: "Alergias e intolerancias",
     allergiesHint: "Nada de lo que marques entrará en un plato para esta persona.",
@@ -163,7 +163,11 @@ export const es = {
     findHint: "cilantro, champiñones",
     nothingFound: "No conozco nada con ese nombre.",
     save: "Guardar",
+    unsaved: "Cambios sin guardar.",
     remove: "Ya no viene",
+    removeAsk: (name: string) => `¿Quito a ${name}? Su perfil se borra y deja de salir en la carta.`,
+    removeYes: "Sí, quitar",
+    removeNo: "No, dejarlo",
     summary: (diet: string, appetite: string, goal: string) => `${diet}. ${appetite}. ${goal}.`,
     loading: "Abriendo el perfil",
     error: "No he podido traer el perfil. El servidor no responde.",
@@ -175,17 +179,18 @@ export const es = {
     standing: { established: "Recomendación oficial.", estimated: "Estimación.", disputed: "En discusión." },
     steers: "La carta y la compra ya cuentan con ello: lo que le falta a la semana va primero.",
     goal: (goal: string) => `Miro antes que nada lo que pide tu objetivo: ${goal.toLowerCase()}.`,
-    changeGoal: "Cambiarlo en ajustes",
+    changeGoal: "Cambiarlo en tu perfil",
     log: "Apuntar una comida de fuera",
     logHint: "paella, lentejas de la yaya",
     logNote: "Si comes fuera o te traen un táper. Cuenta para la semana y no toca la despensa.",
     when: "Cuándo fue",
     which: "Qué plato era",
     daysAgo: ["Hoy", "Ayer", "Anteayer"],
-    asWritten: (text: string) => `Apuntar «${text}»`,
+    onlyName: "Apuntarlo tal cual. No sabré qué lleva.",
     written: (name: string, daysAgo: number) =>
       daysAgo === 0 ? `Apuntado: ${name}.` : `Apuntado: ${name}, ${daysAgo === 1 ? "ayer" : "anteayer"}.`,
     seen: "Lo que he visto",
+    seenLead: "Si algo no lo comiste o no lo cocinaste, tócalo y lo quito.",
     outside: "De fuera.",
     unknown: "De fuera. No sé qué lleva.",
     about: (name: string) => `Qué hacer con ${name}`,
@@ -236,13 +241,14 @@ export const es = {
     title: "Ajustes",
     portions: "Raciones",
     portionsLead: "Cuántas comidas tuyas cocino de una vez cuando abro una receta. Cada invitado que coma suma la suya, a su medida.",
-    portionsSaid: (count: number) => (count === 1 ? "Apuntado: 1 ración." : `Apuntado: ${count} raciones.`),
     shopping: "Compra",
     horizon: "Días",
     horizonLead: "Para cuántos días de carta preparo la lista cada vez que toca ir.",
     fewerDays: "Un día menos",
     moreDays: "Un día más",
-    horizonSaid: (days: number) => `Apuntado: compra para ${days} días.`,
+    back: "Volver a ajustes",
+    pantry: "Despensa",
+    placesNote: "Nevera, congelador o armarios, alimento por alimento.",
     places: "Dónde guardas cada cosa",
     placesLead: "Yo propongo un sitio para cada cosa. Si tú la guardas en otro, dímelo: te preguntaré por ella allí y le daré el plazo que tiene allí.",
     find: "Buscar",
@@ -256,6 +262,8 @@ export const es = {
     fromPantry: "Dónde guardo cada cosa",
     loading: "Abriendo los ajustes",
     error: "No he podido traer los ajustes. El servidor no responde.",
+    placesLoading: "Mirando dónde guardas cada cosa",
+    placesError: "No he podido traer los alimentos. El servidor no responde.",
   },
   account: {
     claimTitle: "Esta goodfood aún no es de nadie",
@@ -291,6 +299,9 @@ export function dayName(isoDay: string, today: string): string {
   if (days === 1) return "ayer";
   return new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(new Date(`${isoDay}T12:00:00`));
 }
+
+/** A text somebody typed, cut to fit on a button that says it back. */
+export const short = (text: string, most = 24) => (text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text);
 
 /** "a, b, c y d" */
 export function listed(words: string[]): string {

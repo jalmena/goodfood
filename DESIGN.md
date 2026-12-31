@@ -13,7 +13,7 @@ The locked system. Every Hallmark run reads this first and screens share it. Cha
 - Logotype: Besley's g in egg white with a yolk in its eye, and the f, in yolk, standing behind it. The f's hook rises over the head as a quiff, its stem shows again under the head, and the g's ear is its bar. Then "ood", a round yolk on each o. Files in `brand/logo/`, built by `brand/tools/build-logo.mjs`. Never redraw it by hand or set it in a font.
 - Icon: the g and its f alone on a full aubergine square (`icon.svg`, safe for a circular mask).
 - On a ground that is not aubergine, use the plate (`goodfood-plate.svg`). On any light ground the egg whites stay white.
-- Eggs are the product's one figure. An egg seen from above stands for a dish: its yolk grows with how much of the dish is already at home. A row of eggs counts days. In the week an egg is a meal or a serving: with its yolk when it got there, without it when it is still wanted. Nothing else is drawn.
+- Eggs are the product's one figure. An egg seen from above stands for a dish: its yolk grows with how much of the dish is already at home. A row of eggs counts days. In the week an egg is a meal or a serving: with its yolk when it got there, without it when it is still wanted. A ceiling, such as meat, is said in words and not drawn: a row of eggs would look like something reached. Nothing else is drawn.
 - Egg white says what is good for you, yolk says what you will fancy: a reason in ink is about using up, balance or season; a reason in yolk is about appetite or novelty.
 - Diners are shown by name, taken from their profile, never by a pronoun.
 
@@ -40,6 +40,10 @@ The spacing scale, the type scale, the easings and the durations live in the sam
 - Secondary: text or a hairline outline in ink · same radius and height
 - A whole menu row is one target: its name is the link and the hit area stretches over the row.
 - Tabs: four, text only, at the foot of the screen; the current one takes `--color-paper-2` and a yolk bar above.
+- A choice that stays is a pill; something that is picked and done is a row. Plates and dishes are rows, in Besley.
+- What was just written down is said in a line above the tabs, with its way back, and the line leaves by itself.
+- A form that can lose what was typed keeps its way to save in sight, in a bar above the tabs. What cannot be taken back asks first, in place.
+- A list too long for its screen has a screen of its own, reached by one row.
 
 ## Motion
 - Character: still; state changes only (`--dur-micro`, `--dur-short`); under reduced motion everything ends at once.

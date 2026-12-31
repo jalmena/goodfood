@@ -130,7 +130,9 @@ class Food(BaseModel):
             raise ValueError("a season is a list of different months, from 1 to 12")
         if len(set(self.contains)) != len(self.contains):
             raise ValueError("an allergen is listed once")
-        if self.source is not None and self.keeps is None and self.freezes is None:
+        # A food a household moved to a place nobody gave it a shelf life for keeps, elsewhere, the one its
+        # source gave it where it is usually kept: spinach in the freezer still has its five days in the fridge.
+        if self.source is not None and self.keeps is None and self.freezes is None and not self.elsewhere:
             raise ValueError("a source is for a shelf life, and this food has none")
         if (self.source == "foodkeeper") != (self.source_row is not None):
             raise ValueError(
