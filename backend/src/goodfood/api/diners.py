@@ -5,11 +5,19 @@ import uuid
 from fastapi import APIRouter, HTTPException
 
 from goodfood import diners
-from goodfood.api.deps import Diners, Foods, Now
+from goodfood.api.deps import Diners, Foods, Now, Zone
 from goodfood.db.session import DbSession
 from goodfood.diners import Diner, Profile
 
 router = APIRouter(prefix="/api/v1/diners", tags=["diners"])
+
+
+class Guest(Profile):
+    """A diner as the owner describes them, and how long a guest is here for."""
+
+    #: Whether a guest is here just today or comes often. Left unsaid, a new guest comes often and a known
+    #: one stays as they were.
+    just_today: bool | None = None
 
 
 def _checked(profile: Profile, foods: Foods) -> Profile:
@@ -27,21 +35,27 @@ def everyone(people: Diners) -> list[Diner]:
 
 
 @router.post("")
-def add(profile: Profile, people: Diners, db: DbSession, foods: Foods, now: Now) -> Diner:
-    """A new guest."""
+def add(guest: Guest, people: Diners, db: DbSession, foods: Foods, now: Now, zone: Zone) -> Diner:
+    """A new guest: one who comes often, or one who is here just today and is gone from the list tomorrow."""
+    today = now.astimezone(zone).date()
     try:
-        return diners.add(db, _checked(profile, foods), now)
+        return diners.add(db, _checked(guest, foods), now, today, just_today=bool(guest.just_today))
     except ValueError as error:
         raise HTTPException(status_code=409, detail="This home keeps no more guests than it has.") from error
 
 
 @router.put("/{diner_id}")
-def change(diner_id: uuid.UUID, profile: Profile, people: Diners, db: DbSession, foods: Foods, now: Now) -> Diner:
+def change(
+    diner_id: uuid.UUID, guest: Guest, people: Diners, db: DbSession, foods: Foods, now: Now, zone: Zone
+) -> Diner:
     """Say something else about a diner: how they eat, how much, what for, and what they must not be served."""
+    today = now.astimezone(zone).date()
     try:
-        return diners.change(db, diner_id, _checked(profile, foods), now)
+        return diners.change(db, diner_id, _checked(guest, foods), now, today, just_today=guest.just_today)
     except LookupError as error:
         raise HTTPException(status_code=404, detail="There is no such diner.") from error
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail="The owner of this goodfood is here every day.") from error
 
 
 @router.delete("/{diner_id}", status_code=204)
