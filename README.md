@@ -62,6 +62,8 @@ Every push to `develop` and to `main`, and every pull request, runs all of it on
 
 To build the image: `podman build -f deploy/Dockerfile -t goodfood:devel .` (or `docker build`).
 
+A release is `release/x.y.z` merged into `main`. The workflow in `.github/workflows/release.yml` then builds the image, publishes it as `ghcr.io/jalmena/goodfood:x.y.z`, tries it, tags the commit `vx.y.z` and writes the GitHub Release. The compose file in `deploy/` names that image.
+
 ## Licence
 
 [AGPL-3.0-only](LICENSE). The typefaces in `brand/fonts/` are under the SIL Open Font License; their licences travel with them.

@@ -1,0 +1,128 @@
+# One release is one merge into main. This workflow reads the version from the backend's project file, builds
+# the image and publishes it, tries it, tags the commit and writes the GitHub Release. A merge into main that
+# brings no new version finds its tag already there and does nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml | head -n 1)
+          test -n "$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then exists=true; else exists=false; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          echo "version $version (tag exists: $exists)"
+
+      - name: Nothing to do
+        if: steps.version.outputs.exists == 'true'
+        run: echo "Tag ${{ steps.version.outputs.tag }} is already there. A new version is what publishes again."
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.version.outputs.exists == 'false'
+      - uses: docker/login-action@v3
+        if: steps.version.outputs.exists == 'false'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        if: steps.version.outputs.exists == 'false'
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=goodfood
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+
+      - name: Build and push (amd64, with SBOM and provenance)
+        if: steps.version.outputs.exists == 'false'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: VERSION=${{ steps.version.outputs.version }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Try the published image
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          image=ghcr.io/${{ github.repository }}:${{ steps.version.outputs.version }}
+          docker pull "$image"
+          docker run -d --name goodfood -p 127.0.0.1:8080:8080 "$image"
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/healthz; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/healthz | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8080/healthz | grep -q "\"version\":\"${{ steps.version.outputs.version }}\""
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = "200"
+          docker rm -f goodfood
+
+      - name: Scan for critical vulnerabilities
+        if: steps.version.outputs.exists == 'false'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.version }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Tag the commit
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A lightweight tag: it points at the merge commit and carries no identity of its own.
+          gh api "repos/${{ github.repository }}/git/refs" -f ref="refs/tags/${{ steps.version.outputs.tag }}" -f sha="$GITHUB_SHA" >/dev/null
+          echo "tagged $GITHUB_SHA as ${{ steps.version.outputs.tag }}"
+
+      - name: GitHub Release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # What the release is, as the commit that made it says: "Release 1.2.3: what it brings".
+          said=$(git log --format=%s -60 | sed -n "s/^Release ${{ steps.version.outputs.version }}: //p" | head -n 1)
+          {
+            if [ -n "$said" ]; then echo "$(printf '%s' "$said" | cut -c1 | tr '[:lower:]' '[:upper:]')$(printf '%s' "$said" | cut -c2-)."; else echo "See the commit history for this release."; fi
+            echo
+            echo "Container image: \`ghcr.io/${{ github.repository }}:${{ steps.version.outputs.version }}\` (linux/amd64)."
+          } > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
+          gh release create "${{ steps.version.outputs.tag }}" --title "goodfood ${{ steps.version.outputs.version }}" --notes-file "$RUNNER_TEMP/release-notes.md"
