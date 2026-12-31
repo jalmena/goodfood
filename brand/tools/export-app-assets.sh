@@ -37,6 +37,6 @@ subset() { # subset <family folder> <file> <name>
     cp "$here/fonts/$1/OFL.txt" "$out/fonts/$3-OFL.txt"
 }
 subset besley 'Besley[wght].ttf' besley
-subset albertsans 'AlbertSans[wght].ttf' albert-sans
+subset albert-sans 'AlbertSans[wght].ttf' albert-sans
 
 echo "app assets in $out: favicon.svg, brand/goodfood.svg, icons/icon-{180,192,512}.png, fonts/{besley,albert-sans}.woff2"
