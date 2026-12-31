@@ -68,6 +68,12 @@ It is read where it changes something. The menu lifts a dish that was worth repe
 
 Who eats today is not the server's to remember. The page says it with every menu it asks for and keeps it on the phone for the day; the server only marks the guests who are here for today alone, so that they start at the table.
 
+## Notices
+
+A notice is one POST to an address the operator gives, with a title, a sentence and where in goodfood it leads. goodfood holds no key to the system that takes it: a webhook of Home Assistant is enough, and anything else that takes a POST will do. Without an address nothing is sent.
+
+Once a day, past an hour, the server works out the home as its owner would find it on opening goodfood and looks for something worth saying, in this order: the backups are not being made; a trip is worth making and the list is ready; something will not keep past tomorrow and a dish on the menu uses it. The first that holds is the day's notice, and a kind that reached the owner in the last three days is skipped. The decision is kept, one row for each day, so it is made once; a notice that could not be delivered is tried again at the next look of the same day, and a day with nothing to say is a day without a notice. The same quarter-hourly look that writes the backups does this after them.
+
 ## Models
 
 None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model is part of the plan, and it stays off unless the operator switches it on. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
@@ -92,7 +98,7 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Done: the week read against its yardsticks and shown, meals eaten out written down by name, and what the week and the owner's goal ask weighing on the menu and on the shopping list |
 | 5 | Dictating the greengrocer haul | Planned |
-| 6 | Notifications and backups | Backups done: written every night, read back before they are kept, restored by hand. Notifications planned |
+| 6 | Notifications and backups | Done: a backup written every night, read back before it is kept and restored by hand; one notice a day, sent to an address the operator gives |
 
 The household says four things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, how many days of menu it shops for, which is what the shopping list plans towards, and what its kitchen has, which decides the dishes it is offered. `GOODFOOD_KITCHEN` is where an operator says that last one before anybody has.
 
