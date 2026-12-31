@@ -51,7 +51,7 @@ function Person({ diner }: { diner: Diner }) {
         <Link className="shelf-name is-undated" to={`/settings/diners/${diner.id}`}>
           {diner.name}
         </Link>
-        <span className="shelf-note">{said}</span>
+        <span className="shelf-note">{diner.only_on ? `${said} ${g.onlyToday}` : said}</span>
       </div>
     </li>
   );

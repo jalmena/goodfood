@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Egg } from "../../design-system/components/Egg";
 import { Top } from "../../design-system/components/Top";
@@ -86,8 +86,9 @@ function Trip() {
 
 /** The home screen: the menu of dishes for the coming days, and how many days the home holds. */
 export function MenuPage() {
-  // The guests who eat today, by their id.
-  const [eating, setEating] = useState<string[]>([]);
+  // The guests who eat today, by their id. Somebody just added to eat today arrives named in the address.
+  const [asked] = useSearchParams();
+  const [eating, setEating] = useState<string[]>(() => (asked.get("with") ?? "").split(",").filter(Boolean));
   const [shown, setShown] = useState<Menu>();
   const [failed, setFailed] = useState(false);
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
@@ -193,6 +194,11 @@ export function MenuPage() {
           />
         </label>
       ))}
+      <p className="guest-more">
+        <Link className="quiet-link" to="/settings/diners/new?today=1">
+          {t.someoneElse}
+        </Link>
+      </p>
       {failed && (
         <p className="alert" role="alert">
           {t.error}

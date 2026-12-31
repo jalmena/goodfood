@@ -34,7 +34,7 @@ The menu is the home screen, which the interface calls *la carta*. Recipes are s
 
 ## Diners
 
-Whoever eats at the home has a profile: a way of eating, allergies, dislikes, an appetite measured against the portion a recipe is written for, and a goal. Those who sit down to a meal are a table, and everything is worked out for a table: the version of a dish all of them can eat, the foods none of it may hold, and the portions it comes to. The menu is composed for the owner and the guests switched on that day; the days the home holds and the shopping list are the owner's alone, at the size of their meals. A food somebody avoids never stands in for another.
+Whoever eats at the home has a profile: a way of eating, allergies, dislikes, an appetite measured against the portion a recipe is written for, and a goal. Those who sit down to a meal are a table, and everything is worked out for a table: the version of a dish all of them can eat, the foods none of it may hold, and the portions it comes to. The menu is composed for the owner and the guests switched on that day; the days the home holds and the shopping list are the owner's alone, at the size of their meals. A food somebody avoids never stands in for another. A guest added on the spot is a profile like any other that holds for one day of the household's calendar: the day after it is no longer listed, and nobody has to take it away.
 
 ## Stand-ins
 
@@ -88,7 +88,6 @@ The household says four things about itself in the settings: where it keeps each
 
 Described here or in [PRODUCT.md](PRODUCT.md) and not built yet, besides the slices marked as planned:
 
-- a guest added on the spot for one meal;
 - the nightly backup;
 - the connector for a language model;
 - the one-minute review before shopping;

@@ -10,6 +10,7 @@ export const es = {
     daysOfMenu: "días de carta",
     split: (fresh: number, pantry: number) => `${fresh} con frescos. ${pantry} de despensa y congelador.`,
     guestEats: (name: string) => `Hoy come ${name}`,
+    someoneElse: "Hoy come alguien más",
     soon: "Conviene gastar pronto",
     later: "Cuando te apetezca",
     minutes: (n: number) => `${n} min`,
@@ -120,6 +121,10 @@ export const es = {
     newGuest: "Nuevo invitado",
     back: "Volver a ajustes",
     name: "Nombre",
+    comes: "Viene",
+    comesHint: "A quien viene solo hoy lo quito yo de la lista mañana.",
+    comesNames: { often: "A menudo", today: "Solo hoy" } as Record<string, string>,
+    onlyToday: "Solo hoy.",
     diet: "Forma de comer",
     diets: {
       omnivore: "De todo",

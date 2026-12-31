@@ -43,6 +43,9 @@ button, input { font: inherit; }
 .egg-yolk { fill: var(--color-accent); }
 
 .guest { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--space-2xs) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); cursor: pointer; }
+/* Somebody who is not on the list and eats today: a way in under the switches, as quiet as a footnote. */
+.guest-more { display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-lg); font-size: var(--text-sm); }
+.guest-more .quiet-link { display: inline-flex; align-items: center; min-height: 44px; }
 .switch { appearance: none; position: relative; flex: none; width: 44px; height: 26px; margin: 0; border: 1px solid var(--color-muted); border-radius: var(--radius-pill); background: var(--color-paper-3); cursor: pointer; }
 .switch::after { content: ""; position: absolute; inset-block: 2px; inset-inline-start: 2px; width: 20px; border-radius: 50%; background: var(--color-ink); transition: transform var(--dur-micro) var(--ease-in-out); }
 .switch:hover { border-color: var(--color-ink); }

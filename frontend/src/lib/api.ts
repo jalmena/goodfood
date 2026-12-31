@@ -43,11 +43,15 @@ export interface Profile {
   allergies: string[];
   /** Foods they would rather not find on the plate, by id. */
   dislikes: string[];
+  /** Said of a guest: here just today, or one who comes often. Left unsaid, a known guest stays as they were. */
+  just_today?: boolean;
 }
 
 export interface Diner extends Profile {
   id: string;
   kind: "owner" | "guest";
+  /** The one day a guest added on the spot is here for; nothing for the owner and for a guest who comes often. */
+  only_on: string | null;
 }
 
 export interface Menu {

@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDiner, changeDiner, fetchDiners, fetchFoods, removeDiner, type Diet, type Diner, type Goal, type Profile } from "../../lib/api";
 import { capital, es } from "../../lib/strings";
@@ -8,6 +8,8 @@ const c = es.diners;
 const DIETS: Diet[] = ["omnivore", "pescatarian", "vegetarian", "vegan"];
 const APPETITES = [0.75, 1, 1.25, 1.5, 2];
 const GOALS: Goal[] = ["health", "maintain", "lose", "gain"];
+/** How long a guest is here for: one who comes often is kept, one who comes today leaves the list tomorrow. */
+const COMES = ["often", "today"];
 const ALLERGENS = Object.keys(c.allergens);
 const NEW: Profile = { name: "", diet: "omnivore", appetite: 1, goal: "health", allergies: [], dislikes: [] };
 
@@ -51,11 +53,20 @@ function Choice<Value extends string | number>({
 /** Who somebody is at the table: how they eat, how much, what for and what they must not be served. */
 export function DinerPage() {
   const { id = "" } = useParams();
+  const [asked] = useSearchParams();
   const fresh = id === "new";
+  // Somebody who eats today and is not on the list: the menu sends here, and gets them back at the table.
+  const today = fresh && asked.get("today") === "1";
+  const home = today ? "/" : "/settings";
   const navigate = useNavigate();
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["diners"], queryFn: fetchDiners });
   const known = data?.find((diner) => diner.id === id);
+  // What the form starts from: nothing for a new guest, and what is known of a diner once it arrives.
+  const start = useMemo<Profile | undefined>(
+    () => (fresh ? { ...NEW, just_today: today } : known && { ...known, just_today: known.only_on !== null }),
+    [fresh, today, known],
+  );
   const [profile, setProfile] = useState<Profile>();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -67,19 +78,20 @@ export function DinerPage() {
   // The names of the foods somebody dislikes, which the profile keeps only by their id.
   const foods = useQuery({ queryKey: ["foods"], queryFn: () => fetchFoods(), staleTime: Infinity });
 
-  // The form starts from what is known of the diner, once it arrives, and from nothing for a new guest.
   useEffect(() => {
-    if (profile) return;
-    if (fresh) setProfile(NEW);
-    else if (known) setProfile(known);
-  }, [fresh, known, profile]);
+    if (!profile && start) setProfile(start);
+  }, [profile, start]);
+
+  const back = (
+    <Link className="back" to={home}>
+      {today ? es.dish.back : c.back}
+    </Link>
+  );
 
   if (!profile) {
     return (
       <main className="page" aria-busy={isPending}>
-        <Link className="back" to="/settings">
-          {c.back}
-        </Link>
+        {back}
         {isError || (data && !known && !fresh) ? (
           <div className="state">
             <p role="alert">{isError ? c.error : c.gone}</p>
@@ -107,7 +119,7 @@ export function DinerPage() {
 
   const set = (change: Partial<Profile>) => setProfile({ ...profile, ...change });
   // Whether the form holds something the server does not: what a tap on the way back would lose.
-  const dirty = JSON.stringify(profile) !== JSON.stringify(fresh ? NEW : known);
+  const dirty = JSON.stringify(profile) !== JSON.stringify(start);
   const toggle = (list: string[], one: string) => (list.includes(one) ? list.filter((other) => other !== one) : [...list, one]);
   const nameOf = (foodId: string) => capital(foods.data?.find((food) => food.id === foodId)?.name ?? foodId);
   const owner = (known as Diner | undefined)?.kind === "owner";
@@ -122,9 +134,10 @@ export function DinerPage() {
     setFailed(false);
     try {
       const said = { ...profile, name: (profile?.name ?? "").trim() } as Profile;
-      await (fresh ? addDiner(said) : changeDiner(id, said));
+      const saved = await (fresh ? addDiner(said) : changeDiner(id, said));
       await refresh();
-      void navigate("/settings");
+      // Whoever was added from the menu to eat today is at the table when the menu comes back.
+      void navigate(today ? `/?with=${saved.id}` : "/settings");
     } catch {
       setFailed(true);
       setBusy(false);
@@ -146,9 +159,7 @@ export function DinerPage() {
 
   return (
     <main className="page">
-      <Link className="back" to="/settings">
-        {c.back}
-      </Link>
+      {back}
       <h1>{fresh ? c.newGuest : (known?.name ?? profile.name)}</h1>
       <form onSubmit={(event) => void save(event)}>
         <div className="form">
@@ -166,6 +177,16 @@ export function DinerPage() {
           </div>
         </div>
 
+        {!owner && (
+          <Choice
+            label={c.comes}
+            hint={c.comesHint}
+            options={COMES}
+            value={profile.just_today ? "today" : "often"}
+            names={c.comesNames}
+            onChange={(comes) => set({ just_today: comes === "today" })}
+          />
+        )}
         <Choice label={c.diet} options={DIETS} value={profile.diet} names={c.diets} onChange={(diet) => set({ diet })} />
         <Choice
           label={c.appetite}

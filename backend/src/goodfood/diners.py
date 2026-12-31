@@ -3,7 +3,8 @@
 The owner and each guest who comes often have a profile. It says their way of eating and their allergies,
 which are limits no dish may cross; what they would rather not find on the plate; how much they eat, measured
 against the portion a recipe is written for; and what they want from their food, which the weekly compass
-follows.
+follows. A guest added on the spot has a profile like any other, for one day: the day after, they are no
+longer listed, and nobody has to take them away.
 
 Who sits down to a meal is a table. A dish is cooked for the table: in the version everybody at it can eat,
 without anything anybody is allergic to, and in the amount they eat between them.
@@ -12,11 +13,11 @@ without anything anybody is allergic to, and in the amount they eat between them
 import uuid
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, tzinfo
 from typing import Literal, Self, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from goodfood.catalogue import DIETS, Allergen, Catalogue, Diet
@@ -60,12 +61,15 @@ class Profile(BaseModel):
 class Diner(Profile):
     id: uuid.UUID
     kind: Kind
+    #: The one day a guest added on the spot is here for. Nothing for the owner and for a guest who comes often.
+    only_on: date | None = None
 
 
 def _diner(row: DinerRow) -> Diner:
     return Diner(
         id=row.id,
         kind=cast(Kind, row.kind),
+        only_on=row.only_on,
         name=row.name,
         diet=cast(Diet, row.diet if row.diet in DIETS else "omnivore"),
         appetite=row.appetite if row.appetite in APPETITES else 1.0,
@@ -75,9 +79,12 @@ def _diner(row: DinerRow) -> Diner:
     )
 
 
-def _rows(db: Session) -> Sequence[DinerRow]:
+def _rows(db: Session, today: date) -> Sequence[DinerRow]:
+    """Whoever eats here as of today. A guest who came for one day is gone the day after, with nothing to tidy."""
     return db.scalars(
-        select(DinerRow).where(DinerRow.removed_at.is_(None)).order_by(DinerRow.kind.desc(), DinerRow.created_at)
+        select(DinerRow)
+        .where(DinerRow.removed_at.is_(None), or_(DinerRow.only_on.is_(None), DinerRow.only_on >= today))
+        .order_by(DinerRow.kind.desc(), DinerRow.created_at)
     ).all()
 
 
@@ -88,14 +95,18 @@ def _write(row: DinerRow, profile: Profile, now: datetime) -> None:
     row.updated_at = now
 
 
-def everyone(db: Session, now: datetime, *, owner_name: str, first_guest: str | None = None) -> list[Diner]:
+def everyone(
+    db: Session, now: datetime, zone: tzinfo, *, owner_name: str, first_guest: str | None = None
+) -> list[Diner]:
     """Who eats at this home: the owner first, then the guests in the order they were added.
 
     The first time it is asked, the owner's profile is made from the name of the account. If the server was
     started with the name of a guest who comes often, that guest is made too, as a vegetarian: it is the
-    guest the product was first built around.
+    guest the product was first built around. `zone` is where the household's days begin and end, which is
+    what says whether a guest for one day is still here.
     """
-    rows = list(_rows(db))
+    today = now.astimezone(zone).date()
+    rows = list(_rows(db, today))
     if not any(row.kind == "owner" for row in rows):
         owner = DinerRow(id=uuid7(), kind="owner", created_at=now)
         _write(owner, Profile(name=owner_name), now)
@@ -105,15 +116,15 @@ def everyone(db: Session, now: datetime, *, owner_name: str, first_guest: str | 
             _write(guest, Profile(name=first_guest, diet="vegetarian"), now)
             db.add(guest)
         db.flush()
-        rows = list(_rows(db))
+        rows = list(_rows(db, today))
     return [_diner(row) for row in rows]
 
 
-def add(db: Session, profile: Profile, now: datetime) -> Diner:
-    """A new guest."""
-    if sum(row.kind == "guest" for row in _rows(db)) >= MOST_GUESTS:
+def add(db: Session, profile: Profile, now: datetime, today: date, *, just_today: bool = False) -> Diner:
+    """A new guest: one who comes often, or one who is here just today and leaves the list by themselves."""
+    if sum(row.kind == "guest" for row in _rows(db, today)) >= MOST_GUESTS:
         raise ValueError(f"a home keeps a profile for {MOST_GUESTS} guests at most")
-    row = DinerRow(id=uuid7(), kind="guest", created_at=now)
+    row = DinerRow(id=uuid7(), kind="guest", created_at=now, only_on=today if just_today else None)
     _write(row, profile, now)
     db.add(row)
     db.flush()
@@ -127,10 +138,19 @@ def _row(db: Session, diner_id: uuid.UUID) -> DinerRow:
     return row
 
 
-def change(db: Session, diner_id: uuid.UUID, profile: Profile, now: datetime) -> Diner:
-    """Say something else about a diner."""
+def change(
+    db: Session, diner_id: uuid.UUID, profile: Profile, now: datetime, today: date, *, just_today: bool | None = None
+) -> Diner:
+    """Say something else about a diner.
+
+    `just_today` says whether a guest is here for today alone or comes often; left unsaid, that stays as it was.
+    """
     row = _row(db, diner_id)
+    if just_today and row.kind == "owner":
+        raise ValueError("the owner of this goodfood is here every day")
     _write(row, profile, now)
+    if just_today is not None:
+        row.only_on = today if just_today else None
     db.flush()
     return _diner(row)
 
