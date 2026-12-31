@@ -47,6 +47,10 @@ class NoticeError(RuntimeError):
     """A notice could not be delivered."""
 
 
+class Unanswered(NoticeError):
+    """Nobody answered at the address. Any other failure is an answer that was not a yes."""
+
+
 class Notice(BaseModel):
     kind: Kind
     message: str
@@ -63,8 +67,10 @@ def post(url: str, payload: dict[str, Any]) -> None:
         with urllib.request.urlopen(request, timeout=PATIENCE) as answer:  # noqa: S310
             if not 200 <= answer.status < 300:
                 raise NoticeError(f"the address answered {answer.status}")
+    except urllib.error.HTTPError as error:
+        raise NoticeError(f"the address answered {error.code}") from error
     except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise NoticeError(str(error)) from error
+        raise Unanswered(str(error)) from error
 
 
 def send(settings: Settings, notice: Notice) -> None:

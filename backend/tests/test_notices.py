@@ -215,12 +215,20 @@ def test_a_notice_can_be_tried_out_at_any_hour_and_does_not_count_as_the_day_s(
     assert said is not None and said.kind == "trip"
 
 
-def test_trying_a_notice_says_when_nobody_is_listening(home: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    def down(url: str, payload: dict[str, Any]) -> None:
-        raise notices.NoticeError("connection refused")
+def test_a_notice_tried_that_does_not_go_out_says_whose_silence_it_was(
+    home: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def nobody(url: str, payload: dict[str, Any]) -> None:
+        raise notices.Unanswered("connection refused")
 
-    monkeypatch.setattr(notices, "post", down)
-    assert home.post("/api/v1/notices/test", json={}).status_code == 502
+    monkeypatch.setattr(notices, "post", nobody)
+    assert home.post("/api/v1/notices/test", json={}).status_code == 504  # nobody at the address
+
+    def turned_away(url: str, payload: dict[str, Any]) -> None:
+        raise notices.NoticeError("the address answered 405")
+
+    monkeypatch.setattr(notices, "post", turned_away)
+    assert home.post("/api/v1/notices/test", json={}).status_code == 502  # somebody, who would not take it
 
 
 def test_without_an_address_there_are_no_notices(make_client: MakeClient, clock: Clock, sent: list[Any]) -> None:
@@ -271,11 +279,12 @@ def test_a_notice_is_one_post_with_its_words_in_it(listening: tuple[str, list[di
     said = {"title": "goodfood", "message": "Toca compra."}
     assert taken == [{"path": "/api/webhook/goodfood", "type": "application/json", "json": said}]
 
-    with pytest.raises(notices.NoticeError):
+    with pytest.raises(notices.NoticeError) as turned_away:
         notices.post(f"{address}/broken", said)  # it answered, and not that it took it
-    refused = address.rsplit(":", 1)[0] + ":9"
-    with pytest.raises(notices.NoticeError):
-        notices.post(f"{refused}/api/webhook/goodfood", said)  # nobody there at all
+    assert not isinstance(turned_away.value, notices.Unanswered)
+    nobody = address.rsplit(":", 1)[0] + ":9"
+    with pytest.raises(notices.Unanswered):
+        notices.post(f"{nobody}/api/webhook/goodfood", said)  # nobody there at all
 
 
 def wait_for(happened: Callable[[], bool], seconds: float = 10) -> bool:
