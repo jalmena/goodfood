@@ -30,7 +30,7 @@ Receipts arrive as files in `inbox/`, which the home shares on its network so th
 
 ## The menu
 
-The menu is the home screen, which the interface calls *la carta*. Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the weekly compass is short of. Diets and allergies are filters applied before any scoring, by rule. The menu is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
+The menu is the home screen, which the interface calls *la carta*. Recipes are scored against the beliefs: how much of the dish is at home, what will spoil first, the season, novelty, and what the week asks for. Diets and allergies are filters applied before any scoring, by rule. The menu is the best-scoring set that is also varied, and it is recomputed whenever something changes. Dishes are picked one at a time: what would use up food about to spoil, then what can be cooked whole with what is at home, then what lacks something; among those, a couple of each cuisine before any more, and a dish built on a different main ingredient before one that repeats it. It starts as scoring with this greedy pick; a constraint solver joins when shopping is planned around it.
 
 ## Diners
 
@@ -56,6 +56,8 @@ The week is worked out like everything else, each time it is asked for. It looks
 
 From the meals it reads six things, each against a yardstick it names and says how firm it is: protein at each meal, which is an estimate; vegetables and fruit, legumes, fish and meat, which are official recommendations; and how many different plants, which is still argued about. It gives no figure for a dish and no daily total, because it does not see everything anybody eats. The owner's goal decides which reading comes first.
 
+The same reading says what the week asks of the next dishes, and that is how the compass works for its owner without being looked at. Once it has seen three meals it names what it has seen too little of, legumes or fish, reading each weekly yardstick at the pace of the meals it saw, so that a home which writes down its dinners alone is not told it eats no fish because of lunches nobody mentioned. It says when it has seen the meat the guidelines stop at. And it carries what the owner's goal asks of every meal: enough protein to gain muscle or lose fat, vegetables otherwise. The menu and the plan of a shopping trip weigh every dish for that, by what one meal of the owner's holds of it: a nudge among dishes that are otherwise alike. It never hides a dish and never sends anybody shopping. One dish on the menu says it for each thing the week is short of.
+
 Protein comes from the ANSES-CIQUAL table, whose figures sit beside each food in the catalogue with the code of the row they were read from; the columns used are kept in `backend/sources/ciqual/` and a test reads every figure again from them. A plate is described by the table's own row for that dish, or by the foods it is made of.
 
 ## Models
@@ -78,10 +80,10 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 1b | Diners with profiles, and food that stands in for other food | Done: a table decides the version, the limits and the portions of every dish; a written table of stand-ins, with the recipe's last word |
 | 2 | The shopping list, and ticking it | Done: the list made for the coming days, split by shop and in sold sizes, ticked on a phone with or without a connection |
 | 3 | Receipts from the inbox | Planned |
-| 4 | The weekly compass and stages | Done but for one thing: the week is read against its yardsticks and shown, and meals eaten out are written down by name; what the week is short of does not weigh on the menu yet |
+| 4 | The weekly compass and stages | Done: the week read against its yardsticks and shown, meals eaten out written down by name, and what the week and the owner's goal ask weighing on the menu and on the shopping list |
 | 5 | Dictating the greengrocer haul | Planned |
 | 6 | Notifications and backups | Planned |
 
 The household says three things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, and how many days of menu it shops for, which is what the shopping list plans towards.
 
-Described above and not built yet: the weekly compass among what a dish is scored by, a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.
+Described above and not built yet: a guest added on the spot for one meal, the kitchen's equipment declared in the application rather than in `GOODFOOD_KITCHEN`, and the nightly backup.

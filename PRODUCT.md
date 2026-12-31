@@ -79,6 +79,7 @@ Keeping it honest:
 - A weekly compass, not daily accounting: a few indicators over the last seven days, shown as ranges. No figures per dish unless asked.
 - It watches what the owner chose: protein at each meal; vegetables, fruit and variety; red and processed meat; legumes and fish.
 - It works from ranges per meal and asks for no body data.
+- The compass works without being looked at. A dish that brings what the week has seen too little of is offered first and says so; meat waits once the week has had its share; and what the owner is after, protein for muscle or for losing fat, vegetables otherwise, is asked of every dish. The shopping list is planned the same way. It is a nudge among dishes that are otherwise alike: it never hides one, and it never speaks before it has seen a few meals.
 - A meal eaten out, or cooked by somebody else, is written down by searching for it by name and picking it. It is taken as a standard plate, counts for the compass alone and never touches the pantry.
 - Goals belong to a stage (general health, maintenance, fat loss, muscle gain) that the owner changes when life changes.
 - In the current stage the leading indicator is protein spread across the day, which is why breakfast and snacks are covered.
