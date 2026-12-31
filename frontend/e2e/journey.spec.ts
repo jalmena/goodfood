@@ -236,10 +236,18 @@ test("the household says how it cooks, and somebody turns up for lunch", async (
 
   await page.goto("/settings");
   await expect(page.getByText("Ni carne ni pescado. Una ración. Solo\u00a0hoy.")).toBeVisible();
-  // Of somebody here for a day, nobody is asked what they want from their food.
+  // What somebody wants from their food is asked of the owner alone. A guest who stays keeps no goal either.
   await page.getByRole("link", { name: "Pau", exact: true }).click();
-  await expect(page.getByRole("group", { name: "Viene" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Objetivo" })).toHaveCount(0);
+  await page.getByRole("group", { name: "Viene" }).getByRole("button", { name: "A menudo" }).click();
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Ni carne ni pescado. Una ración.", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Pau", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Pau" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Objetivo" })).toHaveCount(0);
+  await page.goto("/settings");
+  await page.getByRole("link", { name: OWNER.name, exact: true }).click();
+  await expect(page.getByRole("group", { name: "Objetivo" })).toBeVisible();
 });
 
 test("an address nobody serves leads home", async ({ page }) => {
