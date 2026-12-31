@@ -99,7 +99,7 @@ export function ReviewPage() {
       <p className="lead">{r.lead}</p>
       <p className="lead">
         {r.elsewhere}{" "}
-        <Link className="text-link" to="/settings">
+        <Link className="text-link" to="/settings/places">
           {r.settings}
         </Link>
       </p>

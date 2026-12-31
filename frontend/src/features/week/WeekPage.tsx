@@ -9,13 +9,13 @@ import { dayName, es } from "../../lib/strings";
 const w = es.week;
 /** How many days back a meal can be written down from this screen. */
 const DAYS_BACK = [0, 1, 2];
-
-/** The yolk of a mark: whole when it got there, small when it got halfway, none below that. */
-const yolkOf = (mark: number) => (mark >= 1 ? YOLK.some : mark >= 0.5 ? YOLK.low : 0);
+/** The most plates offered for what is being typed. The best matches come first, and a phone has a keyboard up. */
+const MOST_MATCHES = 5;
 
 /**
  * One thing the week reads: a row of eggs, one for each thing counted, the sentence that says it, and where
- * its yardstick comes from. An egg without a yolk is a meal that did not get there, or a serving still wanted.
+ * its yardstick comes from. An egg has its yolk when the meal got there or the serving is there, and is an
+ * empty ring otherwise: two states, so the row reads at a glance. A ceiling, such as meat, has no row.
  */
 function Reading({ gauge }: { gauge: Gauge }) {
   return (
@@ -24,8 +24,8 @@ function Reading({ gauge }: { gauge: Gauge }) {
       {gauge.marks.length > 0 && (
         <div className="eggs" aria-hidden="true">
           {gauge.marks.map((mark, index) => (
-            <span key={index} className={yolkOf(mark) > 0 ? undefined : "is-wanted"}>
-              <Egg have={yolkOf(mark)} size={26} />
+            <span key={index} className={mark >= 1 ? undefined : "is-wanted"}>
+              <Egg have={mark >= 1 ? YOLK.some : 0} size={26} />
             </span>
           ))}
         </div>
@@ -182,16 +182,26 @@ export function WeekPage() {
               </button>
             ))}
           </div>
-          <div className="offers" role="group" aria-label={w.which}>
-            {found.data?.map((one) => (
-              <button key={`${one.kind}-${one.id}-${one.vegetarian}`} type="button" className="choice" onClick={() => void pick(one)}>
-                {one.name}
-              </button>
+          {/* The days are a choice that stays; the plates are rows, each of which writes the meal down. */}
+          <ul className="shelves is-plain" aria-label={w.which}>
+            {found.data?.slice(0, MOST_MATCHES).map((one) => (
+              <li key={`${one.kind}-${one.id}-${one.vegetarian}`} className="shelf">
+                <div className="shelf-row">
+                  <button type="button" className="shelf-name is-undated" onClick={() => void pick(one)}>
+                    {one.name}
+                  </button>
+                </div>
+              </li>
             ))}
-            <button type="button" className="choice" onClick={() => void eat({ text: wanted }, wanted)}>
-              {w.asWritten(wanted)}
-            </button>
-          </div>
+            <li className="shelf">
+              <div className="shelf-row">
+                <button type="button" className="shelf-name is-undated" onClick={() => void eat({ text: wanted }, wanted)}>
+                  {wanted}
+                </button>
+                <span className="shelf-note">{w.onlyName}</span>
+              </div>
+            </li>
+          </ul>
         </>
       ) : (
         <p className="reading-basis">{w.logNote}</p>
@@ -206,7 +216,7 @@ export function WeekPage() {
       {data.meals.length > 0 && (
         <p className="note">
           {w.steers} {w.goal(es.diners.goals[data.goal] ?? "")}{" "}
-          <Link className="text-link" to="/settings">
+          <Link className="text-link" to={`/settings/diners/${data.owner_id}`}>
             {w.changeGoal}
           </Link>
         </p>
@@ -215,6 +225,7 @@ export function WeekPage() {
       {data.meals.length > 0 && (
         <section>
           <h2>{w.seen}</h2>
+          <p className="lead">{w.seenLead}</p>
           <ul className="shelves">
             {data.meals.map((meal) => {
               const key = meal.id ?? meal.group_id ?? meal.name;

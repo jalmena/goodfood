@@ -5,7 +5,7 @@ import { fetchFoods, list, takeBack, tellSeen, type Food, type Planned, type Sho
 import { Egg, YOLK } from "../../design-system/components/Egg";
 import { flush, listOrCopy, newId, say, waiting, watch, withUnsent } from "../../lib/outbox";
 import { Said, type Saying } from "../../design-system/components/Said";
-import { capital, es, fold, listed } from "../../lib/strings";
+import { capital, es, fold, listed, short } from "../../lib/strings";
 
 const c = es.shopping;
 const SHOPS: Shop[] = ["greengrocer", "supermarket", "other"];
@@ -53,16 +53,19 @@ function Row({
   );
 }
 
-/** A dish the list is made for: its name leads to it, and what it lacks is said under it. */
+/**
+ * A dish the list is made for, read as a row of the menu: how much of it is already at home, its minutes of
+ * work, and under its name what it lacks.
+ */
 function DishRow({ dish, editing, onRefuse }: { dish: Planned; editing: boolean; onRefuse: () => void }) {
   return (
-    <li className="shelf">
-      <div className="shelf-row">
-        <Link className="shelf-name is-undated" to={`/dishes/${dish.id}`}>
-          {dish.name}
-        </Link>
-        <span className="shelf-note">{dish.says}.</span>
-      </div>
+    <li className="dish">
+      <Egg have={dish.have} size={34} />
+      <Link className="dish-name" to={`/dishes/${dish.id}`}>
+        {dish.name}
+      </Link>
+      <span className="dish-time">{es.menu.minutes(dish.hands_on_min)}</span>
+      <span className="dish-why">{dish.says}.</span>
       {editing && (
         <div className="editor" role="group" aria-label={c.about(dish.name)}>
           <button type="button" className="choice" onClick={onRefuse}>
@@ -206,6 +209,11 @@ export function ShoppingPage() {
 
   const shopping = withUnsent(data.list, unsent);
   const toBuy = shopping.lines.filter((line) => !line.bought).length;
+  const touchable = shopping.lines.length + shopping.dishes.length > 0;
+  const touchUp = () => {
+    setEditing(!editing);
+    setOpen(undefined);
+  };
   const options = (line: ShopLine) => (
     <div className="editor" role="group" aria-label={c.about(line.name)}>
       {line.dishes.length > 0 && <p className="editor-note">{c.askedBy(listed(line.dishes))}</p>}
@@ -236,7 +244,14 @@ export function ShoppingPage() {
 
   return (
     <main className="page">
-      <h1>{c.title}</h1>
+      <div className="title">
+        <h1>{c.title}</h1>
+        {touchable && (
+          <button type="button" className="quiet-button is-muted" aria-pressed={editing} onClick={touchUp}>
+            {editing ? c.done : c.edit}
+          </button>
+        )}
+      </div>
       <p className="lead">{shopping.pantry_known ? shopping.says : c.unknown}</p>
       {!shopping.pantry_known && (
         <p className="actions">
@@ -273,7 +288,7 @@ export function ShoppingPage() {
             </button>
           ))}
           <button type="button" className="choice" onClick={() => add({ words: wanted })}>
-            {c.asWritten(wanted)}
+            {c.asWritten(short(wanted))}
           </button>
         </div>
       )}
@@ -282,7 +297,6 @@ export function ShoppingPage() {
           {c.failed}
         </p>
       )}
-      {editing && <p className="note">{c.editLead}</p>}
 
       {SHOPS.map((shop) => {
         const here = shopping.lines.filter((line) => line.shop === shop);
@@ -313,7 +327,7 @@ export function ShoppingPage() {
       {shopping.dishes.length > 0 && (
         <section>
           <h2>{c.dishes}</h2>
-          <ul className="shelves is-plain">
+          <ul className="dishes">
             {shopping.dishes.map((dish) => (
               <DishRow
                 key={dish.id}
@@ -328,21 +342,18 @@ export function ShoppingPage() {
         </section>
       )}
 
-      {shopping.lines.length + shopping.dishes.length > 0 && (
-        <p className="actions">
-          <button
-            type="button"
-            className={editing ? "button" : "button is-quiet"}
-            onClick={() => {
-              setEditing(!editing);
-              setOpen(undefined);
-            }}
-          >
-            {editing ? c.done : c.edit}
-          </button>
-        </p>
-      )}
-      <Said saying={saying} onUndo={() => back.current?.()} />
+      {/* While the list is touched up, the way out is always in sight, with what was just said above it. */}
+      <div className="foot">
+        <Said saying={saying} onUndo={() => back.current?.()} />
+        {editing && (
+          <div className="bar">
+            <p className="bar-count">{c.editLead}</p>
+            <button type="button" className="button" onClick={touchUp}>
+              {c.done}
+            </button>
+          </div>
+        )}
+      </div>
     </main>
   );
 }

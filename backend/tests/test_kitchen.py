@@ -58,6 +58,17 @@ def test_a_food_the_source_says_nothing_about_elsewhere_keeps_its_usual_shelf_li
     assert (eggs["place"], eggs["keeps"], eggs["usual"]) == ("pantry", 35, "fridge")
 
 
+def test_a_food_nobody_gave_a_freezing_time_for_can_still_be_kept_in_the_freezer(kitchen: TestClient) -> None:
+    answer = kitchen.put("/api/v1/foods/spinach/place", json={"place": "freezer"})
+    assert answer.status_code == 200, answer.text
+    spinach = answer.json()
+    # Nobody checked how long it freezes for, so it is counted on without a last day. What the source says of
+    # it is still said, for the fridge it is usually kept in.
+    assert (spinach["place"], spinach["keeps"], spinach["usual"]) == ("freezer", None, "fridge")
+    assert (spinach["elsewhere"], spinach["source"]) == ({"fridge": 5}, "foodkeeper")
+    assert offered(kitchen)["spinach"]["place"] == "freezer"
+
+
 def test_bread_kept_in_the_freezer_is_counted_on_for_as_long_as_it_freezes(kitchen: TestClient) -> None:
     bread = kitchen.put("/api/v1/foods/bread/place", json={"place": "freezer"}).json()
     assert (bread["place"], bread["keeps"], bread["usual"]) == ("freezer", 90, "pantry")

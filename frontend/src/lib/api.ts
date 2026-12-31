@@ -265,13 +265,15 @@ export interface Gauge {
   basis: string;
   standing: "established" | "estimated" | "disputed";
   leads: boolean;
-  /** One mark for each thing counted, from 0 to 1. At 0 it is a meal that did not get there, or a serving still wanted. */
+  /** One mark for each thing counted: 1 when the meal got there or the serving is there. A ceiling has none. */
   marks: number[];
 }
 
 export interface Week {
   day: string;
   since: string;
+  /** The owner, whose week this is, and what they are after. */
+  owner_id: string;
   goal: Goal;
   says: string;
   meals: Meal[];
@@ -323,6 +325,9 @@ export interface ShopLine {
 export interface Planned {
   id: string;
   name: string;
+  /** Minutes of hands-on work, and how much of the dish is already at home, from 0 to 1. */
+  hands_on_min: number;
+  have: number;
   lacks: string[];
   /** What it lacks, as a sentence: "Faltan salmón y espinacas". */
   says: string;

@@ -4,6 +4,7 @@ import { MenuPage } from "../features/menu/MenuPage";
 import { PantryPage } from "../features/pantry/PantryPage";
 import { ReviewPage } from "../features/pantry/ReviewPage";
 import { DinerPage } from "../features/settings/DinerPage";
+import { PlacesPage } from "../features/settings/PlacesPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { ShoppingPage } from "../features/shopping/ShoppingPage";
 import { WeekPage } from "../features/week/WeekPage";
@@ -29,6 +30,7 @@ export function Shell() {
         <Route path="/week" element={<WeekPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/settings/diners/:id" element={<DinerPage />} />
+        <Route path="/settings/places" element={<PlacesPage />} />
         {/* An address nothing answers to, an old bookmark among them, leads home. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
