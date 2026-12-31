@@ -1,12 +1,24 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchWeek, findPlates, forgetMeal, takeBack, tellAte, type Found, type Gauge, type Meal } from "../../lib/api";
+import {
+  fetchWeek,
+  findPlates,
+  forgetMeal,
+  takeBack,
+  tellAte,
+  tellVerdict,
+  type Found,
+  type Gauge,
+  type Liking,
+  type Meal,
+} from "../../lib/api";
 import { Egg, YOLK } from "../../design-system/components/Egg";
 import { Said, type Saying } from "../../design-system/components/Said";
 import { dayName, es } from "../../lib/strings";
 
 const w = es.week;
+const LIKINGS: Liking[] = ["again", "fine", "no"];
 /** How many days back a meal can be written down from this screen. */
 const DAYS_BACK = [0, 1, 2];
 /** The most plates offered for what is being typed. The best matches come first, and a phone has a keyboard up. */
@@ -42,7 +54,21 @@ function Reading({ gauge }: { gauge: Gauge }) {
  * A meal the week knows of, and the way to take it back: one written down by hand is forgotten, and a dish
  * that was cooked goes back to not having been, with the pantry getting its food again.
  */
-function Eaten({ meal, today, open, onToggle, onTakeBack }: { meal: Meal; today: string; open: boolean; onToggle: () => void; onTakeBack: () => void }) {
+function Eaten({
+  meal,
+  today,
+  open,
+  onToggle,
+  onTakeBack,
+  onSay,
+}: {
+  meal: Meal;
+  today: string;
+  open: boolean;
+  onToggle: () => void;
+  onTakeBack: () => void;
+  onSay: (liking: Liking) => void;
+}) {
   return (
     <li className={meal.known ? "shelf" : "shelf is-wanted"}>
       <div className="shelf-row">
@@ -55,6 +81,23 @@ function Eaten({ meal, today, open, onToggle, onTakeBack }: { meal: Meal; today:
       </div>
       {open && (
         <div className="editor" role="group" aria-label={w.about(meal.name)}>
+          {/* What was said of a dish that was cooked shows here, where it can be said again at any time. */}
+          {!meal.outside && meal.group_id && (
+            <div className="editor-ask" role="group" aria-label={w.howWasIt}>
+              <p className="editor-note">{w.howWasIt}</p>
+              {LIKINGS.map((one) => (
+                <button
+                  key={one}
+                  type="button"
+                  className="choice"
+                  aria-pressed={meal.liking === one}
+                  onClick={() => onSay(one)}
+                >
+                  {es.moment.likings[one]}
+                </button>
+              ))}
+            </div>
+          )}
           <button type="button" className="choice" onClick={onTakeBack}>
             {meal.outside ? w.notEaten : w.notCooked}
           </button>
@@ -104,6 +147,19 @@ export function WeekPage() {
       setSaying({ text: es.said.undone });
       setOpen(undefined);
       await refresh(!meal.outside);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  /** Say, or say again, how a dish that was cooked turned out. The menu follows it. */
+  async function sayHowItWas(meal: Meal, liking: Liking) {
+    if (!meal.group_id) return;
+    setFailed(false);
+    try {
+      await tellVerdict(meal.group_id, { liking });
+      setSaying({ text: es.moment.said[liking] });
+      await Promise.all(["week", "menu", "dish", "shopping"].map((key) => client.invalidateQueries({ queryKey: [key] })));
     } catch {
       setFailed(true);
     }
@@ -237,6 +293,7 @@ export function WeekPage() {
                   open={open === key}
                   onToggle={() => setOpen(open === key ? undefined : key)}
                   onTakeBack={() => void takeMealBack(meal)}
+                  onSay={(liking) => void sayHowItWas(meal, liking)}
                 />
               );
             })}

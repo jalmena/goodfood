@@ -28,6 +28,8 @@ export interface Seat {
   id: string;
   name: string;
   eats: boolean;
+  /** Here just for today: a guest added on the spot, who starts at the table. */
+  today: boolean;
 }
 
 export type Diet = "vegan" | "vegetarian" | "pescatarian" | "omnivore";
@@ -69,6 +71,8 @@ export interface Menu {
   pantry_known: boolean;
   /** The dish cooked a while ago that nobody has said anything about, when it is worth one more question. */
   ask: { group_id: string; dish_id: string; name: string } | null;
+  /** The dishes this kitchen cannot cook, for want of something they need. A short menu may be its doing. */
+  left_out: number;
 }
 
 export interface Food {
@@ -281,6 +285,8 @@ export interface Meal {
   outside: boolean;
   /** Whether goodfood knows what it held. A meal known only by its name counts for nothing. */
   known: boolean;
+  /** What the cook said of a dish they cooked. Null until they say, and for a meal eaten out. */
+  liking: Liking | null;
 }
 
 /** One thing the week reads, against its yardstick. */

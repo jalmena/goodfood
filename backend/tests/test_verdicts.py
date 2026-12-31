@@ -175,6 +175,17 @@ def test_taking_a_cooking_back_takes_what_was_said_with_it(home: TestClient, clo
     assert home.get(f"/api/v1/dishes/{TUNA}").json()["last_time"] is None
 
 
+def test_the_week_shows_what_was_said_of_each_dish_so_it_can_be_said_again(home: TestClient) -> None:
+    group = cook(home)["group_id"]
+    assert [meal["liking"] for meal in home.get("/api/v1/week").json()["meals"]] == [None]
+
+    say(home, group, liking="no")
+    assert [meal["liking"] for meal in home.get("/api/v1/week").json()["meals"]] == ["no"]
+    home.post("/api/v1/week/meals", json={"plate": "paella"})
+    seen = home.get("/api/v1/week").json()["meals"]
+    assert sorted(str(meal["liking"]) for meal in seen) == ["None", "no"]  # a meal eaten out has no verdict
+
+
 # Asking once more, after the meal.
 
 

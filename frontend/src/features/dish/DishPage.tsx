@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchDish, takeBack, tellCooked, type Line, type Made } from "../../lib/api";
@@ -46,6 +46,8 @@ export function DishPage() {
   const [saying, setSaying] = useState<Saying>();
   // The cooking just said, while its moment is on the screen.
   const [made, setMade] = useState<Made>();
+  const [telling, setTelling] = useState(false);
+  const cook = useRef<HTMLButtonElement>(null);
   const [failed, setFailed] = useState(false);
   const { data: page, isPending, isError, refetch } = useQuery({
     queryKey: ["dish", id, vegetarian, portions ?? "as written", guests.join(",")],
@@ -55,8 +57,13 @@ export function DishPage() {
 
   const refresh = () => Promise.all(["pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 
-  /** The dish was cooked: the moment covers the screen, says so and asks what only the cook knows. */
+  /**
+   * The dish was cooked: the moment covers the screen, says so and asks what only the cook knows. The button
+   * waits while the server is told, so a second tap with a wet thumb does not cook the dish twice.
+   */
   async function cooked(served: number) {
+    if (telling) return;
+    setTelling(true);
     setFailed(false);
     try {
       setMade(await tellCooked(id, vegetarian, served, guests));
@@ -64,6 +71,8 @@ export function DishPage() {
       await refresh();
     } catch {
       setFailed(true);
+    } finally {
+      setTelling(false);
     }
   }
 
@@ -72,6 +81,16 @@ export function DishPage() {
     setMade(undefined);
     void refresh();
   }
+
+  // When the moment goes, the focus goes back to where the cook left it, and not to the top of the page.
+  const shown = useRef(false);
+  useEffect(() => {
+    if (made) shown.current = true;
+    else if (shown.current) {
+      shown.current = false;
+      cook.current?.focus();
+    }
+  }, [made]);
 
   async function undo(groupId: string) {
     setFailed(false);
@@ -188,7 +207,7 @@ export function DishPage() {
         </p>
       )}
       <p className="actions">
-        <button type="button" className="button" onClick={() => void cooked(page.portions)}>
+        <button ref={cook} type="button" className="button" disabled={telling} onClick={() => void cooked(page.portions)}>
           {d.cooked}
         </button>
       </p>

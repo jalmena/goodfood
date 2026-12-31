@@ -44,14 +44,16 @@ function Stepper({
 /** A diner, as the settings list them: the name leads to the profile, and a line says what it holds. */
 function Person({ diner }: { diner: Diner }) {
   const g = es.diners;
-  const said = g.summary(g.diets[diner.diet] ?? "", g.appetites[String(diner.appetite)] ?? "", g.goals[diner.goal] ?? "");
+  const [diet, appetite] = [g.diets[diner.diet] ?? "", g.appetites[String(diner.appetite)] ?? ""];
+  // Of a guest for today, the line says the one thing with a date on it, and in one piece.
+  const said = diner.only_on ? g.summaryToday(diet, appetite) : g.summary(diet, appetite, g.goals[diner.goal] ?? "");
   return (
     <li className="shelf">
       <div className="shelf-row">
         <Link className="shelf-name is-undated" to={`/settings/diners/${diner.id}`}>
           {diner.name}
         </Link>
-        <span className="shelf-note">{diner.only_on ? `${said} ${g.onlyToday}` : said}</span>
+        <span className="shelf-note">{said}</span>
       </div>
     </li>
   );

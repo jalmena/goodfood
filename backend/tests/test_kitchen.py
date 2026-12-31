@@ -142,6 +142,16 @@ def test_the_household_says_what_its_kitchen_has_and_a_dish_that_asks_for_more_l
     assert back.status_code == 200 and ROAST in on_the_menu(kitchen)
 
 
+def test_the_menu_says_how_many_dishes_the_kitchen_leaves_out(kitchen: TestClient) -> None:
+    with_a_chicken_to_roast(kitchen)
+    assert kitchen.get("/api/v1/menu").json()["left_out"] == 0
+
+    assert kitchen.put("/api/v1/kitchen", json={"equipment": ["forced-air"]}).status_code == 200
+    short = kitchen.get("/api/v1/menu").json()
+    # Nearly every dish wants the hob. A menu this short is the kitchen's doing, not the pantry's, and says so.
+    assert short["left_out"] >= 18 and [dish["id"] for dish in short["dishes"]] == [ROAST]
+
+
 def test_the_shopping_list_plans_no_dish_this_kitchen_cannot_cook(kitchen: TestClient) -> None:
     with_a_chicken_to_roast(kitchen)
     assert kitchen.get("/api/v1/shopping").json()["dishes"]

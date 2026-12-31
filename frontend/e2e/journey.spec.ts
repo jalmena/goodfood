@@ -72,6 +72,7 @@ test("a dish is cooked: the moment says so and asks, and what is answered is kep
   await fits(page);
   await moment.getByRole("button", { name: "Listo" }).click();
   await expect(moment).toBeHidden();
+  await expect(page.getByRole("button", { name: "Lo he cocinado" })).toBeFocused();
 
   // The dish says it back, the pantry has no macaroni left, and the week has seen a meal.
   await expect(page.getByText("La última vez fue para repetir. Te llevó más tiempo del que digo.")).toBeVisible();
@@ -89,7 +90,23 @@ test("a cooking said by mistake is taken back from the moment itself", async ({ 
   await page.getByRole("button", { name: "Lo he cocinado" }).click();
   const moment = page.getByRole("dialog");
   await expect(moment.getByRole("heading", { level: 1 })).toContainText("Hecho");
+  // What has not come up yet is not there to be hit: the keyframe it rises from hides it.
+  const risesFrom = await page.evaluate(() =>
+    [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .filter((rule): rule is CSSKeyframesRule => rule instanceof CSSKeyframesRule && rule.name === "moment-rise")
+      .map((rule) => (rule.cssRules[0] as CSSKeyframeRule).style.visibility),
+  );
+  expect(risesFrom).toEqual(["hidden"]);
+
+  // Taking it back gives the food to the pantry again, so it asks first, and "no" leaves everything as it was.
   await moment.getByRole("button", { name: "No lo he cocinado" }).click();
+  await expect(moment.getByText("¿Lo quito?")).toBeVisible();
+  await accessible(page, "the moment, asking before it takes the cooking back");
+  await moment.getByRole("button", { name: "No, dejarlo" }).click();
+  await expect(moment.getByRole("button", { name: "Listo" })).toBeVisible();
+  await moment.getByRole("button", { name: "No lo he cocinado" }).click();
+  await moment.getByRole("button", { name: "Sí, no lo cociné" }).click();
 
   await expect(moment).toBeHidden();
   await expect(page.getByText("Deshecho.")).toBeVisible();
@@ -148,6 +165,16 @@ test("a meal eaten out is written down by name and counts for the week alone", a
   expect(seen.meals.filter((meal) => meal.outside)).toHaveLength(1);
   const pantry = await tell<{ food: { id: string } }[]>(page, "GET", "/api/v1/pantry");
   expect(pantry.map((item) => item.food.id)).toContain("canned-tuna"); // the pantry heard nothing of it
+
+  // What was said of a dish that was cooked shows beside it, and can be said again here.
+  // The macaroni were cooked twice: the first time is the one something was said of.
+  await page.getByRole("button", { name: TUNA, exact: true }).first().click();
+  const how = page.getByRole("group", { name: "¿Qué tal estaba?" });
+  await expect(how.getByRole("button", { name: "Para repetir" })).toHaveAttribute("aria-pressed", "true");
+  await how.getByRole("button", { name: "Bien", exact: true }).click();
+  await expect(how.getByRole("button", { name: "Bien", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Bien. Apuntado.")).toBeVisible();
+  await accessible(page, "the week, with a dish opened");
 });
 
 test("the household says how it cooks, and somebody turns up for lunch", async ({ page }) => {
@@ -169,6 +196,16 @@ test("the household says how it cooks, and somebody turns up for lunch", async (
   await accessible(page, "the settings");
   await fits(page);
 
+  // A kitchen without a hob cooks next to nothing. The menu says that is why it is short, and where to look.
+  await kitchen.getByRole("button", { name: "Fuego" }).click();
+  await expect(kitchen.getByRole("button", { name: "Fuego" })).toHaveAttribute("aria-pressed", "false");
+  await page.goto("/");
+  await expect(page.getByText(/Tu cocina deja fuera \d+ platos/)).toBeVisible();
+  await accessible(page, "a menu the kitchen leaves short");
+  await page.getByRole("link", { name: "Revisarla en ajustes" }).click();
+  await page.getByRole("group", { name: "Cocina" }).getByRole("button", { name: "Fuego" }).click();
+  await expect(page.getByRole("group", { name: "Cocina" }).getByRole("button", { pressed: true })).toHaveCount(7);
+
   // The menu leads to a guest for today, and gets them back at the table.
   await page.goto("/");
   await page.getByRole("link", { name: "Hoy come alguien más" }).click();
@@ -182,8 +219,23 @@ test("the household says how it cooks, and somebody turns up for lunch", async (
   await page.getByRole("button", { name: "Guardar" }).click();
 
   await expect(page.getByRole("switch", { name: "Hoy come Pau" })).toBeChecked();
+  // Whoever eats today stays at the table: a dish opened and left, and the application opened again.
+  await page.getByRole("list").getByRole("link").first().click();
+  await page.getByRole("link", { name: "Volver a la carta" }).click();
+  await expect(page.getByRole("switch", { name: "Hoy come Pau" })).toBeChecked();
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Hoy come Pau" })).toBeChecked();
+  // Switched off by the cook, they stay off.
+  await page.getByRole("switch", { name: "Hoy come Pau" }).uncheck();
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Hoy come Pau" })).not.toBeChecked();
+
   await page.goto("/settings");
-  await expect(page.getByText("Ni carne ni pescado. Una ración. Comer bien. Solo hoy.")).toBeVisible();
+  await expect(page.getByText("Ni carne ni pescado. Una ración. Solo\u00a0hoy.")).toBeVisible();
+  // Of somebody here for a day, nobody is asked what they want from their food.
+  await page.getByRole("link", { name: "Pau", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Viene" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Objetivo" })).toHaveCount(0);
 });
 
 test("an address nobody serves leads home", async ({ page }) => {
