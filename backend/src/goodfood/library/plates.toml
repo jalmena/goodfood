@@ -1,0 +1,327 @@
+# Everyday plates: what somebody eats out, or out of a lunchbox somebody else filled.
+#
+# They are for the week's compass only. Nothing here touches the pantry. A plate is a standard one: what a
+# restaurant serves, or a grandmother ladles out, to one person. `also` holds other names it is found by.
+#
+# A plate is described in one of two ways.
+#
+# Read whole from the table: `ciqual` is the dish in the ANSES-CIQUAL table 2020 (the same one the catalogue
+# reads the protein of its foods from, cited at the top of foods.toml), `protein_g` its protein in 100 g and
+# `grams` what a standard plate of it weighs, which is an estimate. Since the table does not say what a dish
+# is made of, `has` says what it counts as (legumes, fish, oily-fish, poultry, red-meat, processed-meat,
+# vegetables, fruit) and `plants` names the plant foods in it, by their id in the catalogue.
+#
+# Made of foods: `made_of` lists the foods of the catalogue in a standard plate, each in its own unit, as
+# they are bought. Everything else is worked out from them. `has` then only adds what the catalogue has no
+# food for: the chorizo in the lentils.
+#
+# A test reads every `protein_g` again from the table.
+
+# Read whole from the table.
+
+[paella]
+name = "Paella"
+also = ["arroz con marisco", "arroz al horno"]
+grams = 350
+ciqual = 25031
+protein_g = 7.86
+has = ["fish", "poultry"]
+plants = ["round-rice", "green-beans", "tomato"]
+
+[pasta-bolognese]
+name = "Pasta boloñesa"
+also = ["espaguetis boloñesa", "macarrones con carne", "macarrones con chorizo"]
+grams = 350
+ciqual = 25085
+protein_g = 5.32
+has = ["red-meat"]
+plants = ["macaroni", "tomato", "onion"]
+
+[pasta-carbonara]
+name = "Pasta carbonara"
+also = ["espaguetis carbonara"]
+grams = 350
+ciqual = 25135
+protein_g = 5.91
+has = ["processed-meat"]
+plants = ["spaghetti"]
+
+[lasagna]
+name = "Lasaña de carne"
+also = ["canelones"]
+grams = 300
+ciqual = 25081
+protein_g = 6.29
+has = ["red-meat"]
+plants = ["flour", "tomato"]
+
+[fried-rice]
+name = "Arroz tres delicias"
+also = ["arroz frito", "arroz chino"]
+grams = 300
+ciqual = 25088
+protein_g = 5.46
+has = ["processed-meat"]
+plants = ["round-rice", "frozen-peas", "carrot"]
+
+[pizza]
+name = "Pizza"
+grams = 350
+ciqual = 25516
+protein_g = 10.7
+plants = ["flour", "tomato"]
+
+[hamburger]
+name = "Hamburguesa"
+also = ["hamburguesa completa", "burger"]
+grams = 220
+ciqual = 25413
+protein_g = 13.3
+has = ["red-meat"]
+plants = ["bread"]
+
+[burrito]
+name = "Burrito"
+grams = 250
+ciqual = 25459
+protein_g = 8.0
+has = ["red-meat"]
+plants = ["wheat-tortilla", "black-beans"]
+
+[fajitas]
+name = "Fajitas"
+also = ["tacos"]
+grams = 250
+ciqual = 25460
+protein_g = 12.7
+has = ["poultry", "vegetables"]
+plants = ["wheat-tortilla", "red-pepper", "green-pepper", "onion"]
+
+[sushi]
+name = "Sushi"
+also = ["maki", "nigiri"]
+grams = 250
+ciqual = 25456
+protein_g = 6.69
+has = ["fish"]
+plants = ["round-rice"]
+
+[kebab]
+name = "Kebab"
+also = ["durum", "shawarma"]
+grams = 300
+ciqual = 25428
+protein_g = 15.2
+has = ["red-meat"]
+plants = ["bread", "lettuce", "tomato", "onion"]
+
+[ham-and-cheese-toastie]
+name = "Sándwich mixto"
+also = ["bikini", "sándwich de jamón y queso"]
+grams = 150
+ciqual = 25400
+protein_g = 14.3
+has = ["processed-meat"]
+plants = ["sliced-bread"]
+
+[couscous-with-chicken]
+name = "Cuscús con pollo"
+grams = 350
+ciqual = 25138
+protein_g = 7.5
+has = ["poultry", "vegetables"]
+plants = ["couscous", "carrot", "zucchini", "chickpeas"]
+
+[beef-stew]
+name = "Estofado de ternera"
+also = ["carne guisada", "ragú", "guiso de carne"]
+grams = 300
+ciqual = 25065
+protein_g = 13.2
+has = ["red-meat", "vegetables"]
+plants = ["carrot", "onion", "potato"]
+
+[vegetable-soup]
+name = "Sopa o crema de verduras"
+also = ["puré de verduras", "crema de calabaza", "crema de calabacín", "sopa"]
+grams = 300
+ciqual = 25969
+protein_g = 1.27
+has = ["vegetables"]
+plants = ["carrot", "leek", "potato"]
+
+[pasta-salad]
+name = "Ensalada de pasta"
+grams = 300
+ciqual = 25615
+protein_g = 5.7
+plants = ["fusilli", "tomato"]
+
+[falafel]
+name = "Falafel"
+also = ["hummus"]
+grams = 200
+ciqual = 25571
+protein_g = 8.25
+has = ["legumes"]
+plants = ["chickpeas"]
+
+[chicken-curry]
+name = "Pollo al curri"
+also = ["pollo tikka masala", "curry de pollo"]
+grams = 300
+ciqual = 25174
+protein_g = 10.6
+has = ["poultry"]
+plants = ["onion"]
+
+[bean-stew-with-pork]
+name = "Fabada"
+also = ["alubias con chorizo", "judías con chorizo", "pochas"]
+grams = 350
+ciqual = 25098
+protein_g = 8.3
+has = ["legumes", "processed-meat"]
+plants = ["dried-beans"]
+
+[spanish-omelette]
+name = "Tortilla de patatas"
+also = ["tortilla española", "pincho de tortilla"]
+grams = 200
+ciqual = 22510
+protein_g = 5.56
+plants = ["potato", "onion"]
+
+[gazpacho]
+name = "Gazpacho"
+also = ["salmorejo"]
+grams = 250
+ciqual = 25967
+protein_g = 0.65
+has = ["vegetables"]
+plants = ["tomato", "cucumber", "green-pepper", "garlic"]
+
+[chili-con-carne]
+name = "Chili con carne"
+grams = 300
+ciqual = 25111
+protein_g = 7.13
+has = ["legumes", "red-meat"]
+plants = ["black-beans", "tomato", "onion"]
+
+[croissant]
+name = "Cruasán"
+also = ["bollo", "bollería", "napolitana"]
+grams = 60
+ciqual = 7602
+protein_g = 6.65
+plants = ["flour"]
+
+# Made of foods of the catalogue.
+
+[cocido]
+name = "Cocido"
+also = ["cocido madrileño", "puchero", "escudella"]
+made_of = { dried-chickpeas = 80, chicken-thigh = 80, pork-loin = 50, potato = 100, carrot = 50, cabbage = 0.1, soup-noodles = 20 }
+has = ["processed-meat"]
+
+[lentils-with-chorizo]
+name = "Lentejas con chorizo"
+also = ["lentejas guisadas", "lentejas estofadas", "lentejas de la abuela", "lentejas de la yaya"]
+made_of = { dried-lentils = 80, potato = 80, carrot = 40, onion = 0.25 }
+has = ["processed-meat"]
+
+[chickpea-stew]
+name = "Potaje de garbanzos"
+also = ["potaje de vigilia", "garbanzos guisados"]
+made_of = { dried-chickpeas = 80, spinach = 100, egg = 0.5, onion = 0.25 }
+
+[mixed-salad]
+name = "Ensalada mixta"
+also = ["ensalada", "ensalada de la casa"]
+made_of = { lettuce = 0.25, tomato = 1, onion = 0.25, canned-tuna = 1, egg = 1, olives = 20 }
+
+[russian-salad]
+name = "Ensaladilla rusa"
+made_of = { potato = 150, carrot = 40, frozen-peas = 30, canned-tuna = 0.5, egg = 0.5 }
+
+[roast-chicken]
+name = "Pollo asado con patatas"
+also = ["pollo al horno", "pollo a l'ast"]
+made_of = { chicken-thigh = 220, potato = 200 }
+
+[grilled-chicken]
+name = "Pechuga a la plancha con ensalada"
+also = ["pollo a la plancha", "filete de pollo"]
+made_of = { chicken-breast = 180, lettuce = 0.2, tomato = 0.5 }
+
+[steak-and-chips]
+name = "Filete con patatas"
+also = ["ternera a la plancha", "entrecot", "bistec", "chuletón"]
+made_of = { minced-beef = 160, potato = 200 }
+
+[pork-loin-and-peppers]
+name = "Lomo con pimientos"
+also = ["lomo a la plancha", "cinta de lomo", "chuleta de cerdo"]
+made_of = { pork-loin = 150, green-pepper = 1, potato = 100 }
+
+[meatballs]
+name = "Albóndigas en salsa"
+made_of = { minced-beef = 150, crushed-tomato = 80, onion = 0.25, potato = 100 }
+
+[grilled-white-fish]
+name = "Pescado a la plancha con ensalada"
+also = ["merluza a la plancha", "lubina", "dorada", "pescado al horno", "bacalao"]
+made_of = { hake = 180, lettuce = 0.2, tomato = 0.5 }
+
+[grilled-salmon]
+name = "Salmón a la plancha con verduras"
+made_of = { salmon = 160, zucchini = 0.5, red-pepper = 0.5 }
+
+[poke]
+name = "Poke de salmón"
+also = ["poke bowl"]
+made_of = { round-rice = 80, salmon = 100, avocado = 0.5, cucumber = 0.25 }
+
+[fried-eggs-and-chips]
+name = "Huevos fritos con patatas"
+also = ["huevos rotos"]
+made_of = { egg = 2, potato = 200 }
+
+[french-omelette]
+name = "Tortilla francesa"
+also = ["revuelto", "huevos revueltos"]
+made_of = { egg = 2, bread = 40 }
+
+[ham-sandwich]
+name = "Bocadillo de jamón"
+also = ["bocata de jamón", "montadito de jamón"]
+made_of = { bread = 120, serrano-ham = 50, tomato = 0.5 }
+
+[tuna-sandwich]
+name = "Bocadillo de atún"
+also = ["bocata vegetal", "sándwich vegetal"]
+made_of = { bread = 120, canned-tuna = 1.5, lettuce = 0.1, tomato = 0.5 }
+
+[omelette-sandwich]
+name = "Bocadillo de tortilla"
+made_of = { bread = 120, egg = 2, potato = 100 }
+
+[pork-sandwich]
+name = "Bocadillo de lomo"
+also = ["bocata de lomo", "pepito"]
+made_of = { bread = 120, pork-loin = 100 }
+
+[tomato-toast]
+name = "Tostada con tomate"
+also = ["pan con tomate", "tostada con aceite"]
+made_of = { bread = 80, tomato = 0.5 }
+
+[fruit]
+name = "Una pieza de fruta"
+also = ["fruta", "manzana", "plátano", "naranja", "mandarina", "pera"]
+made_of = { apple = 1 }
+
+[yogurt]
+name = "Un yogur"
+made_of = { yogurt = 1 }

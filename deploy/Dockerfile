@@ -8,8 +8,6 @@ RUN corepack enable
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
-# The stylesheet imports the design tokens from brand/, one level above the frontend.
-COPY brand/tokens.css /src/brand/tokens.css
 RUN pnpm build
 
 FROM python:3.13-slim AS backend

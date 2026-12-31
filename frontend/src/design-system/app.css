@@ -1,0 +1,226 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, locked in DESIGN.md · vibe: "Besley, egg, aubergine, quiff"
+ * paper: oklch(27% 0.075 335) · accent: oklch(83% 0.168 86) · display: Besley · body: Albert Sans
+ * nav: four text tabs at the foot of the screen · signature: the menu, a printed one whose price column is minutes · states: loading, error, empty, full
+ * axes: dark/slab-serif/warm · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, by design: every screen shares the locked system */
+/* Hallmark · dismissed 23 · the days figure is one numeral, chosen by the owner in round 3, and the only display type set in yolk */
+/* Hallmark · waive 39b · the name of a pantry row is its control and the row, 48px or taller, is its hit area · DESIGN.md makes a whole menu row one target, as on the menu */
+@import "./tokens.css";
+
+@font-face { font-family: "Besley"; src: url("/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Albert Sans"; src: url("/fonts/albert-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 30%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2 { font-family: var(--font-display); font-synthesis: none; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { text-wrap: pretty; }
+svg, img { display: block; }
+button, input { font: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The shell: one column the width of a phone, the tabs at its foot. */
+.app { --tabs-height: calc(50px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: 100dvh; max-width: 30rem; margin-inline: auto; }
+.menu { flex: 1; padding-bottom: var(--space-lg); }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-sm); padding: var(--space-lg) var(--space-lg) var(--space-sm); }
+.logo { flex: 0 1 132px; min-width: 0; height: auto; }
+/* The date sits on the wordmark's baseline, not under its descender. */
+.top time { translate: 0 -6px; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+
+/* How many days of good eating the home holds. */
+.range { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-md); padding: var(--space-xs) var(--space-lg) var(--space-md); border-bottom: 3px double var(--color-ink); }
+.range-figure { font-family: var(--font-display); font-weight: 900; font-size: var(--text-figure); line-height: 0.9; color: var(--color-accent); font-variant-numeric: lining-nums tabular-nums; margin-inline-start: -0.055em; }
+.range-title { font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); line-height: 1.15; }
+.eggs { display: flex; flex-wrap: wrap; gap: var(--space-2xs); padding-block: var(--space-2xs); }
+.range-note { font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink-2); }
+.egg-white { fill: var(--color-ink); }
+.egg-yolk { fill: var(--color-accent); }
+
+.guest { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--space-2xs) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); cursor: pointer; }
+.switch { appearance: none; position: relative; flex: none; width: 44px; height: 26px; margin: 0; border: 1px solid var(--color-muted); border-radius: var(--radius-pill); background: var(--color-paper-3); cursor: pointer; }
+.switch::after { content: ""; position: absolute; inset-block: 2px; inset-inline-start: 2px; width: 20px; border-radius: 50%; background: var(--color-ink); transition: transform var(--dur-micro) var(--ease-in-out); }
+.switch:hover { border-color: var(--color-ink); }
+.switch:active::after { transform: translateX(3px); }
+.switch:checked { border-color: var(--color-accent); }
+.switch:checked::after { transform: translateX(18px); background: var(--color-accent); }
+.switch:checked:active::after { transform: translateX(15px); }
+.switch:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* The menu, as a printed one. Leaders run from the last word of a dish to its minutes. */
+h2 { margin: var(--space-lg) var(--space-lg) var(--space-2xs); font-size: var(--text-lg); font-weight: 800; line-height: 1.2; }
+.dishes { list-style: none; padding: 0 var(--space-lg); }
+.dish { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: var(--space-sm); row-gap: var(--space-3xs); align-items: last baseline; padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.dish .egg { grid-row: 1 / span 2; align-self: center; }
+.dish-name { grid-column: 2; display: block; overflow: hidden; color: inherit; text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.04rem; line-height: 1.22; }
+.dish-name::after { content: " . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ." / ""; display: inline-block; width: 0; white-space: nowrap; padding-inline-start: var(--space-xs); font-family: var(--font-body); font-weight: 400; color: var(--color-muted); }
+.dish-name::before { content: ""; position: absolute; inset: 0; }
+.dish:hover .dish-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.dish-name:focus-visible { outline: none; }
+.dish:has(.dish-name:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.dish-time { grid-column: 3; font-family: var(--font-display); font-weight: 600; font-size: 1.04rem; line-height: 1.22; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.dish-why { grid-column: 2 / -1; font-size: var(--text-sm); color: var(--color-muted); }
+.dish-why.is-good { color: var(--color-ink); }
+.dish-why.is-food { color: var(--color-accent); }
+.dish-total { color: var(--color-muted); }
+.alert { margin: var(--space-sm) var(--space-lg) 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); font-size: var(--text-sm); }
+
+.note { padding: var(--space-md) var(--space-lg) 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+.quiet { color: var(--color-muted); }
+
+.tabs { position: sticky; bottom: 0; z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); border-top: 2px solid var(--color-ink); background: var(--color-paper); }
+.tab { display: grid; place-items: center; min-height: 48px; padding: var(--space-sm) var(--space-2xs); border-top: 3px solid transparent; color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.tab:hover { color: var(--color-ink); }
+.tab:focus-visible { outline-offset: -3px; }
+.tab:active { color: var(--color-ink-2); }
+.tab[aria-current="page"] { color: var(--color-ink); background: var(--color-paper-2); border-top-color: var(--color-accent); }
+
+/* The states of a screen that is waiting for its data, or could not get it. */
+.state { display: grid; gap: var(--space-md); justify-items: start; padding: var(--space-xl) var(--space-lg); }
+.button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; text-decoration: none; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+/* 40px to the eye, 44px to the finger. */
+.button::after { content: ""; position: absolute; inset-block: calc(var(--space-3xs) * -1); inset-inline: 0; }
+.button:hover { background: var(--color-ink); }
+.button:active { transform: translateY(1px); }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.button.is-quiet { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.button.is-quiet:hover { background: var(--color-paper-2); }
+.button.is-quiet:active { background: var(--color-paper-3); }
+.bones { display: grid; gap: var(--space-md); padding: var(--space-xl) var(--space-lg); }
+.bone { height: 56px; border-radius: var(--radius-card); background: var(--color-paper-2); }
+.bone.is-figure { height: 96px; }
+
+/* The screens after the menu share one page: a title, a line under it and sections under the menu's headings. */
+.page { flex: 1; padding-bottom: var(--space-xl); }
+.page > h1 { padding: var(--space-xl) var(--space-lg) 0; font-size: var(--text-2xl); font-weight: 800; line-height: 1.15; }
+.lead { padding: var(--space-xs) var(--space-lg) 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+.note.first { padding-top: var(--space-xs); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-md) var(--space-lg) 0; }
+.quiet-button { position: relative; min-height: 40px; padding: 0 var(--space-sm); border: 0; background: none; color: var(--color-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.quiet-button::after { content: ""; position: absolute; inset-block: calc(var(--space-3xs) * -1); inset-inline: 0; }
+.quiet-button:hover { color: var(--color-ink); }
+.quiet-button.is-muted { padding-inline: 0; color: var(--color-muted); font-weight: 400; }
+.quiet-button.is-muted:hover { color: var(--color-ink); }
+.quiet-link { color: var(--color-muted); text-underline-offset: 3px; }
+.quiet-link:hover { color: var(--color-ink); }
+.quiet-link:active { color: var(--color-ink-2); }
+.quiet-button:active { transform: translateY(1px); }
+
+/* Adding a food by its name. */
+.add { display: grid; gap: var(--space-2xs); padding: var(--space-lg) var(--space-lg) 0; }
+.add label { font-size: var(--text-sm); color: var(--color-ink-2); }
+.add input, .field input { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); }
+.add input::placeholder { color: var(--color-muted); }
+/* The browser's own clear button comes in its own colours; the field is cleared by hand. */
+.add input::-webkit-search-cancel-button { display: none; }
+.add input:hover, .field input:hover { border-color: var(--color-ink); }
+
+/* The account: making this goodfood one's own, and signing in to it. */
+.form { display: grid; gap: var(--space-md); padding: var(--space-lg) var(--space-lg) 0; }
+.field { display: grid; gap: var(--space-2xs); }
+.field label { font-size: var(--text-sm); color: var(--color-ink-2); }
+.hint { font-size: var(--text-xs); color: var(--color-muted); }
+.alert.flush { margin: 0; }
+
+/* The pantry: a shelf for each food, read like a row of the menu. The yolk is how much there is. */
+.shelves { list-style: none; padding: 0 var(--space-lg); }
+.shelf { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.shelf-row { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: var(--space-sm); row-gap: var(--space-3xs); align-items: last baseline; min-height: 48px; padding: var(--space-sm) 0; }
+.shelf-row .egg { grid-row: 1 / span 2; align-self: center; }
+.shelf-name { grid-column: 2; display: block; overflow: hidden; padding: 0; border: 0; background: none; color: inherit; text-align: start; font-family: var(--font-display); font-weight: 600; font-size: 1.04rem; line-height: 1.22; cursor: pointer; }
+.shelf-name::before { content: ""; position: absolute; inset: 0; }
+.shelf-name:focus-visible { outline: none; }
+.shelf-row:has(.shelf-name:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.shelf-name::after { content: " . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ." / ""; display: inline-block; width: 0; white-space: nowrap; padding-inline-start: var(--space-xs); font-family: var(--font-body); font-weight: 400; color: var(--color-muted); }
+/* Leaders lead to something: a food with no date to plan around has none. */
+.shelf-name.is-undated::after { content: none; }
+.shelf-days { grid-column: 3; font-family: var(--font-display); font-weight: 600; font-size: 1.04rem; line-height: 1.22; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; color: var(--color-muted); }
+.shelf-days.is-hurry { color: var(--color-ink); }
+.shelf-note { grid-column: 2 / -1; font-size: var(--text-sm); color: var(--color-muted); }
+.shelf-row:hover .shelf-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.shelf-name:active { color: var(--color-ink-2); }
+/* A list of foods with no amount to show: no egg, so no column kept for it. */
+.shelves.is-plain .shelf-row { grid-template-columns: minmax(0, 1fr) auto; }
+.shelves.is-plain .shelf-name, .shelves.is-plain .shelf-note { grid-column: 1 / -1; }
+.shelves.is-plain .editor { padding-inline-start: 0; }
+.editor { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: 0 0 var(--space-md) var(--space-xl); }
+.choice { position: relative; min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-muted); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.choice::after { content: ""; position: absolute; inset-block: calc(var(--space-3xs) * -1); inset-inline: 0; }
+.choice:hover { box-shadow: inset 0 0 0 1px var(--color-ink); }
+.choice:active { transform: translateY(1px); }
+.choice[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+
+/* The shopping list: a line is ticked by its name. What waits is the outline of an egg; what is in the basket steps back. */
+.shelf.is-wanted .egg-white { fill: none; stroke: var(--color-muted); stroke-width: 2.5; }
+.shelf.is-bought .shelf-name, .shelf.is-bought .shelf-days { color: var(--color-muted); }
+.shelf.is-bought .shelf-name { text-decoration: line-through; text-decoration-thickness: 1px; }
+a.shelf-name { text-decoration: none; }
+.offers { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs) var(--space-lg) 0; }
+.editor-note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
+
+/* The week: each reading is a row of eggs, the sentence that says it and, smaller, where its yardstick comes from. */
+.reading .eggs { padding: 0 var(--space-lg); }
+.eggs .is-wanted .egg-white { fill: none; stroke: var(--color-muted); stroke-width: 2.5; }
+.reading-says { padding: var(--space-2xs) var(--space-lg) 0; }
+.reading-basis { padding: var(--space-3xs) var(--space-lg) 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-muted); }
+.add + .reading-basis { padding-top: var(--space-2xs); }
+
+/* What was just written down, and its way back. It rides above the tabs. */
+.said { position: sticky; bottom: calc(var(--tabs-height) + var(--space-xs)); z-index: var(--z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-lg) var(--space-sm) 0; padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-3); font-size: var(--text-sm); }
+
+/* The walk through the kitchen: one zone at a time, a tap on what is there. */
+.zone { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); padding: var(--space-lg) var(--space-lg) 0; border-bottom: 3px double var(--color-ink); margin-inline: 0; }
+.zone h2 { margin: 0 0 var(--space-xs); font-size: var(--text-xl); }
+.zone p { font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: lining-nums tabular-nums; }
+.group h3 { margin: var(--space-lg) var(--space-lg) var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: 0 var(--space-lg); }
+.chip { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 40px; padding: 0 var(--space-md) 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--color-rule); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.chip::after { content: ""; position: absolute; inset-block: calc(var(--space-3xs) * -1); inset-inline: 0; }
+/* Nothing marked: the outline of an egg, waiting. */
+.chip.is-none .egg-white { fill: none; stroke: var(--color-muted); stroke-width: 2.5; }
+.chip-little { color: var(--color-ink-2); }
+.chip:hover { box-shadow: inset 0 0 0 1px var(--color-ink); }
+.chip:active { transform: translateY(1px); }
+.chip[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.bar { position: sticky; bottom: var(--tabs-height); z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-xl); padding: var(--space-sm) var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); }
+.bar-count { margin-inline-end: auto; font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* A dish, as the cook reads it at the hob. */
+.back { display: inline-flex; align-items: center; min-height: 44px; margin: var(--space-sm) var(--space-lg) 0; color: var(--color-muted); font-size: var(--text-sm); text-underline-offset: 3px; }
+.back:hover { color: var(--color-ink); }
+.text-link { color: var(--color-ink); font-weight: 600; white-space: nowrap; text-underline-offset: 3px; }
+.text-link:hover { color: var(--color-accent); }
+.text-link:active { color: var(--color-ink-2); }
+.back:active { color: var(--color-ink-2); }
+.page > .back + h1 { padding-top: var(--space-xs); }
+.portions { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-lg) var(--space-lg) 0; font-size: var(--text-sm); }
+.portions > span { margin-inline-end: auto; }
+.portions output { min-width: 2ch; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); font-variant-numeric: lining-nums tabular-nums; }
+.round { position: relative; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.round::after { content: ""; position: absolute; inset: calc(var(--space-3xs) * -1); }
+.round:hover { background: var(--color-paper-2); }
+.round:active { transform: translateY(1px); }
+.round:disabled { opacity: 0.4; cursor: not-allowed; }
+.lines { list-style: none; padding: 0 var(--space-lg); }
+.line { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: var(--space-sm); align-items: start; padding: var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.line .egg, .line-gap { width: 18px; height: 18px; margin-top: var(--space-3xs); }
+.line-have { font-size: var(--text-sm); color: var(--color-ink-2); white-space: nowrap; }
+.line-label { grid-column: 2 / -1; font-size: var(--text-xs); color: var(--color-muted); }
+/* What to use in place of an ingredient that is missing: worth reading before starting, so it is not small print. */
+.line-instead { grid-column: 2 / -1; font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
+.steps { padding: 0 var(--space-lg); list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); counter-increment: step; }
+.steps li::before { content: counter(step); grid-row: 1 / span 2; font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); line-height: 1.1; font-variant-numeric: lining-nums; }
+.steps p { grid-column: 2; }
+.oven { justify-self: start; margin-top: var(--space-xs); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-card); background: var(--color-paper-2); font-size: var(--text-sm); font-weight: 600; }
+.technique { margin: var(--space-lg) var(--space-lg) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); }
+.technique h2 { margin: 0 0 var(--space-2xs); font-size: var(--text-md); }
+.technique p { font-size: var(--text-sm); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after, .tab, .button, .choice, .chip, .round { transition: none; }
+}

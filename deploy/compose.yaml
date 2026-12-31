@@ -1,4 +1,4 @@
-# goodfood: la carta de tu casa.
+# goodfood: a personal food assistant for your own server.
 #
 # Plain Docker Compose:   docker compose -f deploy/compose.yaml up -d
 # CasaOS / ZimaOS:        App Store -> Custom Install -> paste this file
@@ -9,7 +9,7 @@ name: goodfood
 
 services:
   goodfood:
-    image: ghcr.io/jalmena/goodfood:0.8.0
+    image: ghcr.io/jalmena/goodfood:0.9.0
     container_name: goodfood
     restart: unless-stopped
     ports:
@@ -27,7 +27,7 @@ services:
       # names are always accepted; any other name is refused unless listed, which blocks DNS rebinding.
       # GOODFOOD_ALLOWED_HOSTS: "goodfood.example.home"
       # What the kitchen has (comma-separated): hob, blender, microwave, forced-air, crisp, grill, steamer.
-      # A dish that needs anything else stays off the carta. Left out, the kitchen is taken to have all of it.
+      # A dish that needs anything else stays off the menu. Left out, the kitchen is taken to have all of it.
       # GOODFOOD_KITCHEN: "hob, blender, microwave"
       # A guest who comes often and eats no meat or fish, to start with one. It is read once, the first time
       # the application is opened; after that, diners are added and changed in its settings.
@@ -76,11 +76,12 @@ x-casaos:
   category: Home
   # Served by GitHub, not by goodfood, so the card keeps its picture when the app is down.
   icon: https://raw.githubusercontent.com/jalmena/goodfood/main/brand/logo/favicon.svg
-  version: "0.8.0"
+  version: "0.9.0"
   title:
     en_us: goodfood
   tagline:
-    en_us: La carta de tu casa.
+    en_us: What is worth cooking now, from what is at home.
+    es_es: La carta de tu casa.
   description:
     en_us: |
       A personal food assistant for your own server. It knows roughly what is at home and answers one

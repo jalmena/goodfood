@@ -30,6 +30,21 @@
 # when most of it is on the market, which is not the same as when it is harvested. A food they mark in all
 # twelve months (tomato, onion, garlic, carrot, courgette, aubergine, peppers, leek, lettuce, cucumber,
 # banana) has no season here, and neither has one they do not list (potato, mushroom) or one not looked up.
+#
+# `protein_g` is the protein in 100 g of the part of a food that is eaten, and `ciqual` the food it was read
+# from, by its code, in the ANSES-CIQUAL food composition table 2020 (ANSES, 7 July 2020, CC BY 4.0,
+# https://doi.org/10.5281/zenodo.4770202, read on 31 December 2026). It is the table's "Protein": total
+# nitrogen multiplied by the factor of the food's group. The food chosen in the table is the one that names
+# ours as it is bought: raw meat and fish, dry pasta and rice, pulses drained from their jar. The table has
+# no black bean, and the red kidney bean, of the same species, stands for it. A newer edition of the table
+# came out in November 2025 in a repository that was closed for maintenance until 4 January 2027 when this
+# was written, so these figures are still to be read again from it. The columns goodfood uses are kept in
+# backend/sources/ciqual/ with the script that took them from the workbook, and a test works every figure
+# out again from them. A food without a figure counts for nothing in the week: it is not taken as zero by
+# anybody who knows better.
+#
+# `edible` is the share of what is weighed that is eaten, since the table speaks of that part only. The egg
+# is the one food with one, 0.88 for its shell, and it is an estimate.
 
 # Vegetables
 
@@ -44,6 +59,8 @@ piece = 150
 one = "tomate"
 many = "tomates"
 pack = 6
+protein_g = 0.86
+ciqual = 20047
 
 [onion]
 name = "cebollas"
@@ -60,6 +77,8 @@ pack = 6
 elsewhere = { fridge = 60 }
 source = "foodkeeper"
 source_row = 294
+protein_g = 1.1
+ciqual = 20034
 
 [garlic]
 name = "ajo"
@@ -76,6 +95,8 @@ pack = 3
 elsewhere = { fridge = 14 }
 source = "foodkeeper"
 source_row = 285
+protein_g = 5.31
+ciqual = 11000
 
 [potato]
 name = "patatas"
@@ -88,6 +109,8 @@ pack = 2000
 elsewhere = { fridge = 14 }
 source = "foodkeeper"
 source_row = 297
+protein_g = 2.16
+ciqual = 4008
 
 [carrot]
 name = "zanahorias"
@@ -100,6 +123,8 @@ unit = "g"
 pack = 1000
 source = "foodkeeper"
 source_row = 279
+protein_g = 0.63
+ciqual = 20009
 
 [zucchini]
 name = "calabacín"
@@ -116,6 +141,8 @@ pack = 2
 elsewhere = { pantry = 5 }
 source = "foodkeeper"
 source_row = 302
+protein_g = 1.23
+ciqual = 20020
 
 [aubergine]
 name = "berenjena"
@@ -132,6 +159,8 @@ pack = 1
 elsewhere = { pantry = 1 }
 source = "foodkeeper"
 source_row = 284
+protein_g = 1.12
+ciqual = 20053
 
 [red-pepper]
 name = "pimiento rojo"
@@ -147,6 +176,8 @@ many = "pimientos rojos"
 pack = 2
 source = "foodkeeper"
 source_row = 296
+protein_g = 1.06
+ciqual = 20087
 
 [green-pepper]
 name = "pimiento verde"
@@ -162,6 +193,8 @@ many = "pimientos verdes"
 pack = 3
 source = "foodkeeper"
 source_row = 296
+protein_g = 0.81
+ciqual = 20085
 
 [broccoli]
 name = "brócoli"
@@ -178,6 +211,8 @@ pack = 1
 season = [10, 11, 12, 1, 2, 3, 4, 5, 6]
 source = "foodkeeper"
 source_row = 276
+protein_g = 3.95
+ciqual = 20057
 
 [cauliflower]
 name = "coliflor"
@@ -194,6 +229,8 @@ pack = 1
 season = [9, 10, 11, 12, 1, 2, 3, 4]
 source = "foodkeeper"
 source_row = 280
+protein_g = 1.81
+ciqual = 20016
 
 [spinach]
 name = "espinacas"
@@ -206,6 +243,8 @@ pack = 300
 season = [10, 11, 12, 1, 2, 3, 4, 5, 6]
 source = "foodkeeper"
 source_row = 415
+protein_g = 2.62
+ciqual = 20059
 
 [artichoke]
 name = "alcachofas"
@@ -222,6 +261,8 @@ season = [12, 1, 2, 3, 4, 5]
 elsewhere = { pantry = 2 }
 source = "foodkeeper"
 source_row = 270
+protein_g = 3.2
+ciqual = 20052
 
 [pumpkin]
 name = "calabaza"
@@ -232,6 +273,8 @@ keeps = 5
 unit = "g"
 pack = 800
 season = [9, 10, 11, 12, 1, 2, 3]
+protein_g = 1.0
+ciqual = 20044
 
 [mushroom]
 name = "champiñones"
@@ -244,6 +287,8 @@ unit = "g"
 pack = 300
 source = "foodkeeper"
 source_row = 292
+protein_g = 2.62
+ciqual = 20056
 
 [leek]
 name = "puerros"
@@ -259,6 +304,8 @@ many = "puerros"
 pack = 3
 source = "foodkeeper"
 source_row = 289
+protein_g = 1.49
+ciqual = 20039
 
 [lettuce]
 name = "lechuga"
@@ -273,6 +320,8 @@ many = "lechugas"
 pack = 1
 source = "foodkeeper"
 source_row = 290
+protein_g = 1.3
+ciqual = 20031
 
 [cucumber]
 name = "pepino"
@@ -287,6 +336,8 @@ many = "pepinos"
 pack = 1
 source = "foodkeeper"
 source_row = 283
+protein_g = 0.64
+ciqual = 20019
 
 [green-beans]
 name = "judías verdes"
@@ -300,6 +351,8 @@ pack = 500
 season = [8, 9, 10]
 source = "foodkeeper"
 source_row = 273
+protein_g = 1.85
+ciqual = 20061
 
 [cabbage]
 name = "repollo"
@@ -316,6 +369,8 @@ pack = 1
 season = [9, 10, 11, 12, 1, 2, 3]
 source = "foodkeeper"
 source_row = 278
+protein_g = 1.38
+ciqual = 20116
 
 [spring-onion]
 name = "cebolletas"
@@ -345,6 +400,8 @@ pack = 100
 elsewhere = { pantry = 5 }
 source = "foodkeeper"
 source_row = 286
+protein_g = 1.1
+ciqual = 11074
 
 [frozen-peas]
 name = "guisantes congelados"
@@ -356,6 +413,8 @@ unit = "g"
 pack = 1000
 source = "foodkeeper"
 source_row = 331
+protein_g = 5.86
+ciqual = 20084
 
 [crushed-tomato]
 name = "tomate triturado"
@@ -367,6 +426,8 @@ unit = "g"
 pack = 400
 source = "foodkeeper"
 source_row = 373
+protein_g = 1.2
+ciqual = 20169
 
 # Herbs
 
@@ -381,6 +442,8 @@ unit = "g"
 pack = 50
 source = "foodkeeper"
 source_row = 611
+protein_g = 3.71
+ciqual = 11014
 
 [coriander]
 name = "cilantro"
@@ -393,6 +456,8 @@ pack = 50
 elsewhere = { pantry = 14 }
 source = "foodkeeper"
 source_row = 506
+protein_g = 2.13
+ciqual = 11094
 
 # Fruit
 
@@ -408,6 +473,8 @@ one = "aguacate"
 many = "aguacates"
 pack = 2
 season = [11, 12, 1, 2, 3, 4]
+protein_g = 1.56
+ciqual = 13004
 
 [lemon]
 name = "limones"
@@ -439,6 +506,8 @@ pack = 3
 elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
+protein_g = 1.13
+ciqual = 13067
 
 [orange]
 name = "naranjas"
@@ -455,6 +524,8 @@ season = [11, 12, 1, 2, 3, 4, 5]
 elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
+protein_g = 0.75
+ciqual = 13034
 
 [mandarin]
 name = "mandarinas"
@@ -471,6 +542,8 @@ season = [10, 11, 12, 1, 2, 3, 4]
 elsewhere = { pantry = 10 }
 source = "foodkeeper"
 source_row = 256
+protein_g = 0.81
+ciqual = 13024
 
 [apple]
 name = "manzanas"
@@ -487,6 +560,8 @@ season = [9, 10, 11, 12, 1, 2, 3]
 elsewhere = { pantry = 21 }
 source = "foodkeeper"
 source_row = 248
+protein_g = 0.25
+ciqual = 13039
 
 [banana]
 name = "plátanos"
@@ -499,6 +574,8 @@ piece = 120
 one = "plátano"
 many = "plátanos"
 pack = 6
+protein_g = 1.06
+ciqual = 13005
 
 [pear]
 name = "peras"
@@ -514,6 +591,8 @@ pack = 4
 season = [7, 8, 9, 10, 11, 12, 1, 2, 3]
 source = "foodkeeper"
 source_row = 266
+protein_g = 0.49
+ciqual = 13037
 
 [strawberry]
 name = "fresas"
@@ -526,6 +605,8 @@ pack = 500
 season = [1, 2, 3, 4, 5]
 source = "foodkeeper"
 source_row = 481
+protein_g = 0.63
+ciqual = 13014
 
 [kiwi]
 name = "kiwis"
@@ -541,6 +622,8 @@ pack = 6
 season = [10, 11, 12, 1, 2, 3]
 source = "foodkeeper"
 source_row = 263
+protein_g = 0.88
+ciqual = 13021
 
 # Meat and fish
 
@@ -556,6 +639,9 @@ pack = 500
 diet = "omnivore"
 protein = true
 source = "fda"
+protein_g = 23.4
+ciqual = 36017
+meat = "poultry"
 
 [chicken-thigh]
 name = "contramuslos de pollo"
@@ -569,6 +655,9 @@ pack = 600
 diet = "omnivore"
 protein = true
 source = "fda"
+protein_g = 19.3
+ciqual = 36024
+meat = "poultry"
 
 [minced-beef]
 name = "carne picada"
@@ -582,6 +671,9 @@ pack = 400
 diet = "omnivore"
 protein = true
 source = "fda"
+protein_g = 20.2
+ciqual = 6254
+meat = "red"
 
 [pork-loin]
 name = "lomo de cerdo"
@@ -595,6 +687,9 @@ pack = 400
 diet = "omnivore"
 protein = true
 source = "fda"
+protein_g = 20.8
+ciqual = 28003
+meat = "red"
 
 [hake]
 name = "merluza"
@@ -609,6 +704,8 @@ contains = ["fish"]
 diet = "pescatarian"
 protein = true
 source = "fda"
+protein_g = 17.6
+ciqual = 26044
 
 [salmon]
 name = "salmón"
@@ -623,6 +720,8 @@ contains = ["fish"]
 diet = "pescatarian"
 protein = true
 source = "fda"
+protein_g = 20.5
+ciqual = 26036
 
 [prawns]
 name = "gambas"
@@ -636,6 +735,8 @@ contains = ["crustaceans"]
 diet = "pescatarian"
 protein = true
 source = "fda"
+protein_g = 19.7
+ciqual = 10021
 
 [canned-tuna]
 name = "atún en lata"
@@ -652,6 +753,8 @@ contains = ["fish"]
 diet = "pescatarian"
 protein = true
 source = "fda"
+protein_g = 23.3
+ciqual = 26180
 
 # Eggs and dairy
 
@@ -670,6 +773,9 @@ contains = ["eggs"]
 diet = "vegetarian"
 protein = true
 source = "fda"
+protein_g = 12.7
+ciqual = 22000
+edible = 0.88
 
 [milk]
 name = "leche"
@@ -683,6 +789,8 @@ contains = ["milk"]
 diet = "vegetarian"
 source = "foodkeeper"
 source_row = 644
+protein_g = 3.38
+ciqual = 19041
 
 [yogurt]
 name = "yogur natural"
@@ -699,6 +807,8 @@ contains = ["milk"]
 diet = "vegetarian"
 source = "foodkeeper"
 source_row = 33
+protein_g = 3.96
+ciqual = 19593
 
 [fresh-cheese]
 name = "queso fresco"
@@ -736,6 +846,8 @@ unit = "g"
 pack = 200
 contains = ["milk"]
 diet = "vegetarian"
+protein_g = 14.8
+ciqual = 12061
 
 [mozzarella]
 name = "mozzarella"
@@ -747,6 +859,8 @@ unit = "g"
 pack = 125
 contains = ["milk"]
 diet = "vegetarian"
+protein_g = 16.5
+ciqual = 19590
 
 [butter]
 name = "mantequilla"
@@ -761,6 +875,8 @@ contains = ["milk"]
 diet = "vegetarian"
 source = "foodkeeper"
 source_row = 1
+protein_g = 0.7
+ciqual = 16400
 
 # Legumes and tofu
 
@@ -775,6 +891,8 @@ pack = 400
 protein = true
 source = "foodkeeper"
 source_row = 372
+protein_g = 6.74
+ciqual = 20532
 
 [white-beans]
 name = "alubias blancas cocidas"
@@ -787,6 +905,8 @@ pack = 400
 protein = true
 source = "foodkeeper"
 source_row = 372
+protein_g = 6.57
+ciqual = 20511
 
 [black-beans]
 name = "frijoles negros cocidos"
@@ -799,6 +919,8 @@ pack = 400
 protein = true
 source = "foodkeeper"
 source_row = 372
+protein_g = 8.31
+ciqual = 20524
 
 [cooked-lentils]
 name = "lentejas cocidas"
@@ -811,6 +933,8 @@ pack = 400
 protein = true
 source = "foodkeeper"
 source_row = 372
+protein_g = 9.02
+ciqual = 20505
 
 [red-lentils]
 name = "lentejas rojas"
@@ -823,6 +947,8 @@ pack = 500
 protein = true
 source = "foodkeeper"
 source_row = 334
+protein_g = 27.7
+ciqual = 20535
 
 [tofu]
 name = "tofu firme"
@@ -837,6 +963,8 @@ contains = ["soy"]
 protein = true
 source = "foodkeeper"
 source_row = 168
+protein_g = 13.4
+ciqual = 20904
 
 # Grains and bread
 
@@ -850,6 +978,8 @@ unit = "g"
 pack = 1000
 source = "foodkeeper"
 source_row = 338
+protein_g = 7.04
+ciqual = 9100
 
 [basmati-rice]
 name = "arroz basmati"
@@ -861,6 +991,8 @@ unit = "g"
 pack = 1000
 source = "foodkeeper"
 source_row = 338
+protein_g = 7.67
+ciqual = 9119
 
 [pasta]
 name = "pasta"
@@ -874,6 +1006,8 @@ pack = 500
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 335
+protein_g = 11.5
+ciqual = 9810
 
 [couscous]
 name = "cuscús"
@@ -884,6 +1018,8 @@ keeps = 365
 unit = "g"
 pack = 500
 contains = ["gluten"]
+protein_g = 12.0
+ciqual = 9681
 
 [rice-noodles]
 name = "fideos de arroz"
@@ -893,6 +1029,8 @@ place = "pantry"
 keeps = 730
 unit = "g"
 pack = 250
+protein_g = 7.44
+ciqual = 9900
 
 [oats]
 name = "copos de avena"
@@ -905,6 +1043,8 @@ pack = 500
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 375
+protein_g = 13.3
+ciqual = 9311
 
 [flour]
 name = "harina"
@@ -917,6 +1057,8 @@ pack = 1000
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 222
+protein_g = 9.06
+ciqual = 9440
 
 [bread]
 name = "pan"
@@ -930,6 +1072,8 @@ pack = 250
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 461
+protein_g = 8.27
+ciqual = 7001
 
 [wheat-tortilla]
 name = "tortillas de trigo"
@@ -946,6 +1090,8 @@ pack = 8
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 196
+protein_g = 8.34
+ciqual = 7815
 
 [corn-tortilla]
 name = "tortillas de maíz"
@@ -961,6 +1107,8 @@ pack = 12
 elsewhere = { fridge = 90 }
 source = "foodkeeper"
 source_row = 553
+protein_g = 9.06
+ciqual = 7813
 
 # Nuts and seeds
 
@@ -976,6 +1124,8 @@ contains = ["nuts"]
 elsewhere = { fridge = 240 }
 source = "foodkeeper"
 source_row = 438
+protein_g = 18.8
+ciqual = 15000
 
 [walnuts]
 name = "nueces"
@@ -989,6 +1139,8 @@ contains = ["nuts"]
 elsewhere = { fridge = 360 }
 source = "foodkeeper"
 source_row = 446
+protein_g = 13.3
+ciqual = 15005
 
 [peanuts]
 name = "cacahuetes"
@@ -1002,6 +1154,8 @@ contains = ["peanuts"]
 elsewhere = { fridge = 360 }
 source = "foodkeeper"
 source_row = 442
+protein_g = 22.8
+ciqual = 15001
 
 [sesame]
 name = "sésamo"
@@ -1014,6 +1168,8 @@ pack = 100
 contains = ["sesame"]
 source = "foodkeeper"
 source_row = 613
+protein_g = 17.6
+ciqual = 15010
 
 # Oil, condiments and what the kitchen is assumed to have
 
@@ -1061,6 +1217,8 @@ place = "pantry"
 unit = "g"
 pack = 1000
 staple = true
+protein_g = 0.0
+ciqual = 31016
 
 [honey]
 name = "miel"
@@ -1073,6 +1231,8 @@ pack = 500
 diet = "vegetarian"
 source = "foodkeeper"
 source_row = 345
+protein_g = 0.56
+ciqual = 31008
 
 [soy-sauce]
 name = "salsa de soja"
@@ -1097,6 +1257,8 @@ pack = 300
 contains = ["sesame"]
 source = "foodkeeper"
 source_row = 416
+protein_g = 17.7
+ciqual = 15203
 
 [coconut-milk]
 name = "leche de coco"
@@ -1108,6 +1270,8 @@ unit = "ml"
 pack = 400
 source = "foodkeeper"
 source_row = 602
+protein_g = 1.77
+ciqual = 18041
 
 [green-curry-paste]
 name = "pasta de curri verde"
@@ -1235,6 +1399,8 @@ pack = 500
 season = [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]
 source = "foodkeeper"
 source_row = 550
+protein_g = 1.0
+ciqual = 20004
 
 # Pasta, by its shapes. The filled ones are the fresh kind, kept cold; what they are filled with varies.
 
@@ -1249,6 +1415,8 @@ pack = 500
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 335
+protein_g = 11.5
+ciqual = 9810
 
 [fusilli]
 name = "espirales"
@@ -1261,6 +1429,8 @@ pack = 500
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 335
+protein_g = 11.5
+ciqual = 9810
 
 [spaghetti]
 name = "espaguetis"
@@ -1273,6 +1443,8 @@ pack = 500
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 335
+protein_g = 11.5
+ciqual = 9810
 
 [soup-noodles]
 name = "fideos"
@@ -1285,6 +1457,8 @@ pack = 500
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 335
+protein_g = 11.5
+ciqual = 9810
 
 [ravioli]
 name = "raviolis"
@@ -1297,6 +1471,8 @@ pack = 250
 contains = ["gluten", "eggs", "milk"]
 diet = "omnivore"
 varies = true
+protein_g = 11.4
+ciqual = 25157
 
 [tortellini]
 name = "tortelinis"
@@ -1309,6 +1485,8 @@ pack = 250
 contains = ["gluten", "eggs", "milk"]
 diet = "omnivore"
 varies = true
+protein_g = 11.4
+ciqual = 25157
 
 # Cured and cooked meat
 
@@ -1324,6 +1502,9 @@ pack = 100
 diet = "omnivore"
 source = "foodkeeper"
 source_row = 675
+protein_g = 30.4
+ciqual = 28845
+meat = "processed"
 
 [cooked-ham]
 name = "jamón cocido"
@@ -1337,6 +1518,9 @@ pack = 150
 diet = "omnivore"
 source = "foodkeeper"
 source_row = 515
+protein_g = 20.8
+ciqual = 28900
+meat = "processed"
 
 [frankfurters]
 name = "salchichas"
@@ -1350,6 +1534,9 @@ pack = 250
 diet = "omnivore"
 source = "foodkeeper"
 source_row = 98
+protein_g = 13.7
+ciqual = 30134
+meat = "processed"
 
 [cured-loin]
 name = "lomo curado"
@@ -1360,6 +1547,7 @@ keeps = 120
 unit = "g"
 pack = 800
 diet = "omnivore"
+meat = "processed"
 
 # Dairy, and what stands in for it
 
@@ -1375,6 +1563,8 @@ contains = ["milk"]
 diet = "vegetarian"
 source = "foodkeeper"
 source_row = 6
+protein_g = 14.1
+ciqual = 12300
 
 [sliced-cheese]
 name = "queso en lonchas"
@@ -1401,6 +1591,8 @@ unit = "ml"
 pack = 200
 contains = ["milk"]
 diet = "vegetarian"
+protein_g = 2.62
+ciqual = 19430
 
 [margarine]
 name = "margarina"
@@ -1438,6 +1630,8 @@ pack = 500
 protein = true
 source = "foodkeeper"
 source_row = 333
+protein_g = 19.1
+ciqual = 20501
 
 [dried-chickpeas]
 name = "garbanzos secos"
@@ -1450,6 +1644,8 @@ pack = 500
 protein = true
 source = "foodkeeper"
 source_row = 333
+protein_g = 20.5
+ciqual = 20516
 
 [dried-lentils]
 name = "lentejas secas"
@@ -1462,6 +1658,8 @@ pack = 500
 protein = true
 source = "foodkeeper"
 source_row = 334
+protein_g = 25.4
+ciqual = 20504
 
 # Bread, by its kinds, and cereal
 
@@ -1477,6 +1675,8 @@ pack = 450
 contains = ["gluten"]
 source = "foodkeeper"
 source_row = 195
+protein_g = 7.13
+ciqual = 7200
 
 [hot-dog-bun]
 name = "pan de perritos"
@@ -1557,6 +1757,8 @@ unit = "g"
 pack = 200
 source = "foodkeeper"
 source_row = 352
+protein_g = 1.31
+ciqual = 13033
 
 [canned-mussels]
 name = "mejillones en lata"
@@ -1572,6 +1774,8 @@ pack = 3
 contains = ["molluscs"]
 diet = "pescatarian"
 source = "fda"
+protein_g = 14.6
+ciqual = 10028
 
 [canned-sardines]
 name = "sardinas en lata"
@@ -1588,6 +1792,8 @@ contains = ["fish"]
 diet = "pescatarian"
 protein = true
 source = "fda"
+protein_g = 24.3
+ciqual = 26040
 
 # Breakfast
 
@@ -1604,6 +1810,8 @@ diet = "vegetarian"
 varies = true
 source = "foodkeeper"
 source_row = 200
+protein_g = 6.77
+ciqual = 24001
 
 [muffins]
 name = "magdalenas"
@@ -1616,6 +1824,8 @@ pack = 400
 contains = ["gluten", "eggs"]
 diet = "vegetarian"
 varies = true
+protein_g = 5.2
+ciqual = 24632
 
 [cocoa-powder]
 name = "cacao en polvo"
@@ -1628,6 +1838,8 @@ pack = 400
 source = "foodkeeper"
 source_row = 217
 source_column = "Pantry_After_Opening"
+protein_g = 6.65
+ciqual = 18101
 
 [jam]
 name = "mermelada"
@@ -1639,6 +1851,8 @@ unit = "g"
 pack = 350
 source = "foodkeeper"
 source_row = 347
+protein_g = 0.29
+ciqual = 31006
 
 [chocolate-spread]
 name = "crema de cacao"
@@ -1683,6 +1897,8 @@ unit = "ml"
 pack = 1000
 source = "foodkeeper"
 source_row = 373
+protein_g = 0.61
+ciqual = 2070
 
 # More spices and dried herbs
 

@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 
 from conftest import GUEST, HOST, MakeClient, believed
 from goodfood import pantry, shopping
-from goodfood.carta import Carta, compose, days_for
 from goodfood.catalogue import Catalogue, load_catalogue
 from goodfood.diners import Diner, Table, at_table, version_for
+from goodfood.menu import Menu, compose, days_for
 from goodfood.recipes import Library, load_library
 from goodfood.standins import load_stand_ins
 
@@ -34,7 +34,7 @@ def library(foods: Catalogue) -> Library:
     return load_library(foods)
 
 
-def carta(foods: Catalogue, library: Library, stock: dict[str, Any], diners: list[Diner], *eating: Diner) -> Carta:
+def the_menu(foods: Catalogue, library: Library, stock: dict[str, Any], diners: list[Diner], *eating: Diner) -> Menu:
     return compose(
         library=library,
         catalogue=foods,
@@ -46,7 +46,7 @@ def carta(foods: Catalogue, library: Library, stock: dict[str, Any], diners: lis
     )
 
 
-def names(menu: Carta) -> list[str]:
+def names(menu: Menu) -> list[str]:
     return [dish.name for dish in menu.dishes]
 
 
@@ -84,33 +84,33 @@ def test_a_dish_comes_in_the_version_the_table_can_eat(foods: Catalogue, library
     assert version("chickpeas-with-spinach", HOST, VEGAN) is False  # vegan as it is written
 
 
-# On the carta.
+# On the menu.
 
 
-def test_a_diner_s_way_of_eating_is_a_limit_on_the_carta(foods: Catalogue, library: Library) -> None:
+def test_a_diner_s_way_of_eating_is_a_limit_on_the_menu(foods: Catalogue, library: Library) -> None:
     stock = {"hake": (400, 3), "vegetable-stock": 1000, "frozen-peas": 1000, "white-beans": 400}
     stock |= {"chard": 500, "egg": 12, "onion": 6, "chickpeas": 400, "spinach": 300, "crushed-tomato": 400}
 
-    assert "Merluza en salsa verde" in names(carta(foods, library, stock, [HOST, GUEST]))
-    with_ana = carta(foods, library, stock, [HOST, GUEST], GUEST)
+    assert "Merluza en salsa verde" in names(the_menu(foods, library, stock, [HOST, GUEST]))
+    with_ana = the_menu(foods, library, stock, [HOST, GUEST], GUEST)
     assert "Alubias blancas en salsa verde" in names(with_ana) and all(dish.vegetarian for dish in with_ana.dishes)
     assert [(seat.name, seat.eats) for seat in with_ana.diners] == [("Ana", True)]
 
-    with_pau = names(carta(foods, library, stock, [HOST, VEGAN], VEGAN))
+    with_pau = names(the_menu(foods, library, stock, [HOST, VEGAN], VEGAN))
     assert "Garbanzos con espinacas" in with_pau and "Acelgas rehogadas con huevo" not in with_pau
 
 
 def test_an_allergy_keeps_a_dish_and_a_stand_in_off_the_table(foods: Catalogue, library: Library) -> None:
     stock = {"hake": (400, 3), "vegetable-stock": 1000, "frozen-peas": 1000, "white-beans": 400}
     no_fish = HOST.model_copy(update={"allergies": ("fish",)})
-    menu = names(carta(foods, library, stock, [no_fish]))
+    menu = names(the_menu(foods, library, stock, [no_fish]))
     assert "Merluza en salsa verde" not in menu and "Alubias blancas en salsa verde" in menu
 
     # Chard would stand in for the spinach, for anybody but somebody who will not eat chard.
     greens = {"chickpeas": 400, "chard": 500, "crushed-tomato": 400, "egg": 12, "onion": 6}
     fussy = HOST.model_copy(update={"dislikes": ("chard",)})
-    plain = carta(foods, library, greens, [HOST])
-    picky = carta(foods, library, greens, [fussy])
+    plain = the_menu(foods, library, greens, [HOST])
+    picky = the_menu(foods, library, greens, [fussy])
     assert next(dish for dish in plain.dishes if dish.id == "chickpeas-with-spinach").missing == []
     assert next(dish for dish in picky.dishes if dish.id == "chickpeas-with-spinach").missing == ["espinacas"]
     assert "Acelgas rehogadas con huevo" in names(plain) and "Acelgas rehogadas con huevo" not in names(picky)
@@ -118,8 +118,8 @@ def test_an_allergy_keeps_a_dish_and_a_stand_in_off_the_table(foods: Catalogue, 
 
 def test_somebody_who_eats_more_needs_more_at_home(foods: Catalogue, library: Library) -> None:
     stock = {"red-lentils": 100, "spinach": 300, "crushed-tomato": 400, "basmati-rice": 1000, "onion": 3, "lemon": 2}
-    plain = next(dish for dish in carta(foods, library, stock, [HOST]).dishes if dish.id == "red-lentil-dal")
-    big = next(dish for dish in carta(foods, library, stock, [BIG]).dishes if dish.id == "red-lentil-dal")
+    plain = next(dish for dish in the_menu(foods, library, stock, [HOST]).dishes if dish.id == "red-lentil-dal")
+    big = next(dish for dish in the_menu(foods, library, stock, [BIG]).dishes if dish.id == "red-lentil-dal")
     assert plain.missing == [] and big.missing == [
         "lentejas rojas"
     ]  # 80 g a portion: 100 g is not a portion and a half
@@ -130,15 +130,18 @@ def test_somebody_who_eats_more_needs_more_at_home(foods: Catalogue, library: Li
     assert days_for(BIG, dishes, foods, chickpeas)[0] == 0  # one meal and a third of another
 
 
-def test_the_carta_says_how_many_meals_and_portions_it_weighed(foods: Catalogue, library: Library) -> None:
+def test_the_menu_says_how_many_meals_and_portions_it_weighed(foods: Catalogue, library: Library) -> None:
     stock = {"chickpeas": 400, "spinach": 300, "crushed-tomato": 400}
-    assert (carta(foods, library, stock, [BIG, GUEST]).meals, carta(foods, library, stock, [BIG, GUEST]).portions) == (
+    assert (
+        the_menu(foods, library, stock, [BIG, GUEST]).meals,
+        the_menu(foods, library, stock, [BIG, GUEST]).portions,
+    ) == (
         1,
         1.5,
     )
-    together = carta(foods, library, stock, [BIG, GUEST], GUEST)
+    together = the_menu(foods, library, stock, [BIG, GUEST], GUEST)
     assert (together.meals, together.portions, together.guest, together.guest_eats) == (2, 2.5, "Ana", True)
-    assert carta(foods, library, stock, [HOST]).diners == []  # a home with no guests has nobody to switch on
+    assert the_menu(foods, library, stock, [HOST]).diners == []  # a home with no guests has nobody to switch on
 
 
 # On the shopping list.
@@ -192,8 +195,8 @@ def test_a_home_starts_with_its_owner_and_the_guest_it_was_started_with(
 def test_a_home_started_with_no_guest_has_only_its_owner(make_client: MakeClient) -> None:
     alone = make_client()
     assert [one["kind"] for one in alone.get("/api/v1/diners").json()] == ["owner"]
-    carta = alone.get("/api/v1/carta").json()
-    assert (carta["diners"], carta["guest"], carta["guest_eats"]) == ([], "", False)
+    menu = alone.get("/api/v1/menu").json()
+    assert (menu["diners"], menu["guest"], menu["guest_eats"]) == ([], "", False)
 
 
 def test_the_owner_says_how_each_diner_eats(home: TestClient) -> None:
@@ -295,18 +298,18 @@ def test_what_somebody_is_allergic_to_does_not_stand_in(home: TestClient) -> Non
     assert (milk["food_id"], milk["have"], milk["instead"]) == ("milk", "none", None)
 
 
-def test_the_carta_is_for_whoever_eats_today(home: TestClient) -> None:
+def test_the_menu_is_for_whoever_eats_today(home: TestClient) -> None:
     _, guest = diners(home)
     seen = [{"food_id": food, "level": "plenty"} for food in ("chickpeas", "spinach", "crushed-tomato", "macaroni")]
     seen += [{"food_id": food, "level": "some"} for food in ("canned-tuna", "fried-tomato", "onion")]
     home.post("/api/v1/pantry/review", json={"seen": seen})
 
-    alone = home.get("/api/v1/carta").json()
+    alone = home.get("/api/v1/menu").json()
     assert alone["diners"] == [{"id": guest["id"], "name": "Luz", "eats": False}] and alone["meals"] == 1
     assert "Macarrones con atún y tomate" in [dish["name"] for dish in alone["dishes"]]
 
     for asked in ({"guests": guest["id"]}, {"guest": "true"}):  # by name, and as an older page still asks
-        together = home.get("/api/v1/carta", params=asked).json()
+        together = home.get("/api/v1/menu", params=asked).json()
         assert together["diners"][0]["eats"] is True and together["meals"] == 2
         assert "Macarrones con garbanzos y tomate" in [dish["name"] for dish in together["dishes"]]
         assert all(dish["vegetarian"] for dish in together["dishes"])

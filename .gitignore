@@ -1,13 +1,12 @@
 # Dependencies and build output
 node_modules/
 dist/
+dev-dist/
 .venv/
 __pycache__/
 
-# Hallmark's render-tier screenshots and cached pre-flight. Its log at the root (.hallmark/log.json) is kept.
-/.hallmark/shots/
-/.hallmark/preflight.json
-/brand/**/.hallmark/
+# The design linter's working folder: its log, its screenshots
+.hallmark/
 
 # Local data and secrets
 data/

@@ -141,3 +141,25 @@ class DinerRow(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     #: A guest who no longer comes. The row stays: dishes cooked with them still name them.
     removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Eaten(Base):
+    """A meal the owner ate that goodfood did not see cooked: eaten out, or cooked by somebody else.
+
+    It counts for the week and for nothing else: the pantry does not hear of it (see goodfood.week).
+    """
+
+    __tablename__ = "eaten"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    #: When it was eaten. Only the day matters.
+    at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    #: What it was: an everyday plate, one of goodfood's own dishes, or just a name nothing is known about.
+    plate: Mapped[str | None] = mapped_column(String(64))
+    recipe: Mapped[str | None] = mapped_column(String(64))
+    vegetarian: Mapped[bool] = mapped_column(Boolean, default=False)
+    text: Mapped[str | None] = mapped_column(String(80))
+    #: Standard plates of it. One, unless somebody says otherwise.
+    servings: Mapped[float]
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

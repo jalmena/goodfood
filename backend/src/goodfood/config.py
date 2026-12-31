@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     #: The household's time zone, by its name (Europe/Madrid). Empty: the TZ of the system, or UTC.
     timezone: str = ""
     #: What the kitchen has, separated by commas: hob, blender, microwave, forced-air, crisp, grill, steamer.
-    #: A dish that needs anything else stays off the carta. Empty: the kitchen has all of it.
+    #: A dish that needs anything else stays off the menu. Empty: the kitchen has all of it.
     kitchen: str = ""
 
     @field_validator("kitchen")

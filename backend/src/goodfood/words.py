@@ -118,7 +118,7 @@ def for_the_guest(guest: str) -> str:
     return f"Por si viene {guest}"
 
 
-def days_of_carta(days: int) -> str:
+def days_of_menu(days: int) -> str:
     """How long the home holds out: "carta para 3 días"."""
     return f"carta para {days} {'día' if days == 1 else 'días'}"
 
@@ -132,11 +132,11 @@ def time_to_shop(days: int) -> str:
 
 def nothing_fresh(days: int) -> str:
     """The cupboards hold out and the fridge does not: the greengrocer is the trip worth making."""
-    return f"Tienes {days_of_carta(days)}, pero nada fresco. Una vuelta por la frutería lo arregla."
+    return f"Tienes {days_of_menu(days)}, pero nada fresco. Una vuelta por la frutería lo arregla."
 
 
 def no_hurry(days: int) -> str:
-    return f"Tienes {days_of_carta(days)}. No hace falta ir todavía; cuando vayas, esto es lo que traería."
+    return f"Tienes {days_of_menu(days)}. No hace falta ir todavía; cuando vayas, esto es lo que traería."
 
 
 def left_to_get(count: int) -> str:
@@ -161,7 +161,7 @@ def lacks(foods: list[Food]) -> str:
     return f"{'Faltan' if several else 'Falta'} {_and([food.name for food in foods])}"
 
 
-#: The same, in the two words the carta has room for.
+#: The same, in the two words the menu has room for.
 TIME_TO_SHOP = "Toca compra."
 TIME_FOR_THE_GREENGROCER = "Toca frutería."
 
@@ -179,6 +179,88 @@ def to_buy(food: Food, amount: float) -> str:
         number_of = str(int(big)) if big == int(big) else f"{big:.2f}".rstrip("0").replace(".", ",")
         return f"{number_of} {'kg' if food.unit == 'g' else 'l'}"
     return f"{measure(amount)} {food.unit}"
+
+
+# The week.
+
+PROTEIN = "Proteína en cada comida"
+PROTEIN_BASIS = "De 20 a 40 g por comida para quien entrena (ISSN, 2017). Lo calculo con lo que lleva cada plato."
+LEGUMES = "Legumbres"
+LEGUMES_BASIS = "Al menos 4 raciones a la semana (AESAN, 2022)."
+FISH = "Pescado"
+FISH_BASIS = "3 raciones o más a la semana, mejor de pescado azul (AESAN, 2022)."
+VEGETABLES = "Verdura y fruta"
+VEGETABLES_BASIS = (
+    "Al menos 3 raciones de hortalizas y 2 o 3 de fruta al día (AESAN, 2022). Solo veo lo que cocinas o apuntas."
+)
+VARIETY = "Variedad"
+VARIETY_BASIS = (
+    "Quien pasa de 30 a la semana tiene una microbiota más variada (American Gut Project, 2018). "
+    "Es una asociación observada, no una prueba."
+)
+MEAT = "Carne"
+MEAT_BASIS = "Como mucho 3 raciones a la semana, mejor de ave, y la procesada cuanto menos (AESAN, 2022)."
+
+
+def meals_seen(count: int) -> str:
+    """What the week is made of: "6 comidas en siete días…"."""
+    if count == 0:
+        return "Todavía no he visto qué comes. Marca «Lo he cocinado» en un plato, o apunta aquí lo que comas fuera."
+    seen = "Una comida" if count == 1 else f"{count} comidas"
+    return f"{seen} en siete días, entre lo que has cocinado y lo que has apuntado."
+
+
+def protein_week(reached: int, known: int) -> str:
+    if known == 0:
+        return "No sé la proteína de ninguna comida todavía"
+    if known == 1:
+        return f"La comida {'llega' if reached else 'no llega'} a 20 g de proteína"
+    if reached == known:
+        return f"Las {known} comidas llegan a 20 g de proteína"
+    if reached == 0:
+        return f"Ninguna de las {known} comidas llega a 20 g de proteína"
+    return f"{reached} de {known} comidas {'llega' if reached == 1 else 'llegan'} a 20 g de proteína"
+
+
+def _servings(count: int, of: str) -> str:
+    if count == 0:
+        return f"Ninguna ración de {of}"
+    return f"{count} {'ración' if count == 1 else 'raciones'} de {of}"
+
+
+def legumes_week(count: int) -> str:
+    return _servings(count, "legumbres")
+
+
+def fish_week(count: int, oily: int) -> str:
+    return f"{_servings(count, 'pescado')}, {oily} de azul" if oily else _servings(count, "pescado")
+
+
+def vegetables_week(with_vegetables: int, with_fruit: int, meals: int) -> str:
+    if meals == 0:
+        return "Ninguna comida que mirar todavía"
+    fruit = f" y {with_fruit} {'lleva' if with_fruit == 1 else 'llevan'} fruta" if with_fruit else ""
+    if meals == 1:
+        return f"La comida {'lleva' if with_vegetables else 'no lleva'} verdura{fruit}"
+    if with_vegetables == meals:
+        return f"Las {meals} comidas llevan verdura{fruit}"
+    if with_vegetables == 0:
+        return f"Ninguna de las {meals} comidas lleva verdura{fruit}"
+    return f"{with_vegetables} de {meals} comidas {'lleva' if with_vegetables == 1 else 'llevan'} verdura{fruit}"
+
+
+def variety_week(count: int) -> str:
+    if count == 0:
+        return "Ningún vegetal todavía"
+    return "1 vegetal distinto" if count == 1 else f"{count} vegetales distintos"
+
+
+def meat_week(count: int, red_or_processed: int, at_most: int) -> str:
+    """How much meat the week holds, and whether that is more than the guidelines stop at."""
+    said = _servings(count, "carne")
+    if red_or_processed:
+        said = f"{said}, {red_or_processed} de roja o procesada"
+    return f"{said}: más de las {at_most} que se aconsejan" if count > at_most else said
 
 
 # The dish as the cook reads it.

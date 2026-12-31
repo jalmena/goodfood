@@ -12,13 +12,14 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from goodfood import __version__
 from goodfood.account import Attempts
-from goodfood.api import account, carta, diners, dishes, foods, kitchen, pantry, shopping
+from goodfood.api import account, diners, dishes, foods, kitchen, menu, pantry, shopping, week
 from goodfood.api.deps import require_account
 from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
 from goodfood.db.engine import database_answers, make_engine, make_session_factory
 from goodfood.db.migrate import upgrade_to_head
 from goodfood.db.types import utcnow
+from goodfood.plates import load_plates
 from goodfood.recipes import load_library
 from goodfood.standins import check_recipes, load_stand_ins
 
@@ -124,6 +125,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     app.state.catalogue = catalogue
     app.state.library = library
     app.state.stand_ins = stand_ins
+    app.state.plates = load_plates(catalogue)
     app.state.clock = clock
     app.state.attempts = Attempts()
     app.add_middleware(SameSite)
@@ -137,7 +139,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
         return JSONResponse(body, status_code=200 if database else 503)
 
     app.include_router(account.router)
-    for module in (carta, diners, dishes, foods, kitchen, pantry, shopping):
+    for module in (menu, diners, dishes, foods, kitchen, pantry, shopping, week):
         app.include_router(module.router, dependencies=[Depends(require_account)])
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():

@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 
 from conftest import GUEST, HOST, MakeClient, believed
 from goodfood.beliefs import Belief
-from goodfood.carta import Carta, autonomy, compose
 from goodfood.catalogue import Catalogue, load_catalogue
+from goodfood.menu import Menu, autonomy, compose
 from goodfood.recipes import Ingredient, Library, load_library
 from goodfood.standins import StandIns, allowed, check_recipes, cover, load_stand_ins
 
@@ -141,7 +141,7 @@ def test_what_a_dish_uses_itself_does_not_also_stand_in(foods: Catalogue, stand_
     assert spare.whole is False and spare.share == pytest.approx(0.5)  # 100 g of the 300 are free
 
 
-# On the carta.
+# On the menu.
 
 
 def at_home(foods: Catalogue, stock: dict[str, Any], today: date = SUMMER) -> dict[str, Belief]:
@@ -149,7 +149,7 @@ def at_home(foods: Catalogue, stock: dict[str, Any], today: date = SUMMER) -> di
     return believed(foods, stock, today)
 
 
-def carta(foods: Catalogue, library: Library, stand_ins: StandIns | None, stock: dict[str, Any]) -> Carta:
+def the_menu(foods: Catalogue, library: Library, stand_ins: StandIns | None, stock: dict[str, Any]) -> Menu:
     return compose(
         library=library,
         catalogue=foods,
@@ -160,7 +160,7 @@ def carta(foods: Catalogue, library: Library, stand_ins: StandIns | None, stock:
     )
 
 
-def dish(menu: Carta, dish_id: str) -> Any:
+def dish(menu: Menu, dish_id: str) -> Any:
     return next(one for one in menu.dishes if one.id == dish_id)
 
 
@@ -168,15 +168,15 @@ def test_a_dish_is_at_home_when_what_stands_in_for_its_food_is_and_says_so(
     foods: Catalogue, library: Library, stand_ins: StandIns
 ) -> None:
     stock = {"chickpeas": 400, "spinach": 300, "fried-tomato": 400}
-    as_written = dish(carta(foods, library, None, stock), "chickpeas-with-spinach")
+    as_written = dish(the_menu(foods, library, None, stock), "chickpeas-with-spinach")
     assert (as_written.have, as_written.missing) == (0.8, ["tomate triturado"])
 
-    with_what_there_is = dish(carta(foods, library, stand_ins, stock), "chickpeas-with-spinach")
+    with_what_there_is = dish(the_menu(foods, library, stand_ins, stock), "chickpeas-with-spinach")
     assert (with_what_there_is.have, with_what_there_is.missing) == (1, [])
     assert with_what_there_is.reason == "Con tomate frito en lugar de tomate triturado"
 
     both = {"chickpeas": 400, "chard": 500, "fried-tomato": 400}
-    assert dish(carta(foods, library, stand_ins, both), "chickpeas-with-spinach").reason == (
+    assert dish(the_menu(foods, library, stand_ins, both), "chickpeas-with-spinach").reason == (
         "Con acelgas en lugar de espinacas y 1 cambio más"
     )
 
@@ -185,7 +185,7 @@ def test_what_would_spoil_is_still_the_reason_and_the_change_is_added_to_it(
     foods: Catalogue, library: Library, stand_ins: StandIns
 ) -> None:
     stock = {"chickpeas": 400, "chard": (500, 1), "crushed-tomato": 400}
-    hurried = dish(carta(foods, library, stand_ins, stock), "chickpeas-with-spinach")
+    hurried = dish(the_menu(foods, library, stand_ins, stock), "chickpeas-with-spinach")
     assert hurried.soon is True  # the chard that stands in for the spinach is the food about to spoil
     assert hurried.reason == "Las acelgas aguantan hasta mañana. Con 1 cambio"
 
@@ -194,7 +194,7 @@ def test_a_main_ingredient_gives_way_only_where_the_recipe_accepts_it(
     foods: Catalogue, library: Library, stand_ins: StandIns
 ) -> None:
     stock = {"round-rice": 1000, "egg": 12, "fried-tomato": 400, "cooked-lentils": 400, "onion": 6}
-    menu = carta(foods, library, stand_ins, stock)
+    menu = the_menu(foods, library, stand_ins, stock)
     cuban = dish(menu, "cuban-style-rice-with-egg")  # any white rice does for it, and the recipe says so
     assert (cuban.have, cuban.reason) == (1, "Con arroz redondo en lugar de arroz basmati")
     assert "rice-with-lentils-and-onion" not in [one.id for one in menu.dishes]  # its rice is the dish
@@ -204,7 +204,7 @@ def test_one_pasta_shape_for_another_is_not_worth_a_word(
     foods: Catalogue, library: Library, stand_ins: StandIns
 ) -> None:
     stock = {"fusilli": 500, "canned-tuna": 3, "fried-tomato": 400, "onion": 6}
-    pasta = dish(carta(foods, library, stand_ins, stock), "macaroni-with-tuna-and-tomato")
+    pasta = dish(the_menu(foods, library, stand_ins, stock), "macaroni-with-tuna-and-tomato")
     assert (pasta.have, pasta.reason) == (1, "Nueva para ti")
 
 
@@ -214,7 +214,7 @@ def test_the_days_the_home_holds_count_a_stand_in_once(foods: Catalogue, library
     assert autonomy(dishes, foods, one_portion)[0] == 0  # as written, there is no crushed tomato for it
     assert autonomy(dishes, foods, one_portion, stand_ins)[0] == 0  # one meal with the fried tomato, not a day
     two_portions = at_home(foods, {"chickpeas": 400, "spinach": 300, "fried-tomato": 100})
-    assert autonomy(dishes, foods, two_portions, stand_ins)[0] == 1  # two meals: one day of carta
+    assert autonomy(dishes, foods, two_portions, stand_ins)[0] == 1  # two meals: one day of menu
 
 
 # On the dish's page, at the hob and on the shopping list.

@@ -13,11 +13,11 @@ def test_health(make_client: MakeClient) -> None:
 
 
 def test_the_guest_is_named_by_the_operator_not_by_the_code(make_client: MakeClient) -> None:
-    assert make_client(sample_guest="Luz").get("/api/v1/carta").json()["guest"] == "Luz"
+    assert make_client(sample_guest="Luz").get("/api/v1/menu").json()["guest"] == "Luz"
 
 
 def test_the_kitchen_is_declared_in_the_words_recipes_use(make_client: MakeClient) -> None:
-    assert make_client(kitchen="hob, Forced-Air").get("/api/v1/carta").status_code == 200
+    assert make_client(kitchen="hob, Forced-Air").get("/api/v1/menu").status_code == 200
     with pytest.raises(ValueError, match="unknown equipment: wok"):
         make_client(kitchen="hob, wok")
 
@@ -47,13 +47,13 @@ def test_the_frontend_is_served_and_nothing_outside_it(make_client: MakeClient, 
     site = tmp_path / "site"
     (site / "assets").mkdir(parents=True)
     (site / "index.html").write_text("<title>goodfood</title>")
-    (site / "assets" / "app.js").write_text("console.log('carta')")
+    (site / "assets" / "app.js").write_text("console.log('menu')")
     (tmp_path / "secret.txt").write_text("not for the web")
     served = make_client(static_dir=site)
 
     assert "goodfood" in served.get("/").text
-    assert "goodfood" in served.get("/despensa").text  # a route the frontend handles itself
-    assert "carta" in served.get("/assets/app.js").text
+    assert "goodfood" in served.get("/pantry").text  # a route the frontend handles itself
+    assert "menu" in served.get("/assets/app.js").text
     assert "not for the web" not in served.get("/%2e%2e/secret.txt").text
     assert "not for the web" not in served.get("/assets/%2e%2e/%2e%2e/secret.txt").text
     assert served.get("/api/v1/nothing").status_code == 404
