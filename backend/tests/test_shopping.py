@@ -64,7 +64,7 @@ def test_the_list_is_made_for_dishes_that_bring_fresh_days(db: Session, foods: C
     see(db, foods, *CUPBOARD)
     made = listed(db, foods, library)
 
-    # two days of carta at home and a week to shop for: five dishes, and the first four make the fresh days
+    # two days of menu at home and a week to shop for: five dishes, and the first four make the fresh days
     assert (made.days, made.fresh_days, len(made.dishes)) == (2, 0, 5)
     assert shopping.fresh_days_wanted(7) == 4
     assert all(dish.lacks for dish in made.dishes)  # a dish the home can already cook needs no trip
@@ -360,7 +360,7 @@ def test_what_does_not_make_sense_is_refused(
 def test_a_dish_more_is_planned_when_the_dishes_share_what_they_are_made_of(
     db: Session, foods: Catalogue, library: Library
 ) -> None:
-    # Three days of carta wanted and one at home. Two dishes would do, if both did not want the one jar of
+    # Three days of menu wanted and one at home. Two dishes would do, if both did not want the one jar of
     # chickpeas the home holds: the list counts again with what it would buy, and plans until the days are there.
     see(db, foods, "chickpeas", "spinach", "crushed-tomato")
     made = listed(db, foods, library, horizon=3)

@@ -64,7 +64,7 @@ def test_printing_the_schema_leaves_the_data_directory_alone(
 ) -> None:
     monkeypatch.setenv("GOODFOOD_DATA_DIR", str(tmp_path / "data"))
     assert main(["openapi"]) == 0
-    assert "/api/v1/carta" in json.loads(capsys.readouterr().out)["paths"]
+    assert "/api/v1/menu" in json.loads(capsys.readouterr().out)["paths"]
     assert not (tmp_path / "data").exists()
 
 

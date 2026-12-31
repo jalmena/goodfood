@@ -4,10 +4,10 @@ The catalogue says where a food is usually kept. A household that keeps its onio
 once, and from then on goodfood asks about them there and gives them the shelf life they have there.
 
 A recipe is written for a number of portions, and a household cooks its own: one, for somebody who eats
-alone most days. That number is what a dish opens at and what the carta weighs a dish for, with one more
+alone most days. That number is what a dish opens at and what the menu weighs a dish for, with one more
 when the guest eats.
 
-A household also shops its own way: some go every few days and some once a week. The days of carta a trip
+A household also shops its own way: some go every few days and some once a week. The days of menu a trip
 is made for is what the shopping list plans towards.
 """
 
@@ -24,7 +24,7 @@ from goodfood.events import Place
 #: The portions a household cooks at a time until it says otherwise, and the most it may say.
 PORTIONS = 1
 MOST_PORTIONS = 8
-#: The days of carta a shopping trip is made for until the household says otherwise, and what it may say.
+#: The days of menu a shopping trip is made for until the household says otherwise, and what it may say.
 HORIZON = 7
 SHORTEST_HORIZON = 3
 LONGEST_HORIZON = 10
@@ -84,12 +84,12 @@ def cook_for(db: Session, count: int, now: datetime) -> None:
 
 
 def horizon(db: Session) -> int:
-    """How many days of carta this household shops for in one trip."""
+    """How many days of menu this household shops for in one trip."""
     return _said(db, "horizon", SHORTEST_HORIZON, LONGEST_HORIZON, HORIZON)
 
 
 def shop_for(db: Session, days: int, now: datetime) -> None:
-    """Say how many days of carta a shopping trip is made for."""
+    """Say how many days of menu a shopping trip is made for."""
     if not SHORTEST_HORIZON <= days <= LONGEST_HORIZON:
-        raise ValueError(f"a trip is made for {SHORTEST_HORIZON} to {LONGEST_HORIZON} days of carta")
+        raise ValueError(f"a trip is made for {SHORTEST_HORIZON} to {LONGEST_HORIZON} days of menu")
     _say(db, "horizon", days, now)

@@ -1,26 +1,80 @@
-// Builds the final goodfood logotype and icon as plain SVG: paths and circles, no clipping.
-// Run from the repository root: node brand/tools/build-logo.mjs [variant] [output-dir]
+// Builds the goodfood logotype and its icons as plain SVG: paths and circles, no clipping.
+// Run from the repository root: node brand/tools/build-logo.mjs [output-dir]
 //
 // The mark: Besley's g in egg white with a yolk in its eye, and the f, in yolk, standing behind it. The
 // f's hook rises over the head as a quiff, its stem shows again under the head, and the g's ear, which
 // sits exactly where an f carries its bar, is that bar. Then "ood", a yolk on each o.
 //
-// Source outlines in brand/logo/src/ come from the graphic-designer skill's wordmark.py (HarfBuzz
-// shaping) on brand/fonts/besley/Besley[wght].ttf at weight 800 and a cap height of 100:
+// The outlines in brand/logo/src/ are Besley's own, shaped with HarfBuzz from
+// brand/fonts/besley/Besley[wght].ttf at weight 800 and scaled to a cap height of 100:
 //   roman-800: the word "goodfood", kerned.   parts-800: the letters "fjd", unkerned.
-import { n, loadWord, stem, contours } from './kit.mjs';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const src = join(dirname(fileURLToPath(import.meta.url)), '..', 'logo');
-// "asoma" is the logotype: the stem of the f goes on behind the head and shows in the gap under it.
-// The others are the variants it was chosen from (brand/ronda-3/capturas/prueba-f*.png):
-// "clara": the ear stays white and the stem stops at the head. "oreja": the ear in yolk, the stem stops.
-// "asoma-corta": the stem stops short of the lower loop. "media", "baja": the stem in front of the head,
-// down to the eye or just under it.
-const variant = process.argv[2] ?? 'asoma';
-const dir = process.argv[3] ?? src;
+const dir = process.argv[2] ?? src;
+
+// ------------------------------------------------------------------ reading the outlines
+const n = (v) => Math.round(v * 100) / 100;
+
+// Split one glyph path (absolute M L H V Q Z) into its contours, moved by (dx, dy): dx brings a glyph to
+// its own origin, or places it in a composition. Each contour carries its box and its straight vertical
+// runs, which is how stems are found.
+function contours(d, dx = 0, dy = 0) {
+  const toks = d.match(/[MLQHVZ]|-?\d*\.?\d+(?:e-?\d+)?/g);
+  const subs = [];
+  let cur = null;
+  let cmd = null;
+  let x = 0;
+  let y = 0;
+  let i = 0;
+  const num = () => Number(toks[i++]);
+  const line = (nx, ny) => {
+    if (Math.abs(nx - x) < 0.01 && Math.abs(ny - y) > 20) cur.vert.push({ x: nx, y0: Math.min(y, ny), y1: Math.max(y, ny) });
+    x = nx;
+    y = ny;
+    cur.xs.push(x);
+    cur.ys.push(y);
+  };
+  while (i < toks.length) {
+    if (/[MLQHVZ]/.test(toks[i])) {
+      cmd = toks[i++];
+      if (cmd === 'Z') { cur.parts.push('Z'); line(cur.xs[0], cur.ys[0]); continue; }
+    }
+    if (cmd === 'M') { x = num() + dx; y = num() + dy; cur = { parts: [`M${n(x)},${n(y)}`], xs: [x], ys: [y], vert: [] }; subs.push(cur); cmd = 'L'; }
+    else if (cmd === 'L') { const nx = num() + dx; const ny = num() + dy; cur.parts.push(`L${n(nx)},${n(ny)}`); line(nx, ny); }
+    else if (cmd === 'H') { const nx = num() + dx; cur.parts.push(`H${n(nx)}`); line(nx, y); }
+    else if (cmd === 'V') { const ny = num() + dy; cur.parts.push(`V${n(ny)}`); line(x, ny); }
+    else if (cmd === 'Q') { const cx = num() + dx; const cy = num() + dy; const nx = num() + dx; const ny = num() + dy; cur.parts.push(`Q${n(cx)},${n(cy)} ${n(nx)},${n(ny)}`); cur.xs.push(cx); cur.ys.push(cy); x = nx; y = ny; cur.xs.push(x); cur.ys.push(y); }
+    else throw new Error(`unexpected path command ${cmd}`);
+  }
+  const area = (b) => (b[2] - b[0]) * (b[3] - b[1]);
+  return subs
+    .map((s) => ({ d: s.parts.join(''), box: [Math.min(...s.xs), Math.min(...s.ys), Math.max(...s.xs), Math.max(...s.ys)], vert: s.vert }))
+    .sort((a, b) => area(b.box) - area(a.box)); // the outer contour first
+}
+
+// Load a word from its outlines. Every glyph is returned at its own origin, with x0 saying where the
+// shaping put it in the word.
+function loadWord(base, text) {
+  const s = readFileSync(`${base}.svg`, 'utf8');
+  const m = JSON.parse(readFileSync(`${base}.json`, 'utf8'));
+  let x0 = 0;
+  return [...s.matchAll(/<path d="([^"]+)"/g)].map((hit, i) => {
+    const subs = contours(hit[1], -x0);
+    const g = { ch: text[i], x0, adv: m.advances_px[i], subs, box: subs[0].box };
+    x0 += m.advances_px[i];
+    return g;
+  });
+}
+
+// The left and right edges of a glyph's main stem.
+function stem(g) {
+  const xs = g.subs.flatMap((s) => s.vert.map((v) => v.x));
+  return [Math.min(...xs), Math.max(...xs)];
+}
+
 
 const roman = loadWord(join(src, 'src', 'roman-800'), 'goodfood');
 const [F] = loadWord(join(src, 'src', 'parts-800'), 'fjd');
@@ -133,9 +187,6 @@ const hook = keep(keep(fOutline, above(BALL)), rightOf(fl - 0.6));
 const shaft = keep(keep(keep(fOutline, above(-63)), rightOf(fl - 0.6)), leftOf(fr));
 // The stem of the f going on behind the g down to the baseline; it only shows where the g is open.
 const shaftLow = keep(keep(keep(fOutline, below(-66)), rightOf(fl + 0.5)), leftOf(fr));
-// The right side of the head, from the edge of the eye outwards, down to a given height: the stem of
-// the f going on in front of the g.
-const stemOnHead = (y) => keep(keep(gOutline, rightOf(eye[2] + 0.5)), above(y));
 // The ear of the g, cut off along its neck: from the notch on top of the bowl to the crotch under the ear.
 const NECK = { top: [58.2, -64.6], bottom: [63.9, -57.5] };
 const earSide = (p) => -((p[0] - NECK.top[0]) * (NECK.bottom[1] - NECK.top[1]) - (p[1] - NECK.top[1]) * (NECK.bottom[0] - NECK.top[0]));
@@ -145,15 +196,12 @@ const ear = keep(gOutline, earSide);
 function face(dx, dy) {
   const fx = quiffDx + dx;
   const yolk = (d) => `<path fill="${colour.yolk}" d="${d}"/>`;
-  const eyeY = (eye[1] + eye[3]) / 2;
-  const front = variant.includes('media') ? stemOnHead(eyeY) : variant === 'baja' ? stemOnHead(eye[3] + 3) : null;
   return (
     yolk(path(shaft, fx, dy)) +
-    (variant.includes('asoma') ? yolk(path(variant === 'asoma-corta' ? keep(shaftLow, above(-14)) : shaftLow, fx, dy)) : '') +
+    yolk(path(shaftLow, fx, dy)) +
     yolk(path(hook, fx, dy)) +
     `<path fill="${colour.white}" d="${place(G, dx, dy)}"/>` +
-    (variant === 'clara' ? '' : yolk(path(ear, dx, dy))) +
-    (front ? yolk(path(front, dx, dy)) : '') +
+    yolk(path(ear, dx, dy)) +
     `<circle fill="${colour.yolk}" cx="${n((eye[0] + eye[2]) / 2 + dx)}" cy="${n((eye[1] + eye[3]) / 2 + dy)}" r="9.5"/>`
   );
 }
@@ -189,7 +237,7 @@ mkdirSync(dir, { recursive: true });
   const h = faceBox.bottom - faceBox.top + 2 * pad;
   const dx = pad - faceBox.left;
   const dy = pad - faceBox.top;
-  file('goodfood-placa.svg', w, h, `<rect width="${n(w)}" height="${n(h)}" rx="28" fill="${colour.aubergine}"/>` + face(dx, dy) + ood(dx, dy), 'goodfood');
+  file('goodfood-plate.svg', w, h, `<rect width="${n(w)}" height="${n(h)}" rx="28" fill="${colour.aubergine}"/>` + face(dx, dy) + ood(dx, dy), 'goodfood');
 }
 
 // The icon: the face alone on a full aubergine square. `share` is the height the face takes; 0.6 keeps
@@ -205,7 +253,7 @@ function icon(name, share, radius) {
   const ty = S / 2 - ((faceBox.top + faceBox.bottom) / 2) * k - S * 0.012;
   file(name, S, S, `<rect width="${S}" height="${S}" rx="${radius}" fill="${colour.aubergine}"/><g transform="translate(${n(tx)},${n(ty)}) scale(${n(k)})">${face(0, 0)}</g>`, 'goodfood');
 }
-icon('icono.svg', 0.6, 0);
+icon('icon.svg', 0.6, 0);
 icon('favicon.svg', 0.78, 112);
 
-console.log(`logo (${variant}) in ${dir}: goodfood.svg, goodfood-placa.svg, icono.svg, favicon.svg`);
+console.log(`logo in ${dir}: goodfood.svg, goodfood-plate.svg, icon.svg, favicon.svg`);

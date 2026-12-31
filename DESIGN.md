@@ -4,21 +4,21 @@ The locked system. Every Hallmark run reads this first and screens share it. Cha
 
 ## System
 - Genre: editorial
-- Shape of the first page: app screen (la carta, a printed menu whose price column is minutes)
-- Theme: custom (vibe: "Besley, huevo, berenjena, tupé")
+- Shape of the first page: app screen (the menu, a printed one whose price column is minutes)
+- Theme: custom (vibe: "Besley, egg, aubergine, quiff")
 - Axes: dark/slab-serif/warm · posture: committed · dark only, there is no light theme
 
 ## Identity
 - The name is always lowercase: goodfood.
 - Logotype: Besley's g in egg white with a yolk in its eye, and the f, in yolk, standing behind it. The f's hook rises over the head as a quiff, its stem shows again under the head, and the g's ear is its bar. Then "ood", a round yolk on each o. Files in `brand/logo/`, built by `brand/tools/build-logo.mjs`. Never redraw it by hand or set it in a font.
-- Icon: the g and its f alone on a full aubergine square (`icono.svg`, safe for a circular mask).
-- On a ground that is not aubergine, use the plate (`goodfood-placa.svg`). On any light ground the egg whites stay white.
+- Icon: the g and its f alone on a full aubergine square (`icon.svg`, safe for a circular mask).
+- On a ground that is not aubergine, use the plate (`goodfood-plate.svg`). On any light ground the egg whites stay white.
 - Eggs are the product's one figure. An egg seen from above stands for a dish: its yolk grows with how much of the dish is already at home. A row of eggs counts days. In the week an egg is a meal or a serving: with its yolk when it got there, without it when it is still wanted. Nothing else is drawn.
 - Egg white says what is good for you, yolk says what you will fancy: a reason in ink is about using up, balance or season; a reason in yolk is about appetite or novelty.
 - Diners are shown by name, taken from their profile, never by a pronoun.
 
 ## Tokens
-`brand/tokens.css` is the source of truth. The roles:
+`frontend/src/design-system/tokens.css` is the source of truth. The roles:
 ```css
 :root {
   --color-paper: oklch(27% 0.075 335);  --color-paper-2: oklch(32% 0.082 335);  --color-paper-3: oklch(38% 0.088 335);
@@ -28,10 +28,10 @@ The locked system. Every Hallmark run reads this first and screens share it. Cha
   --radius-card: 6px;  --radius-pill: 999px;  --rule-hair: 1px;  --shadow-card: none;
 }
 ```
-The spacing scale, the type scale, the easings and the durations live in `brand/tokens.css`.
+The spacing scale, the type scale, the easings and the durations live in the same file.
 
 ## Type
-- Besley for dish names, headings and figures; Albert Sans for everything else. Both are self-hosted from `brand/fonts/` under the SIL Open Font License; no font is fetched from a third party.
+- Besley for dish names, headings and figures; Albert Sans for everything else. Both are under the SIL Open Font License and served by goodfood itself, cut from the files in `brand/fonts/`; no font is fetched from a third party.
 - Three weights in running use: 400, 600, 800. The big figure ("5 días de carta") is Besley 900 at `--text-figure`, in yolk.
 - A list of dishes is a menu: the name in Besley 600, dot leaders from its last word, the minutes of hands-on work at the right, the reason below in a smaller size.
 
@@ -45,4 +45,4 @@ The spacing scale, the type scale, the easings and the durations live in `brand/
 - Character: still; state changes only (`--dur-micro`, `--dur-short`); under reduced motion everything ends at once.
 
 ## Exports
-`brand/tokens.css` in this project. The rounds that led here are in `brand/ronda-1/`, `brand/ronda-2/` and `brand/ronda-3/`.
+`frontend/src/design-system/tokens.css` in this project. The files of the identity are in `brand/`, with the tools that build them. The three rounds that led here are in the repository's history, up to version 0.8.0.

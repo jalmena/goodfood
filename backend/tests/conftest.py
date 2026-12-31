@@ -25,7 +25,7 @@ MakeClient = Callable[..., TestClient]
 
 #: The owner every test kitchen has, unless a test asks for one nobody has claimed.
 OWNER = {"name": "Ana", "password": "una contraseña larga"}
-#: The same home as the carta sees it: an owner who eats everything and a guest who eats no meat or fish.
+#: The same home as the menu sees it: an owner who eats everything and a guest who eats no meat or fish.
 HOST = Diner(id=uuid.UUID(int=1), kind="owner", name="Luz")
 GUEST = Diner(id=uuid.UUID(int=2), kind="guest", name="Ana", diet="vegetarian")
 

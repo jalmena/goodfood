@@ -9,9 +9,8 @@
 **/.ruff_cache
 **/.hallmark
 data
-brand/ronda-*
-brand/fonts
-brand/logo
-brand/tools
+brand
+backend/sources
+backend/tests
 *.md
 !backend/README.md

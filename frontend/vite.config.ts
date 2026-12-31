@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-// The aubergine of brand/tokens.css, as the manifest needs it: a plain sRGB value.
+// The aubergine of src/design-system/tokens.css, as the manifest needs it: a plain sRGB value.
 const AUBERGINE = "#3c1635";
 
 export default defineConfig({
@@ -22,15 +22,14 @@ export default defineConfig({
         background_color: AUBERGINE,
         theme_color: AUBERGINE,
         icons: [
-          { src: "icons/icono-192.png", sizes: "192x192", type: "image/png" },
-          { src: "icons/icono-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icons/icono-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/healthz$/] },
     }),
   ],
-  // The design tokens live in brand/, one level above this project.
-  server: { port: 5173, fs: { allow: [".."] }, proxy: { "/api": "http://127.0.0.1:8080", "/healthz": "http://127.0.0.1:8080" } },
+  server: { port: 5173, proxy: { "/api": "http://127.0.0.1:8080", "/healthz": "http://127.0.0.1:8080" } },
   build: { target: "es2022", sourcemap: false },
 });
