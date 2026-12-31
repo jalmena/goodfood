@@ -198,8 +198,9 @@ export function DinerPage() {
           names={c.appetites}
           onChange={(appetite) => set({ appetite })}
         />
-        {/* Nobody is asked what a guest for one day wants from their food. */}
-        {!profile.just_today && (
+        {/* What somebody wants from their food is asked of the owner alone: the week that follows it is theirs.
+            Of a guest it would be a question whose answer changes nothing. */}
+        {owner && (
           <Choice label={c.goal} hint={c.goalHint} options={GOALS} value={profile.goal} names={c.goals} onChange={(goal) => set({ goal })} />
         )}
 

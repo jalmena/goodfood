@@ -6,7 +6,7 @@
 /* Hallmark · dismissed 23 · the days figure is one numeral, chosen by the owner in round 3, and the only display type set in yolk */
 /* Hallmark · waive 39b · the name of a pantry row is its control and the row, 48px or taller, is its hit area · DESIGN.md makes a whole menu row one target, as on the menu */
 /* Hallmark · finish-review: subagent · fix · the week, the shopping list, the settings and the diner · 10 findings and 3 answers · 13 resolved · gap: none */
-/* Hallmark · finish-review: subagent · fix · the moment a dish is cooked, the question on the menu, what the dish remembers, the kitchen in the settings and a guest for today · 9 findings, 1 older and 6 answers · 15 resolved, 1 answered: a guest who comes often keeps a goal, because the owner asked for one for each diner · gap: none */
+/* Hallmark · finish-review: subagent · fix · the moment a dish is cooked, the question on the menu, what the dish remembers, the kitchen in the settings and a guest for today · 9 findings, 1 older and 6 answers · 16 resolved, the last by the owner's word: a goal is asked of the owner alone · gap: none */
 @import "./tokens.css";
 
 @font-face { font-family: "Besley"; src: url("/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }

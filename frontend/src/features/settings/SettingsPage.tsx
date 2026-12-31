@@ -46,7 +46,12 @@ function Person({ diner }: { diner: Diner }) {
   const g = es.diners;
   const [diet, appetite] = [g.diets[diner.diet] ?? "", g.appetites[String(diner.appetite)] ?? ""];
   // Of a guest for today, the line says the one thing with a date on it, and in one piece.
-  const said = diner.only_on ? g.summaryToday(diet, appetite) : g.summary(diet, appetite, g.goals[diner.goal] ?? "");
+  const said =
+    diner.kind === "owner"
+      ? g.summary(diet, appetite, g.goals[diner.goal] ?? "")
+      : diner.only_on
+        ? g.summaryToday(diet, appetite)
+        : g.summaryGuest(diet, appetite);
   return (
     <li className="shelf">
       <div className="shelf-row">
