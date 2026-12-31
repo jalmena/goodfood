@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from conftest import MakeClient
-from goodfood.catalogue import alphabetical, fold, load_catalogue
+from goodfood.catalogue import Food, alphabetical, fold, load_catalogue
 
 GOOD = """
 [artichoke]
@@ -316,6 +316,14 @@ def test_names_are_put_in_order_as_spanish_does() -> None:
         "piña",
         "zumo",
     ]
+
+
+def test_every_food_that_ships_can_be_kept_in_every_place() -> None:
+    catalogue = load_catalogue()
+    for place in ("fridge", "freezer", "pantry"):
+        for food in catalogue.kept(dict.fromkeys((food.id for food in catalogue), place)):
+            # What the API answers with when a household says so: it has to be a food the catalogue accepts.
+            assert Food.model_validate(food.model_dump()).place == place, food.id
 
 
 def test_a_name_typed_with_loose_accents_is_put_in_the_same_place() -> None:
