@@ -3,6 +3,7 @@
 import argparse
 import getpass
 import json
+import logging
 import os
 import tempfile
 from pathlib import Path
@@ -42,6 +43,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "restore":
         return _restore(settings, args.file, args.passphrase_file, args.force)
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    # What the server does by itself, such as the night's backup, is said where uvicorn says what it serves.
+    said = logging.StreamHandler()
+    said.setFormatter(logging.Formatter("%(levelname)s:     %(message)s"))
+    logging.getLogger("goodfood").addHandler(said)
+    logging.getLogger("goodfood").setLevel(logging.INFO)
     uvicorn.run(create_app(settings), host=settings.host, port=settings.port, log_level="info")
     return 0
 
