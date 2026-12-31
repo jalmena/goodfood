@@ -173,7 +173,8 @@ export const es = {
   week: {
     title: "Semana",
     standing: { established: "Recomendación oficial.", estimated: "Estimación.", disputed: "En discusión." },
-    goal: (goal: string) => `Miro primero lo que pide tu objetivo: ${goal.toLowerCase()}.`,
+    steers: "La carta y la compra ya cuentan con ello: lo que le falta a la semana va primero.",
+    goal: (goal: string) => `Miro antes que nada lo que pide tu objetivo: ${goal.toLowerCase()}.`,
     changeGoal: "Cambiarlo en ajustes",
     log: "Apuntar una comida de fuera",
     logHint: "paella, lentejas de la yaya",

@@ -3,24 +3,15 @@
 import uuid
 from typing import Annotated, Self
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 
 from goodfood import week
-from goodfood.api.deps import Diners, Foods, Now, Recipes, Zone
+from goodfood.api.deps import Diners, Everyday, Foods, Now, Recipes, Zone
 from goodfood.db.session import DbSession
-from goodfood.plates import Plates
 from goodfood.week import Found, Week
 
 router = APIRouter(prefix="/api/v1/week", tags=["week"])
-
-
-def get_plates(request: Request) -> Plates:
-    plates: Plates = request.app.state.plates
-    return plates
-
-
-Everyday = Annotated[Plates, Depends(get_plates)]
 
 
 class Ate(BaseModel):

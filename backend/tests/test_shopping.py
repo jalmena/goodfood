@@ -12,6 +12,7 @@ from goodfood import pantry, shopping, words
 from goodfood.catalogue import Catalogue, load_catalogue
 from goodfood.recipes import Library, load_library
 from goodfood.shopping import ShoppingList, shop_of, to_bring
+from goodfood.week import Leaning
 
 MADRID = ZoneInfo("Europe/Madrid")
 #: A Tuesday in December, at midday.
@@ -355,6 +356,22 @@ def test_what_does_not_make_sense_is_refused(
 ) -> None:
     answer = kitchen.request(method, path, json=body)
     assert answer.status_code == status, answer.text
+
+
+def test_a_trip_is_planned_for_what_the_week_asks(db: Session, foods: Catalogue, library: Library) -> None:
+    see(db, foods, *CUPBOARD)
+
+    def planned(leaning: Leaning | None) -> list[str]:
+        return [dish.id for dish in listed(db, foods, library, leaning=leaning).dishes]
+
+    plain = planned(None)
+    assert plain.index("salmon-with-soy-and-ginger") > plain.index("chard-with-egg")
+    assert "green-curry-with-broccoli" in plain and "bean-and-pumpkin-tacos" not in plain
+
+    fish = planned(Leaning(short={"fish": 0}))
+    assert fish.index("salmon-with-soy-and-ginger") < fish.index("chard-with-egg")  # the salmon is sent for sooner
+    assert "bean-and-pumpkin-tacos" in planned(Leaning(short={"legumes": 0}))
+    assert "green-curry-with-broccoli" not in planned(Leaning(enough_meat=True))  # no more chicken this week
 
 
 def test_a_dish_more_is_planned_when_the_dishes_share_what_they_are_made_of(

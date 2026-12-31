@@ -65,7 +65,10 @@ function Eaten({ meal, today, open, onToggle, onTakeBack }: { meal: Meal; today:
   );
 }
 
-/** The week's compass: what the last seven days of eating add up to, and a way to write down a meal eaten out. */
+/**
+ * The week's compass: what the last seven days of eating add up to, and a way to write down a meal eaten out.
+ * Nobody has to act on what it shows. The server weighs the menu and the shopping list by the same reading.
+ */
 export function WeekPage() {
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["week"], queryFn: fetchWeek });
@@ -202,7 +205,7 @@ export function WeekPage() {
       {data.meals.length > 0 && data.gauges.map((gauge) => <Reading key={gauge.key} gauge={gauge} />)}
       {data.meals.length > 0 && (
         <p className="note">
-          {w.goal(es.diners.goals[data.goal] ?? "")}{" "}
+          {w.steers} {w.goal(es.diners.goals[data.goal] ?? "")}{" "}
           <Link className="text-link" to="/settings">
             {w.changeGoal}
           </Link>

@@ -1,17 +1,20 @@
-"""What the routes are handed: the catalogue, the settings, the present moment and the household's time zone."""
+"""What the routes are handed: the catalogue, the settings, the present moment, the household's time zone, and
+what its week asks of the next dishes."""
 
 from datetime import datetime, tzinfo
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 
-from goodfood import account, diners, kitchen
+from goodfood import account, diners, kitchen, week
 from goodfood.catalogue import Catalogue
 from goodfood.config import Settings
 from goodfood.db.session import DbSession
 from goodfood.diners import Diner
+from goodfood.plates import Plates
 from goodfood.recipes import Library
 from goodfood.standins import StandIns
+from goodfood.week import Leaning
 
 
 def get_catalogue(request: Request, db: DbSession) -> Catalogue:
@@ -28,6 +31,11 @@ def get_library(request: Request) -> Library:
 def get_stand_ins(request: Request) -> StandIns:
     stand_ins: StandIns = request.app.state.stand_ins
     return stand_ins
+
+
+def get_plates(request: Request) -> Plates:
+    plates: Plates = request.app.state.plates
+    return plates
 
 
 def get_settings(request: Request) -> Settings:
@@ -58,9 +66,21 @@ Foods = Annotated[Catalogue, Depends(get_catalogue)]
 Diners = Annotated[list[Diner], Depends(get_diners)]
 Recipes = Annotated[Library, Depends(get_library)]
 Swaps = Annotated[StandIns, Depends(get_stand_ins)]
+Everyday = Annotated[Plates, Depends(get_plates)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 Now = Annotated[datetime, Depends(get_now)]
 Zone = Annotated[tzinfo, Depends(get_zone)]
+
+
+def get_leaning(
+    db: DbSession, foods: Foods, recipes: Recipes, plates: Everyday, people: Diners, now: Now, zone: Zone
+) -> Leaning:
+    """What the owner's last seven days ask of the next dishes: the compass, as the menu and the list read it."""
+    owner = next(one for one in people if one.kind == "owner")
+    return week.leaning(db, foods, recipes, plates, now, zone, owner)
+
+
+Lean = Annotated[Leaning, Depends(get_leaning)]
 
 
 def require_account(request: Request, db: DbSession, now: Now) -> None:

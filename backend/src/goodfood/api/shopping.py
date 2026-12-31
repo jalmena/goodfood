@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
 from goodfood import kitchen, shopping
-from goodfood.api.deps import AppSettings, Diners, Foods, Now, Recipes, Swaps, Zone
+from goodfood.api.deps import AppSettings, Diners, Foods, Lean, Now, Recipes, Swaps, Zone
 from goodfood.catalogue import Food
 from goodfood.db.session import DbSession
 from goodfood.recipes import Recipe
@@ -68,6 +68,7 @@ def read(
     stand_ins: Swaps,
     people: Diners,
     settings: AppSettings,
+    leaning: Lean,
     now: Now,
     zone: Zone,
 ) -> ShoppingList:
@@ -82,6 +83,7 @@ def read(
         kitchen=settings.equipment,
         stand_ins=stand_ins,
         horizon=kitchen.horizon(db),
+        leaning=leaning,
     )
 
 
