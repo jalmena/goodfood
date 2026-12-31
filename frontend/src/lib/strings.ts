@@ -322,13 +322,32 @@ export const es = {
     backupsLead: "Cada noche guardo una copia cifrada de todo, y la releo antes de darla por buena.",
     backupsLatest: (days: number, count: number) =>
       `La última es de ${ago(days)}. ${count === 1 ? "Guardo 1" : `Guardo ${count}`}: un mes de días y un año de meses.`,
-    backupsNone: (hour: number) => `Todavía no hay ninguna. La primera se hace esta noche, pasadas las ${hour}.`,
+    backupsNone: (hour: number) => `Todavía no hay ninguna. La primera se hace esta noche, ${past(hour)}.`,
     backupsLate: (days: number) => `La última copia buena es de ${ago(days)}. Algo falla en el servidor: mira su registro.`,
     backupsFailing: "No consigo hacer la copia. Algo falla en el servidor: mira su registro.",
     backupsOwnKey:
       "Están en la carpeta backups del servidor, con su clave al lado, en backup.key. Para que sobrevivan al disco, copia la carpeta a otro sitio y guarda la clave aparte.",
     backupsPassphrase:
       "Están en la carpeta backups del servidor, cifradas con la frase de paso que pusiste. Para que sobrevivan al disco, copia la carpeta a otro sitio.",
+    notices: "Avisos",
+    noticesLead:
+      "Como mucho uno al día, y solo si ayuda: cuando toca compra, cuando algo solo aguanta hasta mañana o cuando no consigo hacer la copia.",
+    noticesNone: (hour: number) => `Todavía no te he enviado ninguno. Miro cada día, ${past(hour)}, si hay algo que decirte.`,
+    noticesLast: (days: number, message: string) => `El último, ${ago(days)}: «${message}»`,
+    // A notice that did not get through is tried again for the rest of its day, and no longer after it.
+    noticesUndelivered: (days: number) =>
+      days <= 0 ? "Todavía no consigo entregarlo: lo sigo intentando." : "No conseguí entregarlo.",
+    noticesOff:
+      "Están sin conectar: el servidor no sabe adónde enviarlos. Díselo con GOODFOOD_NOTIFY_URL, en su configuración.",
+    noticesTry: "Enviar uno de prueba",
+    // How the one sent to try it went. It is named every time, so that it is not taken for the day's.
+    noticesTrial: {
+      sending: "Enviando el de prueba",
+      sent: "El de prueba ha salido. Si no te llega al móvil, revisa quién lo recibe.",
+      unanswered: "El de prueba no ha salido: quien tiene que recibirlo no contesta.",
+      refused: "El de prueba no ha salido: quien tiene que recibirlo no lo ha aceptado.",
+      failed: "No he podido enviar el de prueba. Inténtalo otra vez.",
+    },
   },
   account: {
     claimTitle: "Esta goodfood aún no es de nadie",
@@ -367,6 +386,9 @@ export function dayName(isoDay: string, today: string): string {
 
 /** How long ago a day was, in words: "hoy", "ayer", "hace 3 días". */
 const ago = (days: number) => (days <= 0 ? "hoy" : days === 1 ? "ayer" : `hace ${days} días`);
+
+/** After an hour of the clock, as it is said: "pasadas las 10", "pasada la 1", "pasada la medianoche". */
+const past = (hour: number) => (hour === 0 ? "pasada la medianoche" : hour === 1 ? "pasada la 1" : `pasadas las ${hour}`);
 
 /** The days between a moment and now, as the calendar here counts them. */
 export function daysSince(moment: string): number {

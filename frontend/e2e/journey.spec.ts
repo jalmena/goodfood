@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { OWNER, accessible, fits, signIn, stock, tell } from "./helpers";
+import { OWNER, RECEIVER, accessible, fits, signIn, stock, tell } from "./helpers";
 
 // One kitchen from the first test to the last, in order: a goodfood nobody owns is claimed, its pantry is
 // told, a dish is cooked, the list is ticked, a meal eaten out is written down, the household says how it
@@ -177,7 +177,7 @@ test("a meal eaten out is written down by name and counts for the week alone", a
   await accessible(page, "the week, with a dish opened");
 });
 
-test("the household says how it cooks, and somebody turns up for lunch", async ({ page }) => {
+test("the household says how it cooks, and somebody turns up for lunch", async ({ page, baseURL }) => {
   await signIn(page);
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Ajustes", exact: true })).toBeVisible();
@@ -197,8 +197,44 @@ test("the household says how it cooks, and somebody turns up for lunch", async (
   const copies = page.locator("section", { has: page.getByRole("heading", { name: "Copias", exact: true }) });
   await expect(copies.getByText(/Todavía no hay ninguna|La última es de hoy/)).toBeVisible();
   await expect(copies.getByText(/guarda la clave aparte/)).toBeVisible();
+  // Notices go to an address the server was given: here, a receiver of this run's own. One sent from the
+  // settings to try it gets there, saying where a tap on it should lead.
+  const said = page.locator("section", { has: page.getByRole("heading", { name: "Avisos", exact: true }) });
+  const tryOne = said.getByRole("button", { name: "Enviar uno de prueba" });
+  const answer = said.getByRole("status");
+  // Pressed from the keyboard, with the page wherever reaching the button left it: under the tabs, at worst.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await tryOne.focus();
+  await page.keyboard.press("Enter");
+  await expect(answer).toHaveText("El de prueba ha salido. Si no te llega al móvil, revisa quién lo recibe.");
+  // The answer is where it can be read, clear of the tabs, and the keyboard is where it was.
+  const tabs = page.getByRole("navigation", { name: "Secciones" });
+  const [written, covered] = [await answer.boundingBox(), await tabs.boundingBox()];
+  expect(written!.y + written!.height).toBeLessThanOrEqual(covered!.y);
+  await expect(tryOne).toBeFocused();
+  const taken: { path: string; json: { kind: string } }[] = await (await page.request.get(`${RECEIVER}/taken`)).json();
+  expect(taken.filter((one) => one.json.kind === "test")).toEqual([
+    {
+      path: "/api/webhook/goodfood-e2e",
+      json: {
+        title: "goodfood",
+        message: "Así te llegarán mis avisos. Como mucho, uno al día.",
+        kind: "test",
+        path: "/",
+        url: `${baseURL}/`,
+      },
+    },
+  ]);
   await accessible(page, "the settings");
   await fits(page);
+  // When whoever should take it will not, the settings say so in the same place, and nothing has moved.
+  const before = await tryOne.boundingBox();
+  await page.request.post(`${RECEIVER}/refuse`);
+  await tryOne.click();
+  await expect(answer).toHaveText("El de prueba no ha salido: quien tiene que recibirlo no lo ha aceptado.");
+  expect(await tryOne.boundingBox()).toEqual(before);
+  await page.request.post(`${RECEIVER}/accept`);
+  await accessible(page, "the settings, with a notice that did not go out");
 
   // A kitchen without a hob cooks next to nothing. The menu says that is why it is short, and where to look.
   await kitchen.getByRole("button", { name: "Fuego" }).click();

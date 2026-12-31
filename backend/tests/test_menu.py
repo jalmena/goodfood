@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from conftest import GUEST, HOST, MakeClient, believed
 from goodfood.beliefs import Belief
 from goodfood.catalogue import Catalogue, load_catalogue
-from goodfood.menu import Menu, autonomy, compose
+from goodfood.menu import Menu, Urgent, autonomy, compose
 from goodfood.recipes import Library, load_library
 from goodfood.week import Leaning
 
@@ -102,6 +102,10 @@ def test_what_will_spoil_first_goes_to_the_top_and_says_so(foods: Catalogue, lib
     assert dishes[0].reason == "Los contramuslos de pollo aguantan hasta mañana"
     assert dishes[1].reason == "La merluza es de hoy"  # it came home today and has two days
     assert {dish.reason_kind for dish in dishes[:2]} == {"good"}
+    # How long it keeps is said on its own as well, for a notice, which has no room for the better news.
+    assert dishes[0].urgent == Urgent(days_left=1, says="Los contramuslos de pollo aguantan hasta mañana")
+    assert dishes[1].urgent == Urgent(days_left=2, says="La merluza aguanta hasta el jueves")
+    assert dishes[2].urgent is None
 
 
 def test_the_last_day_of_a_food_is_said_plainly(foods: Catalogue, library: Library) -> None:

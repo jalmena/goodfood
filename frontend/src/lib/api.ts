@@ -241,6 +241,20 @@ export interface Backups {
 
 export const fetchBackups = () => ask<Backups>("/api/v1/backups");
 
+/** The notices goodfood sends, at most one a day: whether they are on, and the last one. */
+export interface Notices {
+  /** Whether the server was told where to send them. Without that it sends none. */
+  on: boolean;
+  /** The local hour after which it looks, once a day, whether there is something worth saying. */
+  hour: number;
+  last: { day: string; message: string; sent: boolean } | null;
+}
+
+export const fetchNotices = () => ask<Notices>("/api/v1/notices");
+
+/** Send a notice now, to see it arrive. */
+export const tryNotice = () => ask<{ sent: boolean }>("/api/v1/notices/test", {});
+
 /** Say one thing or several. What is not said stays as it was; the equipment is said whole. */
 export const tellKitchen = (said: Partial<Kitchen>) => ask<Kitchen>("/api/v1/kitchen", said, "PUT");
 

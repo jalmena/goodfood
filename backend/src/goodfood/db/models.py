@@ -183,3 +183,20 @@ class Verdict(Base):
     #: When the owner said they would rather not say how it was. The menu then stops asking.
     passed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     said_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class NoticeRow(Base):
+    """What goodfood decided to say on a day, one row for each day it looked (see goodfood.notices)."""
+
+    __tablename__ = "notices"
+
+    #: The day, in the household's calendar.
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    #: backup, trip or soon; none when there was nothing worth saying.
+    kind: Mapped[str] = mapped_column(String(16))
+    message: Mapped[str] = mapped_column(String(400))
+    #: Where in goodfood the notice leads.
+    path: Mapped[str] = mapped_column(String(160))
+    #: When it reached the address notices are sent to. Nothing while it has not.
+    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
