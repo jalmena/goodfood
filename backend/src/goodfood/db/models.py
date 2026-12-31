@@ -166,3 +166,20 @@ class Eaten(Base):
     servings: Mapped[float]
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Verdict(Base):
+    """What the owner said of a dish after cooking it, one row for each cooking (see goodfood.verdicts)."""
+
+    __tablename__ = "verdicts"
+
+    #: The cooking it speaks of: the group of its events. Once the cooking is taken back, the row is not read.
+    group_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    recipe_id: Mapped[str] = mapped_column(String(64))
+    #: again, fine or no; nothing until it is said.
+    liking: Mapped[str | None] = mapped_column(String(8))
+    #: What to remember for the next time, by name: longer, underdone, little, plenty.
+    remarks: Mapped[list[str]] = mapped_column(JSON)
+    #: When the owner said they would rather not say how it was. The menu then stops asking.
+    passed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    said_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

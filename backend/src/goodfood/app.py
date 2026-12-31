@@ -12,7 +12,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from goodfood import __version__
 from goodfood.account import Attempts
-from goodfood.api import account, diners, dishes, foods, kitchen, menu, pantry, shopping, week
+from goodfood.api import account, diners, dishes, foods, kitchen, menu, pantry, shopping, verdicts, week
 from goodfood.api.deps import require_account
 from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
@@ -139,7 +139,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
         return JSONResponse(body, status_code=200 if database else 503)
 
     app.include_router(account.router)
-    for module in (menu, diners, dishes, foods, kitchen, pantry, shopping, week):
+    for module in (menu, diners, dishes, foods, kitchen, pantry, shopping, verdicts, week):
         app.include_router(module.router, dependencies=[Depends(require_account)])
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():

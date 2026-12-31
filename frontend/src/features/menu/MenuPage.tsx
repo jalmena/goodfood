@@ -3,11 +3,12 @@ import { Link, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Egg } from "../../design-system/components/Egg";
 import { Top } from "../../design-system/components/Top";
-import { fetchMenu, signOut, type Account, type Dish, type Menu } from "../../lib/api";
+import { fetchMenu, signOut, tellVerdict, type Account, type Dish, type Liking, type Menu } from "../../lib/api";
 import { forget, listOrCopy } from "../../lib/outbox";
 import { es, listed } from "../../lib/strings";
 
 const t = es.menu;
+const LIKINGS: Liking[] = ["again", "fine", "no"];
 
 /** A row of the menu. Its name is the link to the dish, and the whole row is its target. */
 function DishRow({ dish, guests }: { dish: Dish; guests: string[] }) {
@@ -81,6 +82,48 @@ function Trip() {
         {t.seeList}
       </Link>
     </p>
+  );
+}
+
+/**
+ * One more question about the dish cooked last, when nobody said how it was: by now it has been eaten. It is
+ * asked once. Any answer, and not answering, takes it off the menu for good.
+ */
+function Asked({ ask }: { ask: NonNullable<Menu["ask"]> }) {
+  const client = useQueryClient();
+  const [failed, setFailed] = useState(false);
+
+  async function tell(told: { liking?: Liking; passed?: boolean }) {
+    setFailed(false);
+    try {
+      await tellVerdict(ask.group_id, told);
+      // The menu no longer carries the question, and what was said may move the dish on it.
+      await Promise.all(["menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <section className="asked" aria-label={t.askHow}>
+      <p className="asked-how">{t.askHow}</p>
+      <p className="asked-name">{ask.name}</p>
+      <div className="offers" role="group" aria-label={t.askHow}>
+        {LIKINGS.map((one) => (
+          <button key={one} type="button" className="choice" onClick={() => void tell({ liking: one })}>
+            {es.moment.likings[one]}
+          </button>
+        ))}
+        <button type="button" className="quiet-button is-muted" onClick={() => void tell({ passed: true })}>
+          {t.askLater}
+        </button>
+      </div>
+      {failed && (
+        <p className="alert flush" role="alert">
+          {t.askFailed}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -204,6 +247,7 @@ export function MenuPage() {
           {t.error}
         </p>
       )}
+      {menu.ask && <Asked key={menu.ask.group_id} ask={menu.ask} />}
 
       {menu.dishes.length === 0 ? (
         <p className="note">{t.empty}</p>

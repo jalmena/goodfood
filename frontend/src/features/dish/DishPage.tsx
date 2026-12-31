@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchDish, takeBack, tellCooked, type Line } from "../../lib/api";
+import { fetchDish, takeBack, tellCooked, type Line, type Made } from "../../lib/api";
 import { Egg } from "../../design-system/components/Egg";
 import { Said, type Saying } from "../../design-system/components/Said";
 import { es, listed } from "../../lib/strings";
+import { CookedMoment } from "./CookedMoment";
 
 const d = es.dish;
 const MOST_PORTIONS = 8;
@@ -43,6 +44,8 @@ export function DishPage() {
   // Until somebody asks for more or fewer, the server opens it with a meal for each of those who eat.
   const [portions, setPortions] = useState<number>();
   const [saying, setSaying] = useState<Saying>();
+  // The cooking just said, while its moment is on the screen.
+  const [made, setMade] = useState<Made>();
   const [failed, setFailed] = useState(false);
   const { data: page, isPending, isError, refetch } = useQuery({
     queryKey: ["dish", id, vegetarian, portions ?? "as written", guests.join(",")],
@@ -52,15 +55,22 @@ export function DishPage() {
 
   const refresh = () => Promise.all(["pantry", "menu", "dish"].map((key) => client.invalidateQueries({ queryKey: [key] })));
 
+  /** The dish was cooked: the moment covers the screen, says so and asks what only the cook knows. */
   async function cooked(served: number) {
     setFailed(false);
     try {
-      const made = await tellCooked(id, vegetarian, served, guests);
-      setSaying({ text: es.said.cooked, groupId: made.group_id });
+      setMade(await tellCooked(id, vegetarian, served, guests));
+      setSaying(undefined);
       await refresh();
     } catch {
       setFailed(true);
     }
+  }
+
+  /** The moment is over. What was said in it may have changed the pantry and what the dish remembers. */
+  function leave() {
+    setMade(undefined);
+    void refresh();
   }
 
   async function undo(groupId: string) {
@@ -113,6 +123,7 @@ export function DishPage() {
         {d.work(page.hands_on_min, page.total_min)} {page.needs.length > 0 && d.needs(listed(page.needs))}
       </p>
       {!page.cooked_here && <p className="note first quiet">{d.untried}</p>}
+      {page.last_time && <p className="note first">{page.last_time}</p>}
       {page.other && guests.length === 0 && (
         <p className="lead">
           {page.vegetarian ? d.asWritten(page.other) : d.asVegetarian(page.other)}{" "}
@@ -182,6 +193,18 @@ export function DishPage() {
         </button>
       </p>
       <Said saying={saying} onUndo={(groupId) => void undo(groupId)} />
+      {made && (
+        <CookedMoment
+          name={page.name}
+          minutes={page.hands_on_min}
+          made={made}
+          onClose={leave}
+          onUndo={() => {
+            setMade(undefined);
+            void undo(made.group_id);
+          }}
+        />
+      )}
     </main>
   );
 }
