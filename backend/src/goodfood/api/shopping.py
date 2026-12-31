@@ -80,7 +80,7 @@ def read(
         now,
         zone,
         diners=people,
-        kitchen=settings.equipment,
+        kitchen=kitchen.equipment(db, settings.equipment),
         stand_ins=stand_ins,
         horizon=kitchen.horizon(db),
         leaning=leaning,

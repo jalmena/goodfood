@@ -8,6 +8,8 @@ const s = es.settings;
 /** The most portions a household may say it cooks at a time, and the days a trip may be for. The server holds the same lines. */
 const MOST_PORTIONS = 8;
 const HORIZON: [number, number] = [3, 10];
+/** What a kitchen may have, in the order it is offered. */
+const EQUIPMENT = Object.keys(s.equipment);
 
 /** A number the household sets one step at a time. */
 function Stepper({
@@ -141,6 +143,27 @@ export function SettingsPage() {
               more={es.dish.more}
               onChange={(portions) => void say({ portions })}
             />
+          </section>
+          <section>
+            <h2>{s.kitchen}</h2>
+            <p className="lead">{s.kitchenLead}</p>
+            <div className="offers" role="group" aria-label={s.kitchen}>
+              {EQUIPMENT.map((name) => {
+                const has = kitchen.data.equipment.includes(name);
+                const without = kitchen.data.equipment.filter((one) => one !== name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    className="choice"
+                    aria-pressed={has}
+                    onClick={() => void say({ equipment: has ? without : [...without, name] })}
+                  >
+                    {s.equipment[name]}
+                  </button>
+                );
+              })}
+            </div>
           </section>
           <section>
             <h2>{s.shopping}</h2>

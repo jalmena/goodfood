@@ -393,10 +393,11 @@ def test_a_dish_more_is_planned_when_the_dishes_share_what_they_are_made_of(
 
 
 def test_the_household_says_how_many_days_it_shops_for(kitchen: TestClient) -> None:
-    assert kitchen.get("/api/v1/kitchen").json() == {"portions": 1, "horizon": 7}
+    as_it_starts = kitchen.get("/api/v1/kitchen").json()
+    assert (as_it_starts["portions"], as_it_starts["horizon"]) == (1, 7)
     a_week = len(kitchen.get("/api/v1/shopping").json()["dishes"])
 
-    assert kitchen.put("/api/v1/kitchen", json={"horizon": 3}).json() == {"portions": 1, "horizon": 3}
+    assert kitchen.put("/api/v1/kitchen", json={"horizon": 3}).json() == {**as_it_starts, "horizon": 3}
     assert len(kitchen.get("/api/v1/shopping").json()["dishes"]) < a_week
     assert kitchen.put("/api/v1/kitchen", json={"horizon": 2}).status_code == 422
     assert kitchen.put("/api/v1/kitchen", json={"horizon": 11}).status_code == 422
