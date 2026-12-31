@@ -6,8 +6,10 @@ home, every time it is asked for, so it readjusts as soon as anything changes.
 How a dish earns its place, in short. It is weighed by how much of it is already at home, its main
 ingredients counting for more than the rest. A dish that would use up something about to spoil goes to the
 top. After that come what is in season and what the cook has not tried, and what was cooked in the last few
-days steps back. The menu never fills up with one cuisine, and it always keeps dishes that can be made
-vegetarian with what is at home, because the guest comes without notice.
+days steps back. A dish that brings what the week has seen too little of, or what the owner's goal asks of
+every meal, is nudged up, and one more of what the week has had its fill of is nudged down. The menu never
+fills up with one cuisine, and it always keeps dishes that can be made vegetarian with what is at home,
+because the guest comes without notice.
 """
 
 import uuid
@@ -26,6 +28,7 @@ from goodfood.diners import Diner, at_table, version_for
 from goodfood.pantry import hurry
 from goodfood.recipes import Ingredient, Library, Recipe, Version, diet_of, in_its_unit, needed
 from goodfood.standins import StandIns, Taken, cover
+from goodfood.week import NOTHING_KNOWN, Facts, Leaning, of_dish
 
 ReasonKind = Literal["good", "food", "plain"]
 
@@ -127,6 +130,10 @@ class Weighed:
     score: float = 0.0
     #: What it would be cooked with instead of what it asks for: the food asked for, and what stands in for it.
     stood_in: list[tuple[Food, Taken]] = field(default_factory=list)
+    #: What one meal of the owner's holds of it, which is what the week is read in.
+    holds: Facts = NOTHING_KNOWN
+    #: What to say of it when it is the dish that brings something the week is short of.
+    balance: str | None = None
 
     @property
     def soon(self) -> bool:
@@ -259,12 +266,33 @@ def _score(weighed: Weighed, cooked: Mapping[str, date], today: date) -> float:
     return score
 
 
+def _changed(weighed: Weighed) -> list[tuple[Food, Taken]]:
+    """What changes a dish a little and is worth saying. One pasta shape for another is not."""
+    return [(wanted, taken) for wanted, taken in weighed.stood_in if taken.stand_in.grade == "close"]
+
+
+def _say_what_the_week_lacks(chosen: Sequence[Weighed], leaning: Leaning) -> None:
+    """Give one dish the word for each thing the week is short of.
+
+    It is the first dish that brings it and has nothing more pressing to say. A menu on which every dish of
+    pulses said the same thing would stop being read.
+    """
+    said: set[str] = set()
+    for one in chosen:
+        if one.soon or one.have < COMPLETE or _changed(one):
+            continue
+        for kind in leaning.brings(one.holds):
+            if kind not in said:
+                one.balance = words.short_of(kind, leaning.short[kind])
+                said.add(kind)
+                break
+
+
 def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str | None) -> Dish:
     """The dish as the menu shows it. `guest` is a guest who does not eat meat or fish, if the home has one."""
     recipe, version = weighed.recipe, weighed.version
     kind: ReasonKind = "plain"
-    # What changes the dish a little is worth saying; one pasta shape for another is not.
-    changed = [(wanted, taken) for wanted, taken in weighed.stood_in if taken.stand_in.grade == "close"]
+    changed = _changed(weighed)
     changes = len({taken.food.id for _, taken in changed})
     if weighed.soon and weighed.urgent is not None:
         food, belief = weighed.urgent
@@ -277,6 +305,8 @@ def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], to
         # It can be cooked, and not quite as written: that is said before anything nicer about it.
         wanted, taken = changed[0]
         reason = words.instead_of(taken.food, wanted, more=changes - 1)
+    elif weighed.balance is not None:
+        reason, kind = weighed.balance, "good"
     elif weighed.seasonal is not None:
         reason, kind = words.in_season(weighed.seasonal), "good"
     elif recipe.id not in cooked:
@@ -306,6 +336,11 @@ def mains(version: Version) -> set[str]:
     return {ingredient.food for ingredient in version.ingredients if ingredient.role == "main"}
 
 
+def _readiness(one: Weighed) -> int:
+    """How ready a dish is: it would use up food about to spoil, it only needs cooking, or it lacks something."""
+    return 0 if one.soon else 1 if one.have >= COMPLETE else 2
+
+
 def _pick(worthy: list[Weighed], everything: list[Weighed]) -> list[Weighed]:
     """The best dishes that are also varied, with dishes for a vegetarian guest always among them.
 
@@ -323,10 +358,9 @@ def _pick(worthy: list[Weighed], everything: list[Weighed]) -> list[Weighed]:
     built_on: Counter[str] = Counter()
 
     def turn(one: Weighed) -> tuple[int, bool, int, float, str]:
-        ready = 0 if one.soon else 1 if one.have >= COMPLETE else 2
         crowded = families[one.recipe.family] >= PER_FAMILY
         repeated = sum(built_on[food] > 0 for food in mains(one.version))
-        return ready, crowded, repeated, -one.score, one.recipe.id
+        return _readiness(one), crowded, repeated, -one.score, one.recipe.id
 
     left = list(worthy)
     while left and len(picked) < MOST:
@@ -450,6 +484,7 @@ def compose(
     kitchen: frozenset[str] | None = None,
     cooked: Mapping[str, date] | None = None,
     stand_ins: StandIns | None = None,
+    leaning: Leaning | None = None,
 ) -> Menu:
     """The menu for today.
 
@@ -459,7 +494,8 @@ def compose(
     table could eat is left out.
 
     `kitchen` is the equipment the home has; a dish that needs anything else is left out. `cooked` is the last
-    day each recipe was made. `stand_ins` is what can take the place of a food a recipe asks for.
+    day each recipe was made. `stand_ins` is what can take the place of a food a recipe asks for. `leaning` is
+    what the week so far asks of the next dishes, which weighs a little on every one of them.
     """
     cooked = cooked or {}
     table, everybody = at_table(diners, eating), at_table(diners)
@@ -489,7 +525,9 @@ def compose(
             )
         )
     for one in weighed:
-        one.score = _score(one, cooked, today)
+        # What the owner would eat of it, at the size of their own meal: the week is read in those.
+        one.holds = of_dish(one.version, table.owner.appetite, one.recipe.serves, catalogue)
+        one.score = _score(one, cooked, today) + (leaning.pull(one.holds) if leaning is not None else 0)
     ranked = sorted(weighed, key=lambda one: (-one.score, one.recipe.id))
 
     chosen: list[Weighed] = []
@@ -499,9 +537,19 @@ def compose(
         ]
         nearest = [one for one in ranked if one not in worthy and one.have > 0]
         chosen = _pick(worthy + nearest[: max(0, FEWEST - len(worthy))], ranked)
+    # As the menu is read: what will not wait, the soonest first; then what only needs cooking; last what
+    # lacks something. Among its like the better dish goes first, so no nudge lifts a dish over one that is ready.
     chosen.sort(
-        key=lambda one: (not one.soon, one.urgent[1].days_left or 0 if one.soon and one.urgent else 0, -one.score)
+        key=lambda one: (
+            _readiness(one),
+            (one.urgent[1].days_left or 0) if one.soon and one.urgent else 0,
+            -one.score,
+            one.recipe.id,
+        )
     )
+
+    if leaning is not None:
+        _say_what_the_week_lacks(chosen, leaning)
 
     # The days the home holds are the owner's: what they can cook for themselves, at their own size of meal.
     days, fresh_days, pantry_days = days_for(at_table(diners, ()).owner, mains, catalogue, beliefs, stand_ins)

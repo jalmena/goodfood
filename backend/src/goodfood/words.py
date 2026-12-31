@@ -255,6 +255,14 @@ def variety_week(count: int) -> str:
     return "1 vegetal distinto" if count == 1 else f"{count} vegetales distintos"
 
 
+def short_of(kind: str, seen: int) -> str:
+    """Why a dish that brings what the week lacks is worth cooking: "Esta semana no he visto legumbres"."""
+    what = {"legumes": "legumbres", "fish": "pescado"}[kind]
+    if seen == 0:
+        return f"Esta semana no he visto {what}"
+    return f"Esta semana solo he visto {_servings(seen, what)}"
+
+
 def meat_week(count: int, red_or_processed: int, at_most: int) -> str:
     """How much meat the week holds, and whether that is more than the guidelines stop at."""
     said = _servings(count, "carne")

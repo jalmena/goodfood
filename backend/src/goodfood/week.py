@@ -7,11 +7,14 @@ recommendation, an estimate, or something still argued about. It gives no figure
 because it does not see everything anybody eats.
 
 Nothing here is stored but the meals written down by hand. The rest is worked out from the log.
+
+The same reading says what the week asks of the next dishes, which is how the compass weighs on the menu and
+on the shopping list without anybody having to look at it.
 """
 
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Literal
 
@@ -37,6 +40,14 @@ FISH_A_WEEK = 3
 MEAT_AT_MOST = 3
 #: Different plants a week, from the study that made the number known.
 PLANTS_A_WEEK = 30
+#: Meals the week has to have seen before it says what it is short of: from fewer it cannot tell.
+SEEN_ENOUGH = 3
+#: Main meals in a week: what says whether the meals seen are on their way to a weekly yardstick.
+MEALS_A_WEEK = 14
+#: What a dish gains for bringing something the week asks for, and what it loses for more of what the week has
+#: had its fill of. A nudge among dishes that are otherwise alike, never a reason to send anybody shopping.
+PULL = 0.5
+PUSH = 1.0
 
 #: Grams of a food a meal needs to hold to count as a serving of its kind. Half a serving counts: a compass
 #: that asked for the full 150 g of vegetables would say no to most honest plates.
@@ -83,8 +94,13 @@ SAME_PLANT = {
     "frozen-peas": "peas",
 }
 
+#: What counts as a serving of meat.
+MEATS = frozenset({"poultry", "red-meat", "processed-meat"})
+
 Standing = Literal["established", "estimated", "disputed"]
 Reading = Literal["protein", "legumes", "fish", "vegetables", "variety", "meat"]
+#: What a goal can ask of every meal.
+Each = Literal["protein", "vegetables"]
 
 
 @dataclass(frozen=True)
@@ -165,6 +181,60 @@ def of_dish(version: Version, portions: float, serves: int, catalogue: Catalogue
         if amount is not None and not ingredient.optional:
             parts.append((food, amount * portions / serves))
     return facts_of(parts)
+
+
+def _each(goal: Goal) -> Each:
+    """What a goal asks of every meal, and so what the week looks at first."""
+    return "protein" if goal in ("gain", "lose") else "vegetables"
+
+
+@dataclass(frozen=True)
+class Leaning:
+    """What the week so far asks of the next dishes.
+
+    It says what it is short of only once it has seen a few meals, and then only what those meals show: a
+    home that writes down its dinners alone is not told it eats no fish because of lunches nobody mentioned.
+    """
+
+    #: What it has seen too little of, legumes or fish, with the servings it did see.
+    short: Mapping[str, int] = field(default_factory=dict)
+    #: Whether it has seen as much meat as the guidelines stop at.
+    enough_meat: bool = False
+    #: What the owner's goal asks of every meal.
+    each: Each | None = None
+
+    def brings(self, facts: Facts) -> list[str]:
+        """What a meal holds of what the week is short of."""
+        return [kind for kind in self.short if kind in facts.has]
+
+    def pull(self, facts: Facts) -> float:
+        """How much more, or less, a meal is worth for what the week and the owner's goal ask."""
+        pull = PULL * len(self.brings(facts))
+        if self.enough_meat and facts.has & MEATS:
+            pull -= PUSH
+        if self.each == "protein" and (facts.protein or 0) >= ENOUGH_PROTEIN:
+            pull += PULL
+        if self.each == "vegetables" and "vegetables" in facts.has:
+            pull += PULL
+        return pull
+
+
+def lean(meals: Sequence[Facts], goal: Goal) -> Leaning:
+    """What those meals, the ones goodfood knows the contents of, ask of the next dishes.
+
+    A weekly yardstick is read at the pace of the meals seen. Four servings of legumes a week are four in
+    fourteen main meals, so two in the seven dinners somebody wrote down are on their way, and none is not.
+    """
+    seen = len(meals)
+    if seen < SEEN_ENOUGH:
+        return Leaning(each=_each(goal))
+    short = {}
+    for kind, wanted in (("legumes", LEGUMES_A_WEEK), ("fish", FISH_A_WEEK)):
+        count = sum(kind in meal.has for meal in meals)
+        if count < wanted and count * MEALS_A_WEEK < wanted * seen:
+            short[kind] = count
+    meat = sum(bool(meal.has & MEATS) for meal in meals)
+    return Leaning(short=short, enough_meat=meat >= MEAT_AT_MOST, each=_each(goal))
 
 
 class Meal(BaseModel):
@@ -297,10 +367,10 @@ def _gauges(seen: Sequence[_Seen], goal: Goal) -> list[Gauge]:
     def having(kind: str) -> int:
         return sum(kind in one.facts.has for one in known)
 
-    meat = sum(bool(one.facts.has & {"poultry", "red-meat", "processed-meat"}) for one in known)
+    meat = sum(bool(one.facts.has & MEATS) for one in known)
     heavy = sum(bool(one.facts.has & {"red-meat", "processed-meat"}) for one in known)
     plants = len({plant for one in known for plant in one.facts.plants})
-    protein_leads = goal in ("gain", "lose")
+    protein_leads = _each(goal) == "protein"
     gauges = [
         Gauge(
             key="protein",
@@ -368,15 +438,32 @@ def _gauges(seen: Sequence[_Seen], goal: Goal) -> list[Gauge]:
     return sorted(gauges, key=lambda gauge: not gauge.leads)
 
 
+def _seen(
+    db: Session, catalogue: Catalogue, library: Library, plates: Plates, zone: tzinfo, since: date
+) -> list[_Seen]:
+    """Every meal goodfood knows of from that day on, the newest first."""
+    seen = _cooked(events.live(db), library, catalogue, zone, since)
+    seen += _written_down(db, library, plates, catalogue, zone, since)
+    seen.sort(key=lambda one: one.meal.day, reverse=True)
+    return seen
+
+
+def leaning(
+    db: Session, catalogue: Catalogue, library: Library, plates: Plates, now: datetime, zone: tzinfo, owner: Diner
+) -> Leaning:
+    """What the last seven days ask of the next dishes, for the owner's goal."""
+    since = now.astimezone(zone).date() - timedelta(days=DAYS - 1)
+    seen = _seen(db, catalogue, library, plates, zone, since)
+    return lean([one.facts for one in seen if one.facts is not NOTHING_KNOWN], owner.goal)
+
+
 def look(
     db: Session, catalogue: Catalogue, library: Library, plates: Plates, now: datetime, zone: tzinfo, owner: Diner
 ) -> Week:
     """The week as it stands: the last seven days, today among them."""
     today = now.astimezone(zone).date()
     since = today - timedelta(days=DAYS - 1)
-    seen = _cooked(events.live(db), library, catalogue, zone, since)
-    seen += _written_down(db, library, plates, catalogue, zone, since)
-    seen.sort(key=lambda one: one.meal.day, reverse=True)
+    seen = _seen(db, catalogue, library, plates, zone, since)
     return Week(
         day=today,
         since=since,
