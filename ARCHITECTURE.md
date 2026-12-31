@@ -15,7 +15,7 @@ The stack is the one the author already maintains in another self-hosted app, so
 
 ## The data directory
 
-Everything goodfood owns is under `/data`: the database, `inbox/` (scans waiting to be read), `blobs/` (receipt images, named by their hash), `backups/` and the server secret. Backing up that directory backs up everything.
+Everything goodfood owns is under `/data`: the database, `inbox/` (scans waiting to be read), `blobs/` (receipt images, named by their hash), `backups/` and `backup.key`, the key of the backups when the operator set no passphrase. Backing up that directory backs up everything.
 
 ## Knowing what is at home
 
@@ -64,7 +64,9 @@ Protein comes from the ANSES-CIQUAL table, whose figures sit beside each food in
 
 A cooking is one group of events: the dish, and what it took from the pantry. What the owner says of it afterwards is one row beside that group: how much they liked the dish, what to remember the next time, and whether they would rather not say. It is not an event, because it is not about the food at home; it hangs from the group, so a cooking that is taken back takes it along without anything being deleted.
 
-It is read where it changes something. The menu lifts a dish that was worth repeating and says so, and leaves out one that did not convince until eight weeks have gone, as does the plan of a shopping trip; the days the home holds do not count on it either. The dish says back, in a sentence, what was said the last time. A food said to have run out is an ordinary event of the pantry, taken back like any other. When the last thing cooked has no answer, the menu carries one question about it, from half an hour after the cooking to a day and a half, and never about an older one.
+It is read where it changes something. The menu lifts a dish that was worth repeating and says so, and leaves out one that did not convince until eight weeks have gone, as does the plan of a shopping trip; the days the home holds do not count on it either. The dish says back, in a sentence, what was said the last time. A food said to have run out is an ordinary event of the pantry, taken back like any other. When the last thing cooked has no answer, the menu carries one question about it, from half an hour after the cooking to a day and a half, and never about an older one. The week lists each dish with what was said of it, and is where an answer is changed later.
+
+Who eats today is not the server's to remember. The page says it with every menu it asks for and keeps it on the phone for the day; the server only marks the guests who are here for today alone, so that they start at the table.
 
 ## Models
 
@@ -75,7 +77,9 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 - One local account, claimed on the first visit; no open registration. The password is kept as an argon2 hash and a session as the SHA-256 of a token that lives only in the browser's cookie.
 - A request that changes anything is accepted only from goodfood's own pages, which the browser itself vouches for.
 - Requests are accepted only for private addresses and for hostnames the operator lists, which blocks DNS rebinding.
-- An encrypted backup is written every night inside the data directory and read back every week.
+- An encrypted backup is written every night inside the data directory: a tar archive in the age format, holding a manifest and a copy of the database taken with SQLite's online backup. It is read back before it is given its name, decrypted, checked by SQLite and counted table by table against the copy it was made from, so a file that looks like a backup has restored once already. The newest of each of thirty days and of twelve months is kept.
+- The server looks every quarter of an hour whether the night's backup is due: it is, once the hour has passed in the household's zone and the day has none, so a server that was off at three writes it when it comes back. A night that fails is tried again at the next look and shows in `/healthz` and in the settings; it never stops the server.
+- The key is the operator's passphrase, or one goodfood makes and keeps beside the database. Encryption is for the copy that leaves the machine: whoever holds the data directory holds the database anyway.
 
 ## What is built
 
@@ -88,13 +92,12 @@ None is required. Reading receipts, transcribing dictated purchases (Parakeet, O
 | 3 | Receipts from the inbox | Planned |
 | 4 | The weekly compass and stages | Done: the week read against its yardsticks and shown, meals eaten out written down by name, and what the week and the owner's goal ask weighing on the menu and on the shopping list |
 | 5 | Dictating the greengrocer haul | Planned |
-| 6 | Notifications and backups | Planned |
+| 6 | Notifications and backups | Backups done: written every night, read back before they are kept, restored by hand. Notifications planned |
 
 The household says four things about itself in the settings: where it keeps each food, how many portions it cooks at a time, which is what a dish opens at and what the menu weighs it for, how many days of menu it shops for, which is what the shopping list plans towards, and what its kitchen has, which decides the dishes it is offered. `GOODFOOD_KITCHEN` is where an operator says that last one before anybody has.
 
 Described here or in [PRODUCT.md](PRODUCT.md) and not built yet, besides the slices marked as planned:
 
-- the nightly backup;
 - the connector for a language model;
 - the one-minute review before shopping;
 - a menu that learns from what is picked, repeated and passed over: today it prefers a dish never cooked, rests one just cooked and follows what the owner says of a dish after cooking it, and no more;

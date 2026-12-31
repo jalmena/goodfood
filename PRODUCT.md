@@ -73,7 +73,7 @@ Keeping it honest:
 - Four families of cuisine carry weight: Spanish and Mediterranean, East and South-East Asian, Indian and Middle Eastern, Latin American.
 - Recipes are written for the kitchen that exists. Here the only oven is the combination microwave, so its cavity, its top temperature and its crisp plate set what a recipe may ask for. The owner says what the kitchen has in the settings, and a dish that needs anything else is not offered.
 - The owner gets by in the kitchen and wants to learn: every recipe is to teach one thing about cooking. Each of the twenty dishes introduces a technique and explains it; the two breakfasts do not yet.
-- Marking a dish as cooked is one tap, and the tap is answered. The screen marks the moment, the one time the application moves, and then asks what only the cook knows, none of it owed: how the dish turned out, what to remember the next time, and whether anything ran out. A dish worth repeating comes back sooner and says so; one that did not convince stays off the carta and out of a shopping trip for eight weeks; the dish says back what was said of it the next time it is opened; what ran out leaves the pantry. When the cook says nothing about how it was, the carta asks once more after the meal, and then forgets.
+- Marking a dish as cooked is one tap, and the tap is answered. The screen marks the moment, the one time the application moves, and then asks what only the cook knows, none of it owed: how the dish turned out, what to remember the next time, and whether anything ran out. A dish worth repeating comes back sooner and says so; one that did not convince stays off the carta and out of a shopping trip for eight weeks; the dish says back what was said of it the next time it is opened; what ran out leaves the pantry. When the cook says nothing about how it was, the carta asks once more after the meal, and then forgets. What was said of a dish shows beside it in the week, where it can be said again at any time. Taking a cooking back asks first.
 
 ## Nutrition
 
@@ -115,7 +115,7 @@ Few and useful: at most one a day, and only when it helps ("take the salmon out 
 - A standard connector for a stronger language model is built and left switched off.
 - Receipts reach goodfood through a folder it watches, shared on the home network so the scanner can write to it.
 - The project is public on GitHub from the start. No personal data lives in the code.
-- goodfood keeps its own encrypted backups inside its data directory.
+- goodfood keeps its own encrypted backups inside its data directory: one every night, with nothing to set up, read back before it is kept. The settings say when the last one was made. Copying them to another machine, and keeping their key apart, is the owner's to do.
 
 ## Decided against
 

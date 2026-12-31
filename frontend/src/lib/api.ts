@@ -226,6 +226,21 @@ export interface Kitchen {
 
 export const fetchKitchen = () => ask<Kitchen>("/api/v1/kitchen");
 
+/** How the backups are: when the last one was written, how many are kept, and whether a night went by without one. */
+export interface Backups {
+  on: boolean;
+  latest: { file: string; at: string; bytes: number } | null;
+  count: number;
+  /** A night went by without a backup, or the last attempt failed. */
+  late: boolean;
+  /** Whose key they are sealed with: goodfood's own, kept beside them, or a passphrase the operator set. */
+  key: "own" | "passphrase";
+  /** The local hour after which the night's backup is written. */
+  hour: number;
+}
+
+export const fetchBackups = () => ask<Backups>("/api/v1/backups");
+
 /** Say one thing or several. What is not said stays as it was; the equipment is said whole. */
 export const tellKitchen = (said: Partial<Kitchen>) => ask<Kitchen>("/api/v1/kitchen", said, "PUT");
 
