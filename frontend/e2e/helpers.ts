@@ -4,6 +4,9 @@ import { expect, type Page } from "@playwright/test";
 /** The owner every run starts with. The first test claims the goodfood under this name. */
 export const OWNER = { name: "Luz", password: "una contraseña larga" };
 
+/** Where this run's goodfood sends its notices: a receiver of the run's own (see receiver.ts). */
+export const RECEIVER = "http://127.0.0.1:8796";
+
 /**
  * Fails on a serious or critical WCAG 2.2 AA finding on what the page shows now.
  *
