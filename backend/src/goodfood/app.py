@@ -13,10 +13,11 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from goodfood import __version__, backup
+from goodfood import __version__, backup, notices
 from goodfood.account import Attempts
 from goodfood.api import account, diners, dishes, foods, kitchen, menu, pantry, shopping, verdicts, week
 from goodfood.api import backups as backups_api
+from goodfood.api import notices as notices_api
 from goodfood.api.deps import require_account
 from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
@@ -117,26 +118,35 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     check_recipes(library, stand_ins)
 
     async def keep_backups() -> None:
-        """Write the night's backup when it is due, for as long as the server runs.
+        """Write the night's backup when it is due, and send the day's notice, for as long as the server runs.
 
         A night that fails is said where it can be seen, in the health check and in the settings, and is
         tried again at the next look: the server goes on serving meanwhile.
         """
         await asyncio.sleep(FIRST_LOOK)
         while True:
-            try:
-                made = await asyncio.to_thread(backup.nightly, settings, clock())
-                app.state.backup_failed = False
-                if made is not None:
-                    log.info("backup written and read back: %s", made.name)
-            except Exception:
-                app.state.backup_failed = True
-                log.exception("the night's backup could not be written")
+            if settings.backups:
+                try:
+                    made = await asyncio.to_thread(backup.nightly, settings, clock())
+                    app.state.backup_failed = False
+                    if made is not None:
+                        log.info("backup written and read back: %s", made.name)
+                except Exception:
+                    app.state.backup_failed = True
+                    log.exception("the night's backup could not be written")
+            # After the backups, so that a night that failed is the first thing the day's notice can say.
+            if settings.notify_url:
+                try:
+                    said = await asyncio.to_thread(notices.look, app.state, clock())
+                    if said is not None:
+                        log.info("notice sent: %s", said.kind)
+                except Exception:
+                    log.exception("could not look whether there is a notice to send")
             await asyncio.sleep(LOOK_EVERY)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        keeper = asyncio.create_task(keep_backups()) if settings.backups else None
+        keeper = asyncio.create_task(keep_backups()) if settings.backups or settings.notify_url else None
         yield
         if keeper is not None:
             keeper.cancel()
@@ -185,7 +195,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
         return JSONResponse(body, status_code=200 if database else 503)
 
     app.include_router(account.router)
-    for module in (backups_api, menu, diners, dishes, foods, kitchen, pantry, shopping, verdicts, week):
+    for module in (backups_api, menu, diners, dishes, foods, kitchen, notices_api, pantry, shopping, verdicts, week):
         app.include_router(module.router, dependencies=[Depends(require_account)])
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():

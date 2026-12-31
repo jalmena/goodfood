@@ -63,6 +63,15 @@ REPEATS = 2
 FRESH_DAYS = 14
 
 
+class Urgent(BaseModel):
+    """What a dish would use up that will not wait."""
+
+    #: The days it still keeps: none is today, one is tomorrow.
+    days_left: int
+    #: Said on its own, whatever else the dish has to say: "Las espinacas aguantan hasta mañana".
+    says: str
+
+
 class Dish(BaseModel):
     id: str
     name: str
@@ -76,6 +85,8 @@ class Dish(BaseModel):
     have: float = 1.0
     #: Whether it uses something that will spoil soon.
     soon: bool = False
+    #: What that is and how long it keeps, when it does.
+    urgent: Urgent | None = None
     #: Whether it is a dish without meat or fish, as written or in its vegetarian version.
     vegetarian: bool = False
     #: What is not at home, by name.
@@ -324,10 +335,13 @@ def _dish(
     kind: ReasonKind = "plain"
     changed = _changed(weighed)
     changes = len({taken.food.id for _, taken in changed})
+    urgent: Urgent | None = None
     if weighed.soon and weighed.urgent is not None:
         food, belief = weighed.urgent
-        came_today = belief.since == today
-        reason = words.from_today(food) if came_today else words.keeps_until(food, belief.until or today, today)
+        keeps = words.keeps_until(food, belief.until or today, today)
+        urgent = Urgent(days_left=belief.days_left or 0, says=keeps)
+        # What came home today is said as that, which is the better news of the two.
+        reason = words.from_today(food) if belief.since == today else keeps
         reason, kind = words.with_changes(reason, changes), "good"
     elif weighed.have < COMPLETE:
         reason = words.with_changes(words.missing(weighed.lacking), changes)
@@ -357,6 +371,7 @@ def _dish(
         reason_kind=kind,
         have=round(weighed.have, 2),
         soon=weighed.soon,
+        urgent=urgent,
         vegetarian=diet_of(version, catalogue) in ("vegan", "vegetarian"),
         missing=[food.name for food in weighed.lacking],
         guest_ready=weighed.guest_ready,

@@ -47,6 +47,23 @@ class Settings(BaseSettings):
     #: How hard the key is to guess from a backup: the scrypt work factor of the age format. 18, which is
     #: age's own, costs about a second and 256 MiB of memory each time; a very small machine may need less.
     backup_work_factor: int = Field(default=18, ge=10, le=22)
+    #: Where notices are sent: a web address that takes a POST, such as a webhook of Home Assistant. Left out,
+    #: goodfood sends none.
+    notify_url: str | None = None
+    #: The local hour after which goodfood looks, once a day, whether there is something worth saying.
+    notify_hour: int = Field(default=10, ge=0, le=23)
+    #: The address the owner opens goodfood at (https://food.example.home), so that a notice can lead to the
+    #: screen it speaks of. Left out, a notice says where it leads inside goodfood and no more.
+    public_url: str | None = None
+
+    @field_validator("notify_url", "public_url")
+    @classmethod
+    def _web_address(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return None
+        if not value.startswith(("http://", "https://")) or " " in value:
+            raise ValueError("it has to be a web address, beginning with http:// or https://")
+        return value.rstrip("/")
 
     @field_validator("kitchen")
     @classmethod
