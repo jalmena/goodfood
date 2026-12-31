@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from goodfood import events, pantry, words
+from goodfood import events, pantry, verdicts, words
 from goodfood.beliefs import LOW_UP_TO, Belief, derive
 from goodfood.catalogue import Catalogue, Food, alphabetical
 from goodfood.db.models import Event, ShoppingItem, ShoppingRefusal
@@ -428,8 +428,13 @@ def look(
     }
     owner = at_table(diners, ()).owner
     avoid = at_table([owner], ()).avoid(catalogue)
+    # Nobody is sent shopping for a dish that did not convince them, while it rests.
+    said = verdicts.liked(log, verdicts.heard(db, log), zone)
+    resting = {recipe_id for recipe_id, liked in said.items() if liked.rests(today)}
     every_dish = [
-        recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
+        recipe
+        for recipe in library
+        if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen) and recipe.id not in resting
     ]
     theirs = {recipe.id: flag for recipe in every_dish if (flag := version_for(recipe, avoid)) is not None}
     dishes = [recipe for recipe in every_dish if recipe.id in theirs]

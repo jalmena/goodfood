@@ -6,18 +6,24 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from goodfood import dishes, events, kitchen, words
+from goodfood import dishes, events, kitchen, verdicts, words
 from goodfood.api.deps import Diners, Foods, Now, Recipes, Swaps, Zone
 from goodfood.beliefs import derive
 from goodfood.db.session import DbSession
 from goodfood.diners import Table, at_table, version_for
 from goodfood.dishes import Page
+from goodfood.events import Level
 from goodfood.recipes import Recipe
+from goodfood.verdicts import Remark
 
 router = APIRouter(prefix="/api/v1/dishes", tags=["dishes"])
 
 #: Nobody cooks for more than this at home; it keeps a slip of the finger from emptying the pantry.
 MOST_PORTIONS = 12
+
+#: The foods a cooking asks about at most, and the order it asks in: what there is least of comes first.
+MOST_ASKED = 6
+SCARCEST_FIRST: tuple[Level, ...] = ("low", "some", "plenty")
 
 #: The guests who eat, by their id. In the address it reads `?guests=…&guests=…`.
 Guests = Annotated[list[uuid.UUID] | None, Query()]
@@ -32,10 +38,22 @@ class Cooked(BaseModel):
     guests: list[uuid.UUID] = []
 
 
+class Used(BaseModel):
+    """A food the dish took, and how much of it goodfood believes is left: the one to ask about."""
+
+    food_id: str
+    name: str
+    left: Level
+
+
 class Made(BaseModel):
-    """The group of events to take back if it was said by mistake."""
+    """A cooking: the group of events to take back if it was said by mistake, and what may be said of it."""
 
     group_id: uuid.UUID
+    #: What the dish took that goodfood still counts on, the scarcest first. Has any of it run out?
+    used: list[Used] = []
+    #: What may be remembered for the next time.
+    remarks: list[Remark] = []
 
 
 def _recipe(recipes: Recipes, dish_id: str) -> Recipe:
@@ -71,6 +89,7 @@ def read(
     meals = portions or table.seats(kitchen.portions(db))
     log = events.live(db)
     cooked_here = any(event.kind == "cooked" and event.recipe_id == dish_id for event in log)
+    last = verdicts.last_time(log, verdicts.heard(db, log), dish_id)
     beliefs = derive(log, foods, now, zone)
     return dishes.page(
         recipe,
@@ -83,6 +102,7 @@ def read(
         avoid=avoid,
         meals=meals,
         sized=_sized(table),
+        last_time=words.last_time(last.liking, last.remarks) if last is not None else None,
     )
 
 
@@ -123,4 +143,15 @@ def cooked(
         # What the owner ate of it, in the portions the recipe is written for: the week is theirs.
         table={"meals": meals, "guests": [str(guest.id) for guest in table.guests], "mine": whole - theirs},
     )
-    return Made(group_id=group)
+    log = events.live(db)
+    left = derive(log, foods, now, zone)
+    took = dict.fromkeys(
+        event.food_id for event in log if event.group_id == group and event.kind == "used" and event.food_id
+    )
+    used = [
+        Used(food_id=food_id, name=foods[food_id].name, left=left[food_id].level)
+        for food_id in took
+        if food_id in left and left[food_id].level != "none"
+    ]
+    used.sort(key=lambda one: SCARCEST_FIRST.index(one.left))
+    return Made(group_id=group, used=used[:MOST_ASKED], remarks=verdicts.remarks_for(recipe))

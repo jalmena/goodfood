@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from conftest import GUEST, HOST, MakeClient, believed
+from conftest import GUEST, HOST, Clock, MakeClient, believed
 from goodfood import pantry, shopping
 from goodfood.catalogue import Catalogue, load_catalogue
 from goodfood.diners import Diner, Table, at_table, version_for
@@ -316,16 +316,6 @@ def test_the_menu_is_for_whoever_eats_today(home: TestClient) -> None:
 
 
 # A guest for one day.
-
-
-class Clock:
-    """A clock a test moves."""
-
-    def __init__(self, now: datetime) -> None:
-        self.now = now
-
-    def __call__(self) -> datetime:
-        return self.now
 
 
 def test_a_guest_added_for_today_sits_at_the_menu_and_is_gone_tomorrow(make_client: MakeClient) -> None:

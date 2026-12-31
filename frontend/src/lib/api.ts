@@ -67,6 +67,8 @@ export interface Menu {
   dishes: Dish[];
   /** Whether goodfood has been told anything about this kitchen yet. */
   pantry_known: boolean;
+  /** The dish cooked a while ago that nobody has said anything about, when it is worth one more question. */
+  ask: { group_id: string; dish_id: string; name: string } | null;
 }
 
 export interface Food {
@@ -138,6 +140,8 @@ export interface Page {
   steps: Stage[];
   technique: string | null;
   cooked_here: boolean;
+  /** What the cook said the last time they made it, for this time. */
+  last_time: string | null;
 }
 
 /** The server said no, and with which status: 401 is "sign in first", 429 "wait a while". */
@@ -242,8 +246,26 @@ export const fetchDish = (id: string, vegetarian: boolean, portions: number | un
     `/api/v1/dishes/${id}?vegetarian=${vegetarian}${portions ? `&portions=${portions}` : ""}${guests.length ? `&${named(guests)}` : ""}`,
   );
 
+/** How a dish turned out, as the cook says it. */
+export type Liking = "again" | "fine" | "no";
+/** What to remember the next time: it took longer, it wanted longer in the oven, it came out short, there was too much. */
+export type Remark = "longer" | "underdone" | "little" | "plenty";
+
+/** A cooking: the note to take back if it was a slip, and what may be said of it. */
+export interface Made {
+  group_id: string;
+  /** What the dish took that goodfood still counts on, the scarcest first: has any of it run out? */
+  used: { food_id: string; name: string; left: Level }[];
+  /** What may be remembered of this dish for the next time. */
+  remarks: Remark[];
+}
+
 export const tellCooked = (id: string, vegetarian: boolean, portions: number, guests: string[]) =>
-  ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions, guests });
+  ask<Made>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions, guests });
+
+/** Say how a cooked dish turned out, what to remember the next time, or that you would rather not say. */
+export const tellVerdict = (groupId: string, told: { liking?: Liking; remarks?: Remark[]; passed?: boolean }) =>
+  ask<{ group_id: string; liking: Liking | null; remarks: Remark[] }>(`/api/v1/verdicts/${groupId}`, told, "PUT");
 
 // The week.
 

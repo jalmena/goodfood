@@ -60,6 +60,12 @@ The same reading says what the week asks of the next dishes, and that is how the
 
 Protein comes from the ANSES-CIQUAL table, whose figures sit beside each food in the catalogue with the code of the row they were read from; the columns used are kept in `backend/sources/ciqual/` and a test reads every figure again from them. A plate is described by the table's own row for that dish, or by the foods it is made of.
 
+## After cooking
+
+A cooking is one group of events: the dish, and what it took from the pantry. What the owner says of it afterwards is one row beside that group: how much they liked the dish, what to remember the next time, and whether they would rather not say. It is not an event, because it is not about the food at home; it hangs from the group, so a cooking that is taken back takes it along without anything being deleted.
+
+It is read where it changes something. The menu lifts a dish that was worth repeating and says so, and leaves out one that did not convince until eight weeks have gone, as does the plan of a shopping trip; the days the home holds do not count on it either. The dish says back, in a sentence, what was said the last time. A food said to have run out is an ordinary event of the pantry, taken back like any other. When the last thing cooked has no answer, the menu carries one question about it, from half an hour after the cooking to a day and a half, and never about an older one.
+
 ## Models
 
 None is required. Reading receipts, transcribing dictated purchases (Parakeet, ONNX) and matching text to foods run on the server's processor. A connector for an OpenAI-compatible model is part of the plan, and it stays off unless the operator switches it on. Recipes come from a library written and checked ahead of time, never from a model at the moment of asking.
@@ -91,7 +97,7 @@ Described here or in [PRODUCT.md](PRODUCT.md) and not built yet, besides the sli
 - the nightly backup;
 - the connector for a language model;
 - the one-minute review before shopping;
-- a menu that learns from what is picked, repeated and passed over: today it prefers a dish never cooked and rests one just cooked, and no more;
+- a menu that learns from what is picked, repeated and passed over: today it prefers a dish never cooked, rests one just cooked and follows what the owner says of a dish after cooking it, and no more;
 - longer dishes for a weekend and the bases they leave: a recipe can be marked for a weekend, and none is yet;
 - importing a recipe from a site;
 - spending and the rhythm of past purchases, which wait for receipts.

@@ -30,6 +30,16 @@ HOST = Diner(id=uuid.UUID(int=1), kind="owner", name="Luz")
 GUEST = Diner(id=uuid.UUID(int=2), kind="guest", name="Ana", diet="vegetarian")
 
 
+class Clock:
+    """A clock a test moves."""
+
+    def __init__(self, now: datetime) -> None:
+        self.now = now
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
 def believed(foods: Catalogue, stock: Mapping[str, Any], today: date) -> dict[str, Belief]:
     """Beliefs for food somebody has seen at home.
 
