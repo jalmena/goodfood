@@ -58,6 +58,8 @@ Checks: `uv run pytest`, `uv run ruff check .` and `uv run mypy` in `backend/`; 
 
 End to end: `corepack pnpm build && corepack pnpm e2e` in `frontend/` walks the built interface in a phone-sized browser against the real server, on a data directory of its own, and checks every screen it visits for accessibility. The first time, `corepack pnpm exec playwright install chromium` fetches the browser.
 
+Every push to `develop` and to `main`, and every pull request, runs all of it on GitHub (`.github/workflows/ci.yml`): the checks of each half, then the walk end to end and the image built and started, with an audit of the dependencies beside them.
+
 To build the image: `podman build -f deploy/Dockerfile -t goodfood:devel .` (or `docker build`).
 
 ## Licence

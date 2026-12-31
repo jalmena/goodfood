@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    # Work lands on develop and releases on main, both merged by hand: each is checked as it arrives.
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The two halves are checked on their own first. Only when both pass are they put together: the journey
+# walked end to end in a browser, and the image built and started. The audit of what goodfood depends on
+# runs beside them and holds nothing back, so a new advisory never hides whether the code works.
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.node-version
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  e2e:
+    name: End to end
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.node-version
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Backend environment
+        working-directory: backend
+        run: uv sync --frozen
+      - run: pnpm build
+      - name: Browser, cached between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+      - name: Browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The journey on a phone-sized browser, with accessibility checks
+        env:
+          CI: "1"
+          GOODFOOD_E2E_DATA: ${{ runner.temp }}/e2e-data
+        run: pnpm e2e
+      - name: Keep the report when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
+  image:
+    name: Container image
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: docker build -f deploy/Dockerfile --build-arg VERSION=ci -t goodfood:ci .
+      - name: It starts, answers, and runs as the owner of its data
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          docker run -d --name goodfood -p 127.0.0.1:8470:8080 -v "$RUNNER_TEMP/data:/data" goodfood:ci
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8470/healthz; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8470/healthz | grep -q '"status":"ok"'
+          # The dashboard that lists the application only takes 200 or 401 from its front page.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8470/)" = 200
+          test "$(docker exec goodfood stat -c %u /proc/1)" = 1000
+      - name: What the container said, when it did not start
+        if: failure()
+        run: docker logs goodfood
+
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v6
+      - name: Python dependency audit
+        working-directory: backend
+        # pip-audit resolves on its own interpreter, so it is given the pinned versions without their hashes
+        # and the project's Python.
+        run: |
+          uv export --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uvx --python 3.13 pip-audit --strict -r "$RUNNER_TEMP/requirements.txt"
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.node-version
+      - name: JavaScript dependency audit
+        working-directory: frontend
+        run: pnpm audit --prod --audit-level high
