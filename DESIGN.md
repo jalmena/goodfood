@@ -45,6 +45,8 @@ The spacing scale, the type scale, the easings and the durations live in the sam
 - A form that can lose what was typed keeps its way to save in sight, in a bar above the tabs. What cannot be taken back asks first, in place.
 - A list too long for its screen has a screen of its own, reached by one row.
 - A screen that asks never opens as a form: one question is there, and the next come with the first answer. Every answer is kept as it is given, and none is owed.
+- The answer to a press that has to wait is written under its control, in a place kept for it from the start: nothing moves when it comes, and it is brought clear of the tabs. While it waits, the control says so, stays where the keyboard left it and takes no second press.
+- A fill under the pointer is for a device that has one. On a phone, what was tapped goes back to how it was.
 
 ## Motion
 - Character: still; state changes only (`--dur-micro`, `--dur-short`); under reduced motion everything ends at once.
