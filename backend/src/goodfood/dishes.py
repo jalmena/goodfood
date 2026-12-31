@@ -61,6 +61,8 @@ class Page(BaseModel):
     technique: str | None = None
     #: Whether it has ever been cooked in this kitchen. Until then it is a recipe on paper.
     cooked_here: bool
+    #: What the owner said the last time they cooked it, for this time: "La última vez le faltó horno."
+    last_time: str | None = None
 
 
 def page(
@@ -75,6 +77,7 @@ def page(
     avoid: Collection[str] = (),
     meals: float | None = None,
     sized: str | None = None,
+    last_time: str | None = None,
 ) -> Page:
     """The dish for that many portions (the ones it is written for, unless told), in the version asked for.
 
@@ -132,6 +135,7 @@ def page(
         ],
         technique=recipe.technique,
         cooked_here=cooked_here,
+        last_time=last_time,
     )
 
 

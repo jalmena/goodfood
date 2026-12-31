@@ -2,7 +2,7 @@
 
 A personal food assistant for your own server. It knows roughly what is at home, how you want to eat and what you are training for, and it answers one question well: what is worth cooking now.
 
-It is early. Today it ships twenty-two recipes, keeps a rough picture of the pantry that its owner corrects by tapping, and works the menu out from both, *la carta* as its screen calls it: what is worth cooking now, what would use up food about to spoil, what each dish still lacks, and what at home can stand in for it. It makes the shopping list for the coming days, split by shop, and lets it be ticked on a phone with or without a connection. It has one account, claimed by whoever visits first, so claim it as soon as it is up. It reads the last seven days of eating as a weekly compass, each reading against a yardstick it names, takes a meal eaten out written down by name, and lets what the week is short of weigh on the menu and on the list. Receipts are not built yet. [ARCHITECTURE.md](ARCHITECTURE.md) has the table of what is built and what is planned.
+It is early. Today it ships twenty-two recipes, keeps a rough picture of the pantry that its owner corrects by tapping, and works the menu out from both, *la carta* as its screen calls it: what is worth cooking now, what would use up food about to spoil, what each dish still lacks, and what at home can stand in for it. It makes the shopping list for the coming days, split by shop, and lets it be ticked on a phone with or without a connection. It has one account, claimed by whoever visits first, so claim it as soon as it is up. It reads the last seven days of eating as a weekly compass, each reading against a yardstick it names, takes a meal eaten out written down by name, and lets what the week is short of weigh on the menu and on the list. When a dish is cooked it asks how it turned out, and the menu follows the answer. It keeps its own encrypted backups, written every night and read back before they are kept. Receipts are not built yet. [ARCHITECTURE.md](ARCHITECTURE.md) has the table of what is built and what is planned.
 
 - [PRODUCT.md](PRODUCT.md): what it is for and the decisions behind it.
 - [DESIGN.md](DESIGN.md): the identity, locked. The logotype, the typefaces and the tools that build them are in [brand/](brand/).
@@ -29,6 +29,24 @@ docker compose -f deploy/compose.yaml up -d
 
 Then open `http://<host>:8470`. The interface is in Spanish.
 
+## Backups
+
+goodfood writes an encrypted backup of everything it owns every night, after three in the morning in the household's time zone, into `backups/` inside the data directory. It reads each one back before keeping it, and keeps the newest of each of the last thirty days and of each of the last twelve months. Nothing has to be set up for that.
+
+Two things are yours to do. A backup on the same disk does not survive the disk, so copy `data/backups/` to another machine with your usual tool. And a copy cannot be read without its key, so keep the key somewhere else too: it is the passphrase in `GOODFOOD_BACKUP_PASSPHRASE` when you set one, and otherwise a key goodfood makes the first night and keeps in `data/backup.key`.
+
+The files are in the standard age format and open without goodfood (`age -d goodfood-backup-20270101T020500Z.tar.age | tar -t`). By hand, and to restore:
+
+```sh
+docker exec -u goodfood goodfood goodfood backup    # write one now
+docker exec -u goodfood goodfood goodfood verify    # would the newest one restore?
+# Into a fresh, empty data directory, with the container stopped and the key in a file of its own:
+docker run --rm -v ./data:/data -v ./backup.key:/backup.key:ro ghcr.io/jalmena/goodfood:<version> \
+    goodfood restore /data/backups/goodfood-backup-20270101T020500Z.tar.age --passphrase-file /backup.key
+```
+
+`goodfood restore` refuses a data directory that already holds a goodfood unless it is given `--force`. The owner reads how the backups are in the settings, and `/healthz` says it to whatever watches the server: `ok`, `late` when a night went by without one, `none` before the first, `off` when `GOODFOOD_BACKUPS` is false.
+
 ## Working on it
 
 ```sh
@@ -37,6 +55,8 @@ cd frontend && corepack pnpm install && corepack pnpm dev   # the interface on h
 ```
 
 Checks: `uv run pytest`, `uv run ruff check .` and `uv run mypy` in `backend/`; `corepack pnpm build` in `frontend/`.
+
+End to end: `corepack pnpm build && corepack pnpm e2e` in `frontend/` walks the built interface in a phone-sized browser against the real server, on a data directory of its own, and checks every screen it visits for accessibility. The first time, `corepack pnpm exec playwright install chromium` fetches the browser.
 
 To build the image: `podman build -f deploy/Dockerfile -t goodfood:devel .` (or `docker build`).
 

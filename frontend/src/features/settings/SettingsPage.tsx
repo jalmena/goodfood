@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchDiners, fetchKitchen, tellKitchen, type Diner, type Kitchen } from "../../lib/api";
-import { es } from "../../lib/strings";
+import { fetchBackups, fetchDiners, fetchKitchen, tellKitchen, type Diner, type Kitchen } from "../../lib/api";
+import { daysSince, es } from "../../lib/strings";
 
 const s = es.settings;
 /** The most portions a household may say it cooks at a time, and the days a trip may be for. The server holds the same lines. */
 const MOST_PORTIONS = 8;
 const HORIZON: [number, number] = [3, 10];
+/** What a kitchen may have, in the order it is offered. */
+const EQUIPMENT = Object.keys(s.equipment);
 
 /** A number the household sets one step at a time. */
 function Stepper({
@@ -42,7 +44,9 @@ function Stepper({
 /** A diner, as the settings list them: the name leads to the profile, and a line says what it holds. */
 function Person({ diner }: { diner: Diner }) {
   const g = es.diners;
-  const said = g.summary(g.diets[diner.diet] ?? "", g.appetites[String(diner.appetite)] ?? "", g.goals[diner.goal] ?? "");
+  const [diet, appetite] = [g.diets[diner.diet] ?? "", g.appetites[String(diner.appetite)] ?? ""];
+  // Of a guest for today, the line says the one thing with a date on it, and in one piece.
+  const said = diner.only_on ? g.summaryToday(diet, appetite) : g.summary(diet, appetite, g.goals[diner.goal] ?? "");
   return (
     <li className="shelf">
       <div className="shelf-row">
@@ -63,6 +67,8 @@ export function SettingsPage() {
   const client = useQueryClient();
   const kitchen = useQuery({ queryKey: ["kitchen"], queryFn: fetchKitchen });
   const diners = useQuery({ queryKey: ["diners"], queryFn: fetchDiners });
+  // How the backups are is worth a line when it can be had, and never holds the settings back.
+  const backups = useQuery({ queryKey: ["backups"], queryFn: fetchBackups, retry: false });
   const [failed, setFailed] = useState(false);
   const loading = kitchen.isPending || diners.isPending;
   const broken = kitchen.isError || diners.isError;
@@ -143,6 +149,27 @@ export function SettingsPage() {
             />
           </section>
           <section>
+            <h2>{s.kitchen}</h2>
+            <p className="lead">{s.kitchenLead}</p>
+            <div className="offers" role="group" aria-label={s.kitchen}>
+              {EQUIPMENT.map((name) => {
+                const has = kitchen.data.equipment.includes(name);
+                const without = kitchen.data.equipment.filter((one) => one !== name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    className="choice"
+                    aria-pressed={has}
+                    onClick={() => void say({ equipment: has ? without : [...without, name] })}
+                  >
+                    {s.equipment[name]}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+          <section>
             <h2>{s.shopping}</h2>
             <p className="lead">{s.horizonLead}</p>
             <Stepper
@@ -174,6 +201,26 @@ export function SettingsPage() {
               </div>
             </li>
           </ul>
+        </section>
+      )}
+      {/* The backups look after themselves. This says when the last one was made, and the two things that are
+          the owner's to do with them. A night without one is said as what it is, a fault of the server. */}
+      {backups.data?.on && (
+        <section>
+          <h2>{s.backups}</h2>
+          <p className="lead">{s.backupsLead}</p>
+          {backups.data.late ? (
+            <p className="alert" role="alert">
+              {backups.data.latest ? s.backupsLate(daysSince(backups.data.latest.at)) : s.backupsFailing}
+            </p>
+          ) : (
+            <p className="note first">
+              {backups.data.latest
+                ? s.backupsLatest(daysSince(backups.data.latest.at), backups.data.count)
+                : s.backupsNone(backups.data.hour)}
+            </p>
+          )}
+          <p className="note quiet">{backups.data.key === "own" ? s.backupsOwnKey : s.backupsPassphrase}</p>
         </section>
       )}
     </main>

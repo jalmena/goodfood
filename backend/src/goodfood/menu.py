@@ -28,6 +28,7 @@ from goodfood.diners import Diner, at_table, version_for
 from goodfood.pantry import hurry
 from goodfood.recipes import Ingredient, Library, Recipe, Version, diet_of, in_its_unit, needed
 from goodfood.standins import StandIns, Taken, cover
+from goodfood.verdicts import Liked
 from goodfood.week import NOTHING_KNOWN, Facts, Leaning, of_dish
 
 ReasonKind = Literal["good", "food", "plain"]
@@ -53,6 +54,8 @@ GUEST_READY = 2
 WITH_THE_GUEST = 2
 #: A dish cooked this many days ago or fewer steps well back; up to the second figure, a little.
 JUST_COOKED = (2, 6)
+#: What a dish the owner said was worth repeating is lifted by: a little more than one never tried.
+WORTH_REPEATING = 0.6
 #: Main meals a day, and how many times one dish may count, when working out how many days the home holds.
 MEALS_A_DAY = 2
 REPEATS = 2
@@ -81,12 +84,24 @@ class Dish(BaseModel):
     guest_ready: bool = False
 
 
+class Ask(BaseModel):
+    """A dish that was cooked and that the menu asks about, once: how was it?"""
+
+    #: The cooking, which is what the answer is kept with.
+    group_id: uuid.UUID
+    dish_id: str
+    #: As it was cooked: the name of its vegetarian version when that was the one.
+    name: str
+
+
 class Seat(BaseModel):
     """A guest who comes often, and whether they eat today."""
 
     id: uuid.UUID
     name: str
     eats: bool
+    #: Here just for today: a guest added on the spot, who is listed because they eat and so starts at the table.
+    today: bool = False
 
 
 class Menu(BaseModel):
@@ -111,6 +126,10 @@ class Menu(BaseModel):
     sample: bool = False
     #: Whether goodfood has been told anything about this kitchen. Until then there is nothing to build on.
     pantry_known: bool = True
+    #: The dish cooked a while ago that nobody has said anything about, when it is worth one more question.
+    ask: Ask | None = None
+    #: The dishes this kitchen cannot cook, for want of something they need. A short menu may be its doing.
+    left_out: int = 0
 
 
 @dataclass
@@ -288,8 +307,19 @@ def _say_what_the_week_lacks(chosen: Sequence[Weighed], leaning: Leaning) -> Non
                 break
 
 
-def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], today: date, guest: str | None) -> Dish:
-    """The dish as the menu shows it. `guest` is a guest who does not eat meat or fish, if the home has one."""
+def _dish(
+    weighed: Weighed,
+    catalogue: Catalogue,
+    cooked: Mapping[str, date],
+    today: date,
+    guest: str | None,
+    liked: Liked | None = None,
+) -> Dish:
+    """The dish as the menu shows it.
+
+    `guest` is a guest who does not eat meat or fish, if the home has one. `liked` is what the owner said of
+    the dish the last time, if they said.
+    """
     recipe, version = weighed.recipe, weighed.version
     kind: ReasonKind = "plain"
     changed = _changed(weighed)
@@ -311,6 +341,8 @@ def _dish(weighed: Weighed, catalogue: Catalogue, cooked: Mapping[str, date], to
         reason, kind = words.in_season(weighed.seasonal), "good"
     elif recipe.id not in cooked:
         reason, kind = words.NEW, "food"
+    elif liked is not None and liked.liking == "again":
+        reason, kind = words.LIKED, "food"
     elif recipe.vegetarian is not None and not version.vegetarian and guest:
         swapped = [into.food for swap in recipe.vegetarian.swaps for into in swap.into if into.role == "main"]
         reason = words.if_the_guest_comes(catalogue[swapped[0]], guest) if swapped else words.KNOWN
@@ -485,6 +517,8 @@ def compose(
     cooked: Mapping[str, date] | None = None,
     stand_ins: StandIns | None = None,
     leaning: Leaning | None = None,
+    liked: Mapping[str, Liked] | None = None,
+    ask: Ask | None = None,
 ) -> Menu:
     """The menu for today.
 
@@ -496,14 +530,22 @@ def compose(
     `kitchen` is the equipment the home has; a dish that needs anything else is left out. `cooked` is the last
     day each recipe was made. `stand_ins` is what can take the place of a food a recipe asks for. `leaning` is
     what the week so far asks of the next dishes, which weighs a little on every one of them.
+
+    `liked` is what the owner said of each dish the last time they cooked it: one worth repeating is lifted a
+    little and says so, and one that did not convince is left out until it has rested. `ask` is the dish the
+    menu asks about, which it only carries to the screen.
     """
-    cooked = cooked or {}
+    cooked, liked = cooked or {}, liked or {}
     table, everybody = at_table(diners, eating), at_table(diners)
     avoid, they_avoid = table.avoid(catalogue), everybody.avoid(catalogue)
     served = table.portions(table.seats(meals))
     with_everybody = everybody.portions(everybody.seats(meals))
     mains = [
-        recipe for recipe in library if recipe.meal == "main" and (kitchen is None or set(recipe.needs) <= kitchen)
+        recipe
+        for recipe in library
+        if recipe.meal == "main"
+        and (kitchen is None or set(recipe.needs) <= kitchen)
+        and not (recipe.id in liked and liked[recipe.id].rests(today))
     ]
     suited = {recipe.id: (recipe, version) for recipe in mains if (version := version_for(recipe, avoid)) is not None}
     pantry_known = any(belief.standing != "assumed" for belief in beliefs.values())
@@ -528,6 +570,8 @@ def compose(
         # What the owner would eat of it, at the size of their own meal: the week is read in those.
         one.holds = of_dish(one.version, table.owner.appetite, one.recipe.serves, catalogue)
         one.score = _score(one, cooked, today) + (leaning.pull(one.holds) if leaning is not None else 0)
+        if one.recipe.id in liked and liked[one.recipe.id].liking == "again":
+            one.score += WORTH_REPEATING
     ranked = sorted(weighed, key=lambda one: (-one.score, one.recipe.id))
 
     chosen: list[Weighed] = []
@@ -562,12 +606,19 @@ def compose(
         days=days,
         fresh_days=fresh_days,
         pantry_days=pantry_days,
-        diners=[Seat(id=guest.id, name=guest.name, eats=guest in table.guests) for guest in everybody.guests],
+        diners=[
+            Seat(id=guest.id, name=guest.name, eats=guest in table.guests, today=guest.only_on is not None)
+            for guest in everybody.guests
+        ],
         guest=everybody.guests[0].name if everybody.guests else "",
         guest_eats=bool(table.guests),
         meals=table.seats(meals),
         portions=served,
         season=[words.one_of(food) for food in seasonal[:4]],
-        dishes=[_dish(one, catalogue, cooked, today, without_meat) for one in chosen],
+        dishes=[_dish(one, catalogue, cooked, today, without_meat, liked.get(one.recipe.id)) for one in chosen],
         pantry_known=pantry_known,
+        ask=ask,
+        left_out=sum(
+            recipe.meal == "main" and kitchen is not None and not set(recipe.needs) <= kitchen for recipe in library
+        ),
     )

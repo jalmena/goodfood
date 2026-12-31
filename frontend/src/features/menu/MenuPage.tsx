@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Egg } from "../../design-system/components/Egg";
 import { Top } from "../../design-system/components/Top";
-import { fetchMenu, signOut, type Account, type Dish, type Menu } from "../../lib/api";
+import { fetchMenu, signOut, tellVerdict, type Account, type Dish, type Liking, type Menu } from "../../lib/api";
 import { forget, listOrCopy } from "../../lib/outbox";
 import { es, listed } from "../../lib/strings";
+import { seat, seated, welcome } from "../../lib/table";
 
 const t = es.menu;
+const LIKINGS: Liking[] = ["again", "fine", "no"];
+/** A menu with fewer dishes than this is short enough to say why, when the kitchen is the reason. */
+const FEW = 3;
 
 /** A row of the menu. Its name is the link to the dish, and the whole row is its target. */
 function DishRow({ dish, guests }: { dish: Dish; guests: string[] }) {
@@ -84,11 +88,86 @@ function Trip() {
   );
 }
 
+/**
+ * One more question about the dish cooked last, when nobody said how it was: by now it has been eaten. The
+ * server asks it once. Here it stays for the rest of the visit, answered or not, with the answer pressed and
+ * what it does said under it: a thumb on the wrong pill is put right with one more tap, and nothing that
+ * keeps a dish away for weeks happens without a trace.
+ */
+function Asked({ ask }: { ask: NonNullable<Menu["ask"]> }) {
+  const client = useQueryClient();
+  const [liking, setLiking] = useState<Liking>();
+  const [passed, setPassed] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function tell(told: { liking?: Liking; passed?: boolean }) {
+    setFailed(false);
+    try {
+      await tellVerdict(ask.group_id, told);
+      if (told.liking) setLiking(told.liking);
+      if (told.passed) setPassed(true);
+      // What was said may move the dish on the menu, and the dish says it back the next time it is opened.
+      await Promise.all(["menu", "dish", "week"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <section className="asked">
+      <div className="asked-head">
+        <p id="asked-how" className="asked-how">
+          {t.askHow}
+        </p>
+        {!liking && !passed && (
+          <button type="button" className="quiet-button is-muted" onClick={() => void tell({ passed: true })}>
+            {t.askLater}
+          </button>
+        )}
+      </div>
+      <p id="asked-name" className="asked-name">
+        {ask.name}
+      </p>
+      <div className="offers" role="group" aria-labelledby="asked-how asked-name">
+        {LIKINGS.map((one) => (
+          <button
+            key={one}
+            type="button"
+            className="choice"
+            aria-pressed={liking === one}
+            onClick={() => void tell({ liking: one })}
+          >
+            {es.moment.likings[one]}
+          </button>
+        ))}
+      </div>
+      {(liking || passed) && (
+        <p className={liking === "again" ? "asked-said is-liked" : "asked-said"} role="status">
+          {liking ? es.moment.said[liking] : t.askPassed}
+        </p>
+      )}
+      {failed && (
+        <p className="alert flush" role="alert">
+          {t.askFailed}
+        </p>
+      )}
+    </section>
+  );
+}
+
 /** The home screen: the menu of dishes for the coming days, and how many days the home holds. */
 export function MenuPage() {
-  // The guests who eat today, by their id.
-  const [eating, setEating] = useState<string[]>([]);
+  // The guests who eat today, by their id. The cook says it once and it holds for the day: opening a dish
+  // and coming back does not send anybody away. Somebody just added to eat today arrives named in the address.
+  const [asked] = useSearchParams();
+  const [eating, setSeated] = useState<string[]>(() => {
+    const named = (asked.get("with") ?? "").split(",").filter(Boolean);
+    return named.length ? seat([...new Set([...seated(), ...named])]) : seated();
+  });
+  const setEating = (guests: string[]) => setSeated(seat(guests));
   const [shown, setShown] = useState<Menu>();
+  // The question about the last dish cooked, kept once it is seen so that its answer can show and be changed.
+  const [question, setQuestion] = useState<Menu["ask"]>(null);
   const [failed, setFailed] = useState(false);
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
     queryKey: ["menu", eating],
@@ -98,7 +177,12 @@ export function MenuPage() {
 
   // The last menu that really arrived stays on screen whatever happens next.
   useEffect(() => {
-    if (data && !isPlaceholderData) setShown(data);
+    if (!data || isPlaceholderData) return;
+    setShown(data);
+    if (data.ask) setQuestion((kept) => kept ?? data.ask);
+    // A guest who is here just for today is listed because they eat: they start at the table, once.
+    const arrived = welcome(data.diners.filter((one) => one.today).map((one) => one.id));
+    if (arrived.length) setSeated(seated());
   }, [data, isPlaceholderData]);
 
   // A switch that could not be honoured goes back to what the screen shows, and says why.
@@ -157,6 +241,14 @@ export function MenuPage() {
   }
 
   const atTable = menu.diners.filter((seat) => seat.eats).map((seat) => seat.id);
+  const kitchen = (
+    <>
+      {t.kitchenShort(menu.left_out)}{" "}
+      <Link className="text-link" to="/settings">
+        {t.kitchenLink}
+      </Link>
+    </>
+  );
 
   return (
     <main className="menu">
@@ -193,18 +285,26 @@ export function MenuPage() {
           />
         </label>
       ))}
+      <p className="guest-more">
+        <Link className="quiet-link" to="/settings/diners/new?today=1">
+          {t.someoneElse}
+        </Link>
+      </p>
       {failed && (
         <p className="alert" role="alert">
           {t.error}
         </p>
       )}
+      {question && <Asked key={question.group_id} ask={question} />}
 
       {menu.dishes.length === 0 ? (
-        <p className="note">{t.empty}</p>
+        <p className="note">{menu.left_out > 0 ? kitchen : t.empty}</p>
       ) : (
         <>
           <Dishes title={t.soon} dishes={menu.dishes.filter((dish) => dish.soon)} guests={atTable} />
           <Dishes title={t.later} dishes={menu.dishes.filter((dish) => !dish.soon)} guests={atTable} />
+          {/* A menu this short may be the kitchen's doing and not the pantry's: it says so, and where to look. */}
+          {menu.left_out > 0 && menu.dishes.length < FEW && <p className="note">{kitchen}</p>}
           <p className="note">{t.handsOn}</p>
           <p className="note">{t.season(listed(menu.season))}</p>
         </>

@@ -10,6 +10,7 @@ export const es = {
     daysOfMenu: "días de carta",
     split: (fresh: number, pantry: number) => `${fresh} con frescos. ${pantry} de despensa y congelador.`,
     guestEats: (name: string) => `Hoy come ${name}`,
+    someoneElse: "Hoy come alguien más",
     soon: "Conviene gastar pronto",
     later: "Cuando te apetezca",
     minutes: (n: number) => `${n} min`,
@@ -24,6 +25,41 @@ export const es = {
     seeList: "Ver la lista",
     loading: "Preparando la carta",
     error: "No he podido traer la carta. El servidor no responde.",
+    askHow: "¿Qué tal estaba?",
+    askLater: "No contestar",
+    askPassed: "Vale, no pregunto más. Si cambias de idea, toca una respuesta.",
+    askFailed: "No he podido apuntarlo. Inténtalo otra vez.",
+    kitchenShort: (dishes: number) =>
+      dishes === 1
+        ? "Tu cocina deja fuera 1 plato: pide algo que me has dicho que no tienes."
+        : `Tu cocina deja fuera ${dishes} platos: piden algo que me has dicho que no tienes.`,
+    kitchenLink: "Revisarla en ajustes",
+  },
+  /** The moment a dish is cooked: what it says, and what it asks. */
+  moment: {
+    done: "Hecho",
+    noted: "Ya lo he descontado de la despensa.",
+    ask: "¿Qué tal ha salido?",
+    likings: { again: "Para repetir", fine: "Bien", no: "No me convenció" } as Record<string, string>,
+    said: {
+      again: "Para repetir. Volverá antes a la carta.",
+      fine: "Bien. Apuntado.",
+      no: "No te convenció. Tardará en volver.",
+    } as Record<string, string>,
+    next: "¿Algo para la próxima vez?",
+    remarks: {
+      longer: "Me llevó más tiempo",
+      underdone: "Le faltó horno",
+      little: "Salió poco",
+      plenty: "Sobró",
+    } as Record<string, string>,
+    gone: "¿Se ha acabado algo?",
+    ready: "Listo",
+    undo: "No lo he cocinado",
+    undoAsk: "¿Lo quito? La despensa recupera lo que descontó y se borra lo que has contestado.",
+    undoYes: "Sí, no lo cociné",
+    undoNo: "No, dejarlo",
+    failed: "No he podido apuntarlo. Inténtalo otra vez.",
   },
   pantry: {
     title: "Despensa",
@@ -120,6 +156,10 @@ export const es = {
     newGuest: "Nuevo invitado",
     back: "Volver a ajustes",
     name: "Nombre",
+    comes: "Viene",
+    comesHint: "A quien viene solo hoy lo quito yo de la lista mañana.",
+    comesNames: { often: "A menudo", today: "Solo hoy" } as Record<string, string>,
+    summaryToday: (diet: string, appetite: string) => `${diet}. ${appetite}. Solo\u00a0hoy.`,
     diet: "Forma de comer",
     diets: {
       omnivore: "De todo",
@@ -194,6 +234,7 @@ export const es = {
     outside: "De fuera.",
     unknown: "De fuera. No sé qué lleva.",
     about: (name: string) => `Qué hacer con ${name}`,
+    howWasIt: "¿Qué tal estaba?",
     notEaten: "No lo comí",
     notCooked: "No lo cociné",
     notCookedNote: "La despensa recupera lo que descontó.",
@@ -232,6 +273,7 @@ export const es = {
     bought: (name: string) => `Apuntado: ${name}, de hoy.`,
     moved: (name: string, place: string) => `Apuntado: ${name}, ${place.toLowerCase()}.`,
     cooked: "Apuntado. La despensa ya ha descontado lo que llevaba.",
+    liked: "Apuntado.",
     reviewed: (n: number) => (n === 1 ? "Repaso guardado: 1 cosa." : `Repaso guardado: ${n} cosas.`),
     listed: (name: string) => `Apuntado en la lista: ${name}.`,
     unlisted: (name: string) => `Fuera de la lista: ${name}.`,
@@ -246,6 +288,17 @@ export const es = {
     horizonLead: "Para cuántos días de carta preparo la lista cada vez que toca ir.",
     fewerDays: "Un día menos",
     moreDays: "Un día más",
+    kitchen: "Cocina",
+    kitchenLead: "Con qué cuentas para cocinar. Toca lo que no tengas: un plato que lo pida no sale en la carta ni en la compra.",
+    equipment: {
+      hob: "Fuego",
+      blender: "Batidora",
+      microwave: "Microondas",
+      "forced-air": "Aire forzado",
+      crisp: "Plato crisp",
+      grill: "Grill",
+      steamer: "Vaporera",
+    } as Record<string, string>,
     back: "Volver a ajustes",
     pantry: "Despensa",
     placesNote: "Nevera, congelador o armarios, alimento por alimento.",
@@ -264,6 +317,17 @@ export const es = {
     error: "No he podido traer los ajustes. El servidor no responde.",
     placesLoading: "Mirando dónde guardas cada cosa",
     placesError: "No he podido traer los alimentos. El servidor no responde.",
+    backups: "Copias",
+    backupsLead: "Cada noche guardo una copia cifrada de todo, y la releo antes de darla por buena.",
+    backupsLatest: (days: number, count: number) =>
+      `La última es de ${ago(days)}. ${count === 1 ? "Guardo 1" : `Guardo ${count}`}: un mes de días y un año de meses.`,
+    backupsNone: (hour: number) => `Todavía no hay ninguna. La primera se hace esta noche, pasadas las ${hour}.`,
+    backupsLate: (days: number) => `La última copia buena es de ${ago(days)}. Algo falla en el servidor: mira su registro.`,
+    backupsFailing: "No consigo hacer la copia. Algo falla en el servidor: mira su registro.",
+    backupsOwnKey:
+      "Están en la carpeta backups del servidor, con su clave al lado, en backup.key. Para que sobrevivan al disco, copia la carpeta a otro sitio y guarda la clave aparte.",
+    backupsPassphrase:
+      "Están en la carpeta backups del servidor, cifradas con la frase de paso que pusiste. Para que sobrevivan al disco, copia la carpeta a otro sitio.",
   },
   account: {
     claimTitle: "Esta goodfood aún no es de nadie",
@@ -298,6 +362,15 @@ export function dayName(isoDay: string, today: string): string {
   if (days <= 0) return "hoy";
   if (days === 1) return "ayer";
   return new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(new Date(`${isoDay}T12:00:00`));
+}
+
+/** How long ago a day was, in words: "hoy", "ayer", "hace 3 días". */
+const ago = (days: number) => (days <= 0 ? "hoy" : days === 1 ? "ayer" : `hace ${days} días`);
+
+/** The days between a moment and now, as the calendar here counts them. */
+export function daysSince(moment: string): number {
+  const day = (when: Date) => new Date(when.getFullYear(), when.getMonth(), when.getDate()).getTime();
+  return Math.round((day(new Date()) - day(new Date(moment))) / 86_400_000);
 }
 
 /** A text somebody typed, cut to fit on a button that says it back. */

@@ -28,6 +28,8 @@ export interface Seat {
   id: string;
   name: string;
   eats: boolean;
+  /** Here just for today: a guest added on the spot, who starts at the table. */
+  today: boolean;
 }
 
 export type Diet = "vegan" | "vegetarian" | "pescatarian" | "omnivore";
@@ -43,11 +45,15 @@ export interface Profile {
   allergies: string[];
   /** Foods they would rather not find on the plate, by id. */
   dislikes: string[];
+  /** Said of a guest: here just today, or one who comes often. Left unsaid, a known guest stays as they were. */
+  just_today?: boolean;
 }
 
 export interface Diner extends Profile {
   id: string;
   kind: "owner" | "guest";
+  /** The one day a guest added on the spot is here for; nothing for the owner and for a guest who comes often. */
+  only_on: string | null;
 }
 
 export interface Menu {
@@ -63,6 +69,10 @@ export interface Menu {
   dishes: Dish[];
   /** Whether goodfood has been told anything about this kitchen yet. */
   pantry_known: boolean;
+  /** The dish cooked a while ago that nobody has said anything about, when it is worth one more question. */
+  ask: { group_id: string; dish_id: string; name: string } | null;
+  /** The dishes this kitchen cannot cook, for want of something they need. A short menu may be its doing. */
+  left_out: number;
 }
 
 export interface Food {
@@ -134,6 +144,8 @@ export interface Page {
   steps: Stage[];
   technique: string | null;
   cooked_here: boolean;
+  /** What the cook said the last time they made it, for this time. */
+  last_time: string | null;
 }
 
 /** The server said no, and with which status: 401 is "sign in first", 429 "wait a while". */
@@ -202,15 +214,34 @@ export const fetchPantry = () => ask<Item[]>("/api/v1/pantry");
 export const fetchFoods = (text?: string) =>
   ask<Food[]>(text ? `/api/v1/foods?q=${encodeURIComponent(text)}` : "/api/v1/foods");
 
-/** How this household cooks and shops: how many portions at a time, and how many days of menu a trip is for. */
+/**
+ * How this household cooks and shops: how many portions at a time, how many days of menu a trip is for, and
+ * what the kitchen has of what a recipe may ask for.
+ */
 export interface Kitchen {
   portions: number;
   horizon: number;
+  equipment: string[];
 }
 
 export const fetchKitchen = () => ask<Kitchen>("/api/v1/kitchen");
 
-/** Say one thing or both. What is not said stays as it was. */
+/** How the backups are: when the last one was written, how many are kept, and whether a night went by without one. */
+export interface Backups {
+  on: boolean;
+  latest: { file: string; at: string; bytes: number } | null;
+  count: number;
+  /** A night went by without a backup, or the last attempt failed. */
+  late: boolean;
+  /** Whose key they are sealed with: goodfood's own, kept beside them, or a passphrase the operator set. */
+  key: "own" | "passphrase";
+  /** The local hour after which the night's backup is written. */
+  hour: number;
+}
+
+export const fetchBackups = () => ask<Backups>("/api/v1/backups");
+
+/** Say one thing or several. What is not said stays as it was; the equipment is said whole. */
 export const tellKitchen = (said: Partial<Kitchen>) => ask<Kitchen>("/api/v1/kitchen", said, "PUT");
 
 /** Say where this household keeps a food. */
@@ -234,8 +265,26 @@ export const fetchDish = (id: string, vegetarian: boolean, portions: number | un
     `/api/v1/dishes/${id}?vegetarian=${vegetarian}${portions ? `&portions=${portions}` : ""}${guests.length ? `&${named(guests)}` : ""}`,
   );
 
+/** How a dish turned out, as the cook says it. */
+export type Liking = "again" | "fine" | "no";
+/** What to remember the next time: it took longer, it wanted longer in the oven, it came out short, there was too much. */
+export type Remark = "longer" | "underdone" | "little" | "plenty";
+
+/** A cooking: the note to take back if it was a slip, and what may be said of it. */
+export interface Made {
+  group_id: string;
+  /** What the dish took that goodfood still counts on, the scarcest first: has any of it run out? */
+  used: { food_id: string; name: string; left: Level }[];
+  /** What may be remembered of this dish for the next time. */
+  remarks: Remark[];
+}
+
 export const tellCooked = (id: string, vegetarian: boolean, portions: number, guests: string[]) =>
-  ask<{ group_id: string }>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions, guests });
+  ask<Made>(`/api/v1/dishes/${id}/cooked`, { vegetarian, portions, guests });
+
+/** Say how a cooked dish turned out, what to remember the next time, or that you would rather not say. */
+export const tellVerdict = (groupId: string, told: { liking?: Liking; remarks?: Remark[]; passed?: boolean }) =>
+  ask<{ group_id: string; liking: Liking | null; remarks: Remark[] }>(`/api/v1/verdicts/${groupId}`, told, "PUT");
 
 // The week.
 
@@ -251,6 +300,8 @@ export interface Meal {
   outside: boolean;
   /** Whether goodfood knows what it held. A meal known only by its name counts for nothing. */
   known: boolean;
+  /** What the cook said of a dish they cooked. Null until they say, and for a meal eaten out. */
+  liking: Liking | null;
 }
 
 /** One thing the week reads, against its yardstick. */

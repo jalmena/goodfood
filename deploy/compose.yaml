@@ -9,7 +9,7 @@ name: goodfood
 
 services:
   goodfood:
-    image: ghcr.io/jalmena/goodfood:0.10.1
+    image: ghcr.io/jalmena/goodfood:0.11.0
     container_name: goodfood
     restart: unless-stopped
     ports:
@@ -26,9 +26,16 @@ services:
       # Hostnames the server should answer to (comma-separated). Private addresses, localhost and .local
       # names are always accepted; any other name is refused unless listed, which blocks DNS rebinding.
       # GOODFOOD_ALLOWED_HOSTS: "goodfood.example.home"
-      # What the kitchen has (comma-separated): hob, blender, microwave, forced-air, crisp, grill, steamer.
-      # A dish that needs anything else stays off the menu. Left out, the kitchen is taken to have all of it.
+      # What the kitchen has to start with (comma-separated): hob, blender, microwave, forced-air, crisp, grill,
+      # steamer. A dish that needs anything else stays off the menu. Left out, the kitchen is taken to have
+      # all of it. The household changes it in the application's settings, and that is what counts from then on.
       # GOODFOOD_KITCHEN: "hob, blender, microwave"
+      # An encrypted backup is written every night into data/backups, with nothing to set up. Its key is the
+      # passphrase below when you give one; otherwise goodfood makes a key and keeps it in data/backup.key.
+      # Either way, keep the key and a copy of data/backups somewhere other than this machine.
+      # GOODFOOD_BACKUP_PASSPHRASE: "a long passphrase of your own"
+      # The local hour after which the night's backup is written.
+      # GOODFOOD_BACKUP_HOUR: "3"
       # A guest who comes often and eats no meat or fish, to start with one. It is read once, the first time
       # the application is opened; after that, diners are added and changed in its settings.
       # GOODFOOD_SAMPLE_GUEST: "Ana"
@@ -76,7 +83,7 @@ x-casaos:
   category: Home
   # Served by GitHub, not by goodfood, so the card keeps its picture when the app is down.
   icon: https://raw.githubusercontent.com/jalmena/goodfood/main/brand/logo/favicon.svg
-  version: "0.10.1"
+  version: "0.11.0"
   title:
     en_us: goodfood
   tagline:

@@ -1,11 +1,13 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, get_args
 from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
 
 from conftest import MakeClient
+from goodfood.config import EQUIPMENT
+from goodfood.recipes import Equipment
 
 MADRID = ZoneInfo("Europe/Madrid")
 
@@ -100,3 +102,73 @@ def test_generic_pasta_is_no_longer_offered_and_what_a_kitchen_holds_of_it_stays
 
     kitchen.post("/api/v1/pantry/pasta/seen", json={"level": "some"})  # told before the catalogue split it
     assert in_the_pantry(kitchen, "pasta")["level"] == "some"
+
+
+EVERYTHING = ["hob", "blender", "microwave", "forced-air", "crisp", "grill", "steamer"]
+#: The one dish that asks for forced air and for nothing else.
+ROAST = "roast-chicken-with-potatoes"
+
+
+def on_the_menu(kitchen: TestClient) -> set[str]:
+    return {dish["id"] for dish in kitchen.get("/api/v1/menu").json()["dishes"]}
+
+
+def with_a_chicken_to_roast(kitchen: TestClient) -> None:
+    seen = [{"food_id": food, "level": "plenty"} for food in ("chicken-thigh", "potato", "lemon")]
+    assert kitchen.post("/api/v1/pantry/review", json={"seen": seen}).status_code == 200
+
+
+def test_a_kitchen_may_have_exactly_what_a_recipe_may_ask_for() -> None:
+    assert get_args(Equipment) == EQUIPMENT == tuple(EVERYTHING)
+
+
+def test_a_kitchen_nobody_described_is_taken_to_have_everything(kitchen: TestClient) -> None:
+    assert kitchen.get("/api/v1/kitchen").json()["equipment"] == EVERYTHING
+
+
+def test_the_household_says_what_its_kitchen_has_and_a_dish_that_asks_for_more_leaves_the_menu(
+    kitchen: TestClient,
+) -> None:
+    with_a_chicken_to_roast(kitchen)
+    assert ROAST in on_the_menu(kitchen)
+
+    said = kitchen.put("/api/v1/kitchen", json={"equipment": ["microwave", "hob"]})
+    assert said.status_code == 200
+    assert said.json()["equipment"] == ["hob", "microwave"]  # listed as a kitchen is always listed
+    assert ROAST not in on_the_menu(kitchen)
+    assert said.json()["portions"] == 1  # what was not mentioned stays as it was
+
+    back = kitchen.put("/api/v1/kitchen", json={"equipment": ["hob", "microwave", "forced-air"]})
+    assert back.status_code == 200 and ROAST in on_the_menu(kitchen)
+
+
+def test_the_menu_says_how_many_dishes_the_kitchen_leaves_out(kitchen: TestClient) -> None:
+    with_a_chicken_to_roast(kitchen)
+    assert kitchen.get("/api/v1/menu").json()["left_out"] == 0
+
+    assert kitchen.put("/api/v1/kitchen", json={"equipment": ["forced-air"]}).status_code == 200
+    short = kitchen.get("/api/v1/menu").json()
+    # Nearly every dish wants the hob. A menu this short is the kitchen's doing, not the pantry's, and says so.
+    assert short["left_out"] >= 18 and [dish["id"] for dish in short["dishes"]] == [ROAST]
+
+
+def test_the_shopping_list_plans_no_dish_this_kitchen_cannot_cook(kitchen: TestClient) -> None:
+    with_a_chicken_to_roast(kitchen)
+    assert kitchen.get("/api/v1/shopping").json()["dishes"]
+
+    assert kitchen.put("/api/v1/kitchen", json={"equipment": []}).status_code == 200
+    assert kitchen.get("/api/v1/shopping").json()["dishes"] == []
+
+
+def test_what_the_operator_declared_stands_until_the_household_says_otherwise(make_client: MakeClient) -> None:
+    kitchen = make_client(kitchen="blender, hob")
+    assert kitchen.get("/api/v1/kitchen").json()["equipment"] == ["hob", "blender"]
+
+    said = kitchen.put("/api/v1/kitchen", json={"equipment": ["hob", "blender", "grill"]})
+    assert said.json()["equipment"] == ["hob", "blender", "grill"]
+    assert kitchen.get("/api/v1/kitchen").json()["equipment"] == ["hob", "blender", "grill"]
+
+
+def test_equipment_no_recipe_knows_of_is_refused(kitchen: TestClient) -> None:
+    assert kitchen.put("/api/v1/kitchen", json={"equipment": ["hob", "wok"]}).status_code == 422
+    assert kitchen.get("/api/v1/kitchen").json()["equipment"] == EVERYTHING

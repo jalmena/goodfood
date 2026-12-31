@@ -4,6 +4,7 @@ A food brings its own article, which gives its gender and whether it is spoken o
 sentence about "las alcachofas" agrees with them and one about "el pollo" with it.
 """
 
+from collections.abc import Sequence
 from datetime import date
 from typing import TYPE_CHECKING
 
@@ -98,7 +99,28 @@ def sized(owner: float, guests: list[tuple[str, float]]) -> str | None:
 
 NEW = "Nueva para ti"
 KNOWN = "Ya la conoces"
+LIKED = "Te gustó la última vez"
 FROM_THE_PANTRY = "Sale de la despensa"
+
+#: What the owner may say of a dish for the next time, as the dish says it back.
+_REMARKS = {
+    "longer": "te llevó más tiempo del que digo",
+    "underdone": "le faltó horno",
+    "little": "salió poco",
+    "plenty": "sobró",
+}
+_LIKING = {"again": "La última vez fue para repetir.", "no": "La última vez no te convenció."}
+
+
+def last_time(liking: str | None, remarks: Sequence[str]) -> str | None:
+    """What was said of a dish the last time it was cooked, for the next: "La última vez le faltó horno y sobró."."""
+    said = _and([_REMARKS[remark] for remark in remarks if remark in _REMARKS])
+    liked = _LIKING.get(liking or "")
+    if liked and said:
+        return f"{liked} {said[0].upper()}{said[1:]}."
+    if said:
+        return f"La última vez {said}."
+    return liked
 
 
 def one_of(food: Food) -> str:

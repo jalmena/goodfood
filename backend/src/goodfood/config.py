@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: What a kitchen may have (the same words a recipe uses for what it needs).
@@ -33,9 +33,20 @@ class Settings(BaseSettings):
     auto_migrate: bool = True
     #: The household's time zone, by its name (Europe/Madrid). Empty: the TZ of the system, or UTC.
     timezone: str = ""
-    #: What the kitchen has, separated by commas: hob, blender, microwave, forced-air, crisp, grill, steamer.
-    #: A dish that needs anything else stays off the menu. Empty: the kitchen has all of it.
+    #: What the kitchen has to start with, separated by commas: hob, blender, microwave, forced-air, crisp,
+    #: grill, steamer. A dish that needs anything else stays off the menu. Empty: the kitchen has all of it.
+    #: It stands until the household says what its kitchen has in the application.
     kitchen: str = ""
+    #: Write an encrypted backup every night inside the data directory.
+    backups: bool = True
+    #: The passphrase the backups are sealed with. Left out, goodfood makes a key of its own the first time
+    #: it needs one and keeps it in the data directory, in `backup.key`.
+    backup_passphrase: str | None = None
+    #: The local hour after which the night's backup is written.
+    backup_hour: int = Field(default=3, ge=0, le=23)
+    #: How hard the key is to guess from a backup: the scrypt work factor of the age format. 18, which is
+    #: age's own, costs about a second and 256 MiB of memory each time; a very small machine may need less.
+    backup_work_factor: int = Field(default=18, ge=10, le=22)
 
     @field_validator("kitchen")
     @classmethod

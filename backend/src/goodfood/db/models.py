@@ -1,10 +1,10 @@
 """The tables."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, ForeignKey, String, Uuid
+from sqlalchemy import JSON, Boolean, Date, ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from goodfood.db.base import Base
@@ -141,6 +141,9 @@ class DinerRow(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     #: A guest who no longer comes. The row stays: dishes cooked with them still name them.
     removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    #: The one day a guest added on the spot is here for, in the household's calendar. Nothing for the owner
+    #: and for a guest who comes often.
+    only_on: Mapped[date | None] = mapped_column(Date)
 
 
 class Eaten(Base):
@@ -163,3 +166,20 @@ class Eaten(Base):
     servings: Mapped[float]
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     removed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Verdict(Base):
+    """What the owner said of a dish after cooking it, one row for each cooking (see goodfood.verdicts)."""
+
+    __tablename__ = "verdicts"
+
+    #: The cooking it speaks of: the group of its events. Once the cooking is taken back, the row is not read.
+    group_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    recipe_id: Mapped[str] = mapped_column(String(64))
+    #: again, fine or no; nothing until it is said.
+    liking: Mapped[str | None] = mapped_column(String(8))
+    #: What to remember for the next time, by name: longer, underdone, little, plenty.
+    remarks: Mapped[list[str]] = mapped_column(JSON)
+    #: When the owner said they would rather not say how it was. The menu then stops asking.
+    passed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    said_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
