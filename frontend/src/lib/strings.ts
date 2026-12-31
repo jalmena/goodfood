@@ -159,6 +159,7 @@ export const es = {
     comes: "Viene",
     comesHint: "A quien viene solo hoy lo quito yo de la lista mañana.",
     comesNames: { often: "A menudo", today: "Solo hoy" } as Record<string, string>,
+    summaryGuest: (diet: string, appetite: string) => `${diet}. ${appetite}.`,
     summaryToday: (diet: string, appetite: string) => `${diet}. ${appetite}. Solo\u00a0hoy.`,
     diet: "Forma de comer",
     diets: {
