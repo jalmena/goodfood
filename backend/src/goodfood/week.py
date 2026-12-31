@@ -22,7 +22,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from goodfood import events, words
+from goodfood import events, verdicts, words
 from goodfood.catalogue import Catalogue, Food, fold
 from goodfood.db.models import Eaten, Event
 from goodfood.diners import Diner, Goal
@@ -253,6 +253,9 @@ class Meal(BaseModel):
     #: Grams of protein, by estimate. Empty when nothing is known of the meal but its name.
     protein: float | None = None
     has: list[str] = []
+    #: What the owner said of a dish they cooked: again, fine or no. Nothing until they say, and for a meal
+    #: eaten out.
+    liking: str | None = None
 
 
 class Gauge(BaseModel):
@@ -466,13 +469,21 @@ def look(
     today = now.astimezone(zone).date()
     since = today - timedelta(days=DAYS - 1)
     seen = _seen(db, catalogue, library, plates, zone, since)
+    # What was said of each dish is shown beside it, so the week is also where it can be said again.
+    said = verdicts.heard(db, events.live(db))
+    meals = [
+        one.meal.model_copy(update={"liking": said[one.meal.group_id].liking})
+        if one.meal.group_id in said
+        else one.meal
+        for one in seen
+    ]
     return Week(
         day=today,
         since=since,
         owner_id=owner.id,
         goal=owner.goal,
         says=words.meals_seen(len(seen), sum(one.facts is NOTHING_KNOWN for one in seen)),
-        meals=[one.meal for one in seen],
+        meals=meals,
         gauges=_gauges(seen, owner.goal),
     )
 

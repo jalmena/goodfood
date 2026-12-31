@@ -305,7 +305,8 @@ def test_the_menu_is_for_whoever_eats_today(home: TestClient) -> None:
     home.post("/api/v1/pantry/review", json={"seen": seen})
 
     alone = home.get("/api/v1/menu").json()
-    assert alone["diners"] == [{"id": guest["id"], "name": "Luz", "eats": False}] and alone["meals"] == 1
+    seat = {"id": guest["id"], "name": "Luz", "eats": False, "today": False}
+    assert alone["diners"] == [seat] and alone["meals"] == 1
     assert "Macarrones con atún y tomate" in [dish["name"] for dish in alone["dishes"]]
 
     for asked in ({"guests": guest["id"]}, {"guest": "true"}):  # by name, and as an older page still asks
@@ -325,7 +326,8 @@ def test_a_guest_added_for_today_sits_at_the_menu_and_is_gone_tomorrow(make_clie
     added = home.post("/api/v1/diners", json={"name": "Pau", "diet": "vegetarian", "just_today": True})
     assert added.status_code == 200 and added.json()["only_on"] == "2026-12-01"
     assert [one["name"] for one in diners(home)] == ["Ana", "Pau"]
-    assert [seat["name"] for seat in home.get("/api/v1/menu").json()["diners"]] == ["Pau"]
+    # The menu says who is at home just for today: that is who starts at the table.
+    assert [(seat["name"], seat["today"]) for seat in home.get("/api/v1/menu").json()["diners"]] == [("Pau", True)]
 
     clock.now = datetime(2026, 12, 1, 23, 59, tzinfo=MADRID)
     assert [one["name"] for one in diners(home)] == ["Ana", "Pau"]  # the day is the household's, to its last minute
