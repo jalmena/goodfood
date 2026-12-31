@@ -1,6 +1,9 @@
 """The HTTP application: the API, the health check and the built frontend."""
 
+import asyncio
+import contextlib
 import ipaddress
+import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -10,9 +13,10 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from goodfood import __version__
+from goodfood import __version__, backup
 from goodfood.account import Attempts
 from goodfood.api import account, diners, dishes, foods, kitchen, menu, pantry, shopping, verdicts, week
+from goodfood.api import backups as backups_api
 from goodfood.api.deps import require_account
 from goodfood.catalogue import load_catalogue
 from goodfood.config import Settings
@@ -22,6 +26,12 @@ from goodfood.db.types import utcnow
 from goodfood.plates import load_plates
 from goodfood.recipes import load_library
 from goodfood.standins import check_recipes, load_stand_ins
+
+log = logging.getLogger("goodfood")
+
+#: How long after it starts the server first looks whether the night's backup is due, and how often after that.
+FIRST_LOOK = 60.0
+LOOK_EVERY = 900.0
 
 #: File types the frontend ships that Python's own table does not know. The container has no MIME database
 #: to fall back on, so without this a font would be served as an anonymous download.
@@ -106,9 +116,32 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     stand_ins = load_stand_ins(catalogue)
     check_recipes(library, stand_ins)
 
+    async def keep_backups() -> None:
+        """Write the night's backup when it is due, for as long as the server runs.
+
+        A night that fails is said where it can be seen, in the health check and in the settings, and is
+        tried again at the next look: the server goes on serving meanwhile.
+        """
+        await asyncio.sleep(FIRST_LOOK)
+        while True:
+            try:
+                made = await asyncio.to_thread(backup.nightly, settings, clock())
+                app.state.backup_failed = False
+                if made is not None:
+                    log.info("backup written and read back: %s", made.name)
+            except Exception:
+                app.state.backup_failed = True
+                log.exception("the night's backup could not be written")
+            await asyncio.sleep(LOOK_EVERY)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        keeper = asyncio.create_task(keep_backups()) if settings.backups else None
         yield
+        if keeper is not None:
+            keeper.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await keeper
         engine.dispose()
 
     app = FastAPI(
@@ -128,18 +161,31 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
     app.state.plates = load_plates(catalogue)
     app.state.clock = clock
     app.state.attempts = Attempts()
+    #: Whether this server's last attempt to write the night's backup went wrong.
+    app.state.backup_failed = False
     app.add_middleware(SameSite)
     app.add_middleware(HostGuard, allowed=settings.hostnames)
 
     @app.get("/healthz", include_in_schema=False)
     def healthz() -> JSONResponse:
-        """Healthy means the server answers and so does its database."""
+        """Healthy means the server answers and so does its database.
+
+        It also says how the backups are, for whoever watches: a night without one does not make the server
+        unwell, but it is not left unsaid either.
+        """
         database = database_answers(engine)
-        body = {"status": "ok" if database else "degraded", "version": __version__, "database": database}
+        kept = backup.status(settings, clock(), failed=app.state.backup_failed)
+        backups = "off" if not kept.on else "late" if kept.late else "ok" if kept.latest else "none"
+        body = {
+            "status": "ok" if database else "degraded",
+            "version": __version__,
+            "database": database,
+            "backup": backups,
+        }
         return JSONResponse(body, status_code=200 if database else 503)
 
     app.include_router(account.router)
-    for module in (menu, diners, dishes, foods, kitchen, pantry, shopping, verdicts, week):
+    for module in (backups_api, menu, diners, dishes, foods, kitchen, pantry, shopping, verdicts, week):
         app.include_router(module.router, dependencies=[Depends(require_account)])
 
     if settings.static_dir and (settings.static_dir / "index.html").is_file():

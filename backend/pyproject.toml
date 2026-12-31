@@ -8,6 +8,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic>=1.20.1",
     "argon2-cffi>=25.1.0",
+    "cryptography>=44",
     "fastapi>=0.170.2",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.0",
@@ -34,6 +35,11 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "PTH", "RUF"]
 strict = true
 files = ["src", "tests"]
 
+[[tool.mypy.overrides]]
+# The reference implementation of age, which the tests check ours against, ships no types.
+module = "pyrage.*"
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
@@ -45,6 +51,7 @@ build-backend = "uv_build"
 dev = [
     "httpx2>=2.18.4",
     "mypy>=2.5.0",
+    "pyrage>=1.2",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
