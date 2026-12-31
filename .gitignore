@@ -8,6 +8,10 @@ __pycache__/
 # The design linter's working folder: its log, its screenshots
 .hallmark/
 
+# What an end-to-end run leaves behind: traces of what failed, and its report
+test-results/
+playwright-report/
+
 # Local data and secrets
 data/
 .env
